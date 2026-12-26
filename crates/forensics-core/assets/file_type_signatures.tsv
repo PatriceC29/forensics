@@ -1,0 +1,127 @@
+# Forensics' own file-type signature catalog (not X-Ways' -- see
+# typeid/mod.rs's module doc). Magic numbers are technical facts, not
+# copyrightable expression; entries here were authored and cross-checked
+# against public references -- mainly the `file`(1)/libmagic magic source
+# (BSD 2-clause license, /usr/share/file/magic on most Unix systems) and
+# well-known format specifications -- never copied from X-Ways' compiled
+# lists. Columns: label, category, extensions (semicolon list -- which
+# extensions this signature *confirms* when they match; the label/category
+# here are only shown when the match is a mismatch or newly-identified
+# case, since the extension catalog's own label wins on a confirmed match),
+# offset, hex (uppercase hex bytes; `??` = wildcard byte). Comments start
+# with `#`; blank lines ignored. Several rows may share the same label for
+# alternate headers of one format (e.g. RAR 4 vs 5). Deliberately not
+# exhaustive -- covers common, forensically-relevant formats; extend as
+# real cases need more (see TODO.md).
+JPEG image	images	jpg;jpeg;jpe;jfif	0	FFD8FF
+PNG image	images	png	0	89504E470D0A1A0A
+GIF image	images	gif	0	47494638
+Windows Bitmap	images	bmp;dib	0	424D
+Windows Icon	images	ico	0	00000100??00??????000100
+Windows Icon	images	ico	0	00000100??00??????000000
+Windows Cursor	images	cur	0	00000200??00
+TIFF image (little-endian)	images	tif;tiff	0	49492A00
+TIFF image (big-endian)	images	tif;tiff	0	4D4D002A
+Canon CR2 RAW image	images	cr2	0	49492A0010000000435200
+WebP image	images	webp	0	52494646????????57454250
+Adobe Photoshop image	images	psd;psb	0	38425053
+PhotoFiltre image	images	pfi	0	50686F746F46696C74726520496D616765
+ISO Media (HEIC)	images	heic	8	68656963
+ISO Media (HEIF)	images	heif	8	6D696631
+ISO Media (AVIF)	images	avif	8	61766966
+RIFF/WAVE audio	audio	wav	0	52494646????????57415645
+RIFF/AVI video	video	avi	0	52494646????????41564920
+FLAC audio	audio	flac	0	664C6143
+Ogg container	audio	ogg;oga;opus	0	4F676753
+MP3 audio (ID3 tag)	audio	mp3	0	494433
+MP3 audio (frame sync)	audio	mp3	0	FFFB
+MP3 audio (frame sync, MPEG2)	audio	mp3	0	FFF3
+MIDI file	audio	mid;midi	0	4D546864
+ASF/WMA/WMV container	video	wma;wmv	0	3026B2758E66CF11A6D900AA0062CE6C
+ISO Media (MP4/M4A/M4V)	video	mp4;m4v;m4a	4	66747970
+QuickTime video	video	mov	4	66747970
+Matroska/WebM container	video	mkv;webm	0	1A45DFA3
+Adobe Flash movie (uncompressed)	video	swf	0	465753
+Adobe Flash movie (zlib)	video	swf	0	435753
+Adobe Flash movie (LZMA)	video	swf	0	5A5753
+Flash Video	video	flv	0	464C5601
+PDF document	documents	pdf	0	255044462D
+Rich Text Format document	documents	rtf	0	7B5C72746631
+OLE2 Compound Document	documents	doc;xls;ppt;dot;xlt;pps;msi;msg;db;sdw;sgl;sdc;sdd;sda;sds;smf;=thumbs.db	0	D0CF11E0A1B11AE1
+ZIP archive	archives	zip;jar;war;apk;docx;docm;dotx;xlsx;xlsm;xltx;pptx;pptm;ppsx;odt;ott;ods;ots;odp;epub;dotm;odm;odg;otg;odf;odc;sxw;stw;sxd;oxps;xps;vsdx;xlsb;xltm;xlam;sxc;stc;potx;potm;ppsm;otp;sxi;sti;odb	0	504B0304
+ZIP archive (empty)	archives	zip	0	504B0506
+ZIP archive (spanned)	archives	zip	0	504B0708
+RAR archive (v1-4)	archives	rar	0	526172211A0700
+RAR archive (v5)	archives	rar	0	526172211A070100
+7-Zip archive	archives	7z	0	377ABCAF271C
+GZip-compressed file	archives	gz;tgz	0	1F8B
+BZip2-compressed file	archives	bz2;tbz2	0	425A68
+XZ-compressed file	archives	xz;txz	0	FD377A585A00
+Zstandard-compressed file	archives	zst	0	28B52FFD
+LZ4-compressed file	archives	lz4	0	04224D18
+Windows Cabinet archive	archives	cab	0	4D534346
+TAR archive (ustar)	archives	tar	257	7573746172
+Windows/DOS executable	executable	exe;dll;sys;scr;com;fon;mui;mun;winmd;ocx;cpl;drv;efi;ax	0	4D5A
+ELF executable	executable	elf	0	7F454C46
+Mach-O executable (32-bit)	executable	app	0	FEEDFACE
+Mach-O executable (64-bit)	executable	app	0	FEEDFACF
+Mach-O universal binary	executable	app	0	CAFEBABE
+SQLite database	database	sqlite;sqlite3;db3;db	0	53514C69746520666F726D6174203300
+Access database (Jet, legacy)	database	mdb	4	5374616E64617264204A657420444200
+Access database (ACE)	database	accdb	4	5374616E64617264204143452044420000
+Windows Explorer thumbnail/icon cache	windows_system	db	0	434D4D4D
+Windows Explorer thumbnail/icon cache index	windows_system	db	4	494D4D4D
+Windows Registry hive	registry	=ntuser.dat;=usrclass.dat;=sam;=system;=software;=security;=default;=amcache.hve	0	72656766
+Windows shortcut (LNK)	windows_system	lnk	0	4C0000000114020000000000C000000000000046
+Windows Event Log (Vista+)	windows_system	evtx	0	456C6646696C6500
+Windows Prefetch (Win10+, compressed)	windows_system	pf	0	4D414D04
+Windows Prefetch (legacy, SCCA)	windows_system	pf	4	53434341
+Outlook data file (PST/OST)	email	pst;ost	0	2142444E
+TrueType font	font	ttf	0	00010000
+OpenType font	font	otf	0	4F54544F
+Web Open Font Format	font	woff	0	774F4646
+Web Open Font Format 2	font	woff2	0	774F4632
+PGP/GPG armored data	crypto	pgp;asc;gpg	0	2D2D2D2D2D424547494E20504750
+X.509 certificate (PEM)	crypto	crt;cer;pem	0	2D2D2D2D2D424547494E2043455254494649434154
+KeePass database (KDBX)	crypto	kdbx	0	03D9A29A
+Mobipocket/Kindle e-book	ebook	mobi;azw	60	424F4F4B4D4F4249
+AutoCAD drawing	other	dwg	0	41433130????
+VMDK disk image	disk_image	vmdk	0	4B444D56
+Windows Imaging (WIM) image	disk_image	wim;esd;swm	0	4D5357494D000000
+Windows Imaging (WIM) image, wimlib pipable	disk_image	wim;esd;swm	0	574C50574D000000
+EnCase / Expert Witness (EWF) image	disk_image	e01	0	455646090D0AFF00
+VirtualBox disk image	disk_image	vdi	64	7F10DABE
+QEMU disk image (QCOW)	disk_image	qcow;qcow2	0	514649FB
+Windows 8 Virtual Hard Disk	disk_image	vhdx	0	76686478
+Blender project	other	blend	0	424C454E444552
+# Windows component store (WinSxS) payloads, seen by the tens of thousands on
+# a real Windows 11 volume (2026-09-30) and known to neither this
+# catalog nor file(1): a compressed manifest (`DCM\x01`, then a PA30 delta),
+# a delta-compressed file (`DCS\x01`), and a bare delta whose 4-byte CRC
+# precedes `PA30` -- the `f/`/`r/` forward/reverse deltas keep the real
+# file's own name (`.dll`, `.exe`, ...), so a mismatch there is genuine.
+Windows compressed manifest (DCM)	windows_system		0	44434D01
+Windows delta-compressed data (DCS)	windows_system		0	44435301
+Windows delta patch (PA30)	windows_system		4	50413330
+# DER-encoded PKCS#7 SignedData (SEQUENCE with a 2- or 3-byte length, then OID
+# 1.2.840.113549.1.7.2):
+# Windows security catalogs (.cat) and detached signatures.
+PKCS#7 signed data (DER)	crypto	cat;p7s;p7b	0	3082????06092A864886F70D010702
+PKCS#7 signed data (DER)	crypto	cat;p7s;p7b	0	3083??????06092A864886F70D010702
+# An AppX/MSIX package signature: `PKCX`, then the DER PKCS#7 blob.
+Windows app package signature (PKCX)	crypto	p7x	0	504B4358
+Windows component store data (CDF-MS)	windows_system	cdf-ms	0	50636D48
+# Chromium "Simple Cache" entry (kSimpleInitialMagicNumber 0xfcfb6d1ba7725c30,
+# little-endian): Chrome/Edge/Electron disk-cache files, hashed names, no
+# extension -- over 10 000 on one real volume.
+Chromium disk cache entry	web		0	305C72A71B6DFBFC
+Property list (binary)	macos_system	plist	0	62706C6973743030
+Property list (XML)	macos_system	plist;mobileconfig	0-400	3C21444F435459504520706C697374
+Property list (XML)	macos_system	plist;mobileconfig	0-400	3C706C697374
+Finder folder metadata (.DS_Store)	macos_system	=.ds_store	0	0000000142756431
+WordPerfect document	documents	wpd;wp;wp5;wp6;doc	0	FF575043
+Lotus 1-2-3 worksheet (1A)	spreadsheets	wks;wk1	0	000002000404
+Lotus 1-2-3 worksheet (2.x)	spreadsheets	wk1	0	000002000604
+Microsoft Works for Windows spreadsheet	spreadsheets	wks	0	FF0002000404
+Lotus 1-2-3 worksheet (3.x and later)	spreadsheets	wk3;wk4;123	0	00001A00????04
+ClarisWorks / AppleWorks document	documents	cwk	4	424F424F

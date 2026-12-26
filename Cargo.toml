@@ -1,0 +1,91 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/forensics-core",
+    "crates/forensics-device-helper",
+    "crates/forensics-device-protocol",
+    "crates/forensics-media-helper",
+    "crates/forensics-media-protocol",
+    "crates/forensics-ocr-helper",
+    "crates/forensics-ocr-protocol",
+    "crates/forensics-plugin-api",
+    "crates/forensics-sandbox",
+    "src-tauri",
+]
+# Vendored third-party crates: built as dependencies, not linted or
+# tested with ours (see each one's NOTICE.md).
+exclude = ["vendor/rars", "vendor/plist"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[profile.dev]
+opt-level = 0
+
+# Dependencies (not this workspace's own crates, which stay debuggable)
+# optimized even in dev builds: parsing through `ntfs`/`ewf`/`flate2`/... at
+# opt-level 0 made a 21 764-entry NTFS listing take 1.1-2.2 s in
+# `npm run tauri dev` against 0.2-0.4 s in release (2026-09-30).
+# One-time cost: dependencies rebuild once.
+[profile.dev.package."*"]
+opt-level = 2
+# ...and without their own debug checks: hashing in dev spent most of its
+# time in the standard library's per-slice UB checks (`precondition_check`,
+# `is_aligned_to`) compiled into MD5/SHA (sampled on a 127 GB file,
+# 2026-09-30). This workspace's own crates keep every check.
+debug-assertions = false
+overflow-checks = false
+
+# The hash and key-derivation crates at the top level of optimisation in dev builds too: unlocking
+# an encrypted iPhone backup is 10 000 000 rounds of PBKDF2-HMAC-SHA-256 (5.1 s at level 2 and the
+# portable SHA-2, 2.1 s with the processor's instructions, see `crates/forensics-core/Cargo.toml`).
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = true
+
+# The core reads evidence: an arithmetic overflow on a value from the disk is
+# a panic (caught where evidence is read: viewers, treatments, NTFS) rather
+# than a silent wrap giving a wrong size or offset. Cheap: the heavy loops
+# (hashing, decompression) are in dependencies, which keep the default.
+[profile.release.package.forensics-core]
+overflow-checks = true
+
+# The core is not built incrementally. rustc's incremental cache reuses
+# object files of its code-generation units whose `.llvm.<n>` symbols (the
+# names a generic gets when thin-local LTO shares it between units) another
+# unit, regenerated after an edit, has since renamed: the link of the app or
+# of its tests then fails with `Undefined symbols ... referenced from
+# libforensics_core-*.rlib` (`io::Error::kind`, `precondition_check`,
+# hashbrown...), after most edits of the core, and only wiping the incremental
+# caches cured it. The core is the crate that is both big and optimized in
+# dev, the one where it happens; the app, small, stays incremental.
+
+# Our own core crate lightly optimized in dev too: generic code of its
+# dependencies is compiled *into* it (pure-magic's rule matching: 6.7x
+# slower at opt-level 0, the bulk of a type identification run under
+# `tauri dev`). Still built with debug info.
+[profile.dev.package.forensics-core]
+opt-level = 1
+incremental = false
+
+# `rars` with a reader-backed archive source (`vendor/rars/NOTICE.md`): RAR
+# archives inside a disk image are read piecemeal, never loaded whole.
+[patch.crates-io]
+rars = { path = "vendor/rars" }
+rav1d = { path = "vendor/rav1d" }
+# `ttf-parser` accepting `dotsection` in CFF charstrings (`vendor/ttf-parser/NOTICE.md`).
+ttf-parser = { path = "vendor/ttf-parser" }
+# `plist` keeping a date as seconds since 2001, not a `SystemTime` (`vendor/plist/NOTICE.md`).
+plist = { path = "vendor/plist" }
+

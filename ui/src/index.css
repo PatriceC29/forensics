@@ -1,0 +1,5878 @@
+:root {
+  --text: #1f2328;
+  --text-muted: #57606a;
+  --bg: #ffffff;
+  --bg-alt: #f6f8fa;
+  --border: #d0d7de;
+  --accent: #6639ba;
+  --accent-bg: rgba(102, 57, 186, 0.12);
+  --not: #c4314b;
+  --not-bg: rgba(196, 49, 75, 0.13);
+  --highlight-bg: #ffe08a;
+  --highlight-text: #1f2328;
+  /* A date whose clock was wrong: always with « ⚠ », never one of the Timeline's. */
+  --doubt: #8a5c00;
+  --hex-offset: #0969da;
+  /* The Timeline's categories, in their order: each pair of neighbours told
+     apart with a colour-vision deficiency too (checked, both themes). */
+  --tl-files: #257de0;
+  --tl-system: #f47230;
+  --tl-mail: #00b894;
+  --tl-messaging: #f2a600;
+  --tl-calls: #ee7fac;
+  --tl-web: #008a17;
+  --tl-apps: #6a4ce2;
+  --tl-usb: #ec4647;
+  --tl-location: #00749e;
+  --tl-other: #8a8f98;
+  /* An iPhone's battery (each pair told apart, both themes). */
+  --bat-level: #257de0;
+  --bat-unlocked: #f47230;
+  --bat-charge: #00b894;
+  /* File icon tints (components/icons/FsIcon.tsx). */
+  --fi-folder: #d99a1f;
+  --fi-file: #6b7a8c;
+  --fi-document: #4a74b4;
+  --fi-spreadsheet: #2f8f5b;
+  --fi-presentation: #d1672a;
+  --fi-image: #2a9d8f;
+  --fi-video: #8a5cd6;
+  --fi-audio: #c9467a;
+  --fi-archive: #a9792c;
+  --fi-database: #4f8fb8;
+  --fi-executable: #5a6270;
+  --fi-email: #3d8bd9;
+  --fi-code: #7b6bd0;
+  --fi-disk: #6c7580;
+  --fi-system: #3e7ec4;
+  --fi-virtual: #8a8f98;
+  --mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Thickness of the always-visible scrollbars (`::-webkit-scrollbar`):
+     window sizes add it, so a scrollbar never eats into their content. */
+  --scrollbar: 10px;
+
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Dark palette: by the system's choice unless Réglages says "light"
+   (`data-theme`, `utils/theme.ts`), or by Réglages' explicit "dark". */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --text: #e6edf3;
+    --text-muted: #9198a1;
+    --bg: #0d1117;
+    --bg-alt: #161b22;
+    --border: #30363d;
+    --accent: #b088f9;
+    --accent-bg: rgba(176, 136, 249, 0.16);
+    --not: #ff7b93;
+    --not-bg: rgba(255, 123, 147, 0.16);
+    --highlight-bg: #7a5c00;
+    --highlight-text: #f3f4f6;
+    --doubt: #d29922;
+    --hex-offset: #58a6ff;
+    --tl-files: #338ced;
+    --tl-system: #e76624;
+    --tl-mail: #00a888;
+    --tl-messaging: #d28e05;
+    --tl-calls: #e24d8b;
+    --tl-web: #0aac23;
+    --tl-apps: #9887ef;
+    --tl-usb: #eb6263;
+    --tl-location: #0f93bd;
+    --tl-other: #8b929c;
+    --bat-level: #338ced;
+    --bat-unlocked: #e76624;
+    --bat-charge: #00a888;
+    --fi-folder: #f0b740;
+    --fi-file: #9aa6b4;
+    --fi-document: #7aa2e0;
+    --fi-spreadsheet: #4fc080;
+    --fi-presentation: #f08a50;
+    --fi-image: #4cc4b4;
+    --fi-video: #ae8af0;
+    --fi-audio: #ec6a9c;
+    --fi-archive: #d9a24c;
+    --fi-database: #74b0d8;
+    --fi-executable: #8a93a2;
+    --fi-email: #66aaf0;
+    --fi-code: #a095f0;
+    --fi-disk: #9099a4;
+    --fi-system: #66a0e0;
+    --fi-virtual: #a0a5ae;
+  }
+}
+
+:root[data-theme='dark'] {
+  --text: #e6edf3;
+  --text-muted: #9198a1;
+  --bg: #0d1117;
+  --bg-alt: #161b22;
+  --border: #30363d;
+  --accent: #b088f9;
+  --accent-bg: rgba(176, 136, 249, 0.16);
+  --not: #ff7b93;
+  --not-bg: rgba(255, 123, 147, 0.16);
+  --highlight-bg: #7a5c00;
+  --highlight-text: #f3f4f6;
+  --doubt: #d29922;
+  --hex-offset: #58a6ff;
+  --tl-files: #338ced;
+  --tl-system: #e76624;
+  --tl-mail: #00a888;
+  --tl-messaging: #d28e05;
+  --tl-calls: #e24d8b;
+  --tl-web: #0aac23;
+  --tl-apps: #9887ef;
+  --tl-usb: #eb6263;
+  --tl-location: #0f93bd;
+  --tl-other: #8b929c;
+  --bat-level: #338ced;
+  --bat-unlocked: #e76624;
+  --bat-charge: #00a888;
+  --fi-folder: #f0b740;
+  --fi-file: #9aa6b4;
+  --fi-document: #7aa2e0;
+  --fi-spreadsheet: #4fc080;
+  --fi-presentation: #f08a50;
+  --fi-image: #4cc4b4;
+  --fi-video: #ae8af0;
+  --fi-audio: #ec6a9c;
+  --fi-archive: #d9a24c;
+  --fi-database: #74b0d8;
+  --fi-executable: #8a93a2;
+  --fi-email: #66aaf0;
+  --fi-code: #a095f0;
+  --fi-disk: #9099a4;
+  --fi-system: #66a0e0;
+  --fi-virtual: #a0a5ae;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* No rubber-band at the end of a scroll (macOS touchpad): a desktop app
+   scrolls rigidly. macOS only: in Chromium (WebView2, Windows) an element
+   clipped with `overflow: hidden` -- every truncated cell -- counts as a
+   scroll container, and `none` on it stops the wheel from reaching the list
+   around it (the lists scrolled only by their scroll bar). Elsewhere there is
+   no rubber-band to remove. */
+:root[data-platform='mac'],
+:root[data-platform='mac'] * {
+  overscroll-behavior: none;
+}
+
+/* The window itself never scrolls (`.app-shell` is exactly the viewport's
+   height; every list scrolls inside it) -- so the page has nothing to
+   rubber-band: `*` above does not match the root element, and the document
+   would still bounce as a whole. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  height: 100%;
+}
+
+button {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+input[type='text'],
+textarea {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+/* --- App shell: 3-zone layout (spec §22) --- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The bar at the window's foot (`StatusBar`). */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-bar-spacer {
+  flex: 1;
+}
+
+/* Rigid: a figure changing (memory every few seconds, a file count) must not
+   move its neighbours -- each cell keeps a minimum width that holds its
+   longest usual text. */
+.status-bar-cell--evidence {
+  min-width: 22ch;
+}
+.status-bar-cell--files {
+  min-width: 16ch;
+}
+.status-bar-cell--case {
+  min-width: 16ch;
+}
+.status-bar-index {
+  min-width: 30ch;
+  text-align: right;
+}
+/* Before the spacer: it comes and goes without moving anything (the spacer
+   gives way); the percentage keeps its width. */
+.status-bar-cell--background {
+  color: var(--accent);
+  max-width: 50ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-bar-cell--memory {
+  min-width: 12ch;
+  text-align: right;
+}
+
+.status-bar-index--stale {
+  all: unset;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.status-bar-index--stale:hover {
+  text-decoration: underline;
+}
+
+.status-bar-index--stale:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.app-left {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.case-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.case-banner-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.case-banner-empty {
+  color: var(--text-muted);
+}
+
+.case-menu {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.case-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 6px;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.case-menu-trigger:hover:not(:disabled) {
+  background: var(--bg-alt);
+  border-color: var(--border);
+}
+
+.case-menu-trigger[aria-expanded='true'] {
+  background: var(--bg-alt);
+  border-color: var(--accent);
+}
+
+.case-menu-trigger-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.case-menu-trigger-caret {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.case-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 20;
+  min-width: 220px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.case-menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+}
+
+.case-menu-item:hover,
+.case-menu-item:focus-visible {
+  background: var(--accent-bg);
+  color: var(--accent);
+  outline: none;
+}
+
+.case-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 30;
+  min-width: 180px;
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.context-menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+}
+
+.context-menu-item:hover:enabled,
+.context-menu-item:focus-visible {
+  background: var(--accent-bg);
+  color: var(--accent);
+  outline: none;
+}
+
+.context-menu-separator {
+  margin: 4px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.context-menu-item--danger:hover:enabled,
+.context-menu-item--danger:focus-visible {
+  background: rgba(209, 36, 47, 0.12);
+  color: #d1242f;
+}
+
+.app-left-resize-handle {
+  flex-shrink: 0;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  border-right: 1px solid var(--border);
+}
+
+.app-left-resize-handle:hover,
+.app-left-resize-handle:active {
+  border-right: 2px solid var(--accent);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* --- Left tree --- */
+
+.tree-node-label {
+  padding: 3px 4px;
+  font-size: 13px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Device list --- */
+
+.device-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.device-list-status {
+  padding: 3px 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* The folder tree's "show more" row under a folder with more children than
+   it draws at once (`FsTree.tsx`, `TREE_PAGE`). */
+.fs-tree-more {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.device-list-status--error {
+  color: #d1242f;
+}
+
+/* Indented like a would-be child row (an empty host has none), so it reads
+   as "this host's own content" rather than another status line about the
+   host row itself. */
+.device-list-status--host-empty {
+  padding-left: 20px;
+  font-style: italic;
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* Grows to fit a long label instead of shrinking/eliding it -- never
+     narrower than the panel, so short labels still fill/highlight the
+     full row on hover. Overflow beyond the panel's width is reachable via
+     `.left-tree-body`'s horizontal scrollbar rather than being clipped. */
+  width: max-content;
+  min-width: 100%;
+  padding: 3px 4px;
+  font-size: 13px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.device-row:hover {
+  background: var(--bg-alt);
+}
+
+.device-row--active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.device-row--active:hover {
+  background: var(--accent-bg);
+}
+
+.device-row--added {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.device-row--added:hover {
+  background: transparent;
+}
+
+/* Not a <button> -- no operation exists yet that this row would trigger
+   (see AddedSourcesTree.tsx's renderCaseRoot), so no pointer cursor or
+   hover background implying clickability that isn't there. */
+.device-row--case-root {
+  cursor: default;
+  font-weight: 600;
+}
+
+.device-row--case-root:hover {
+  background: transparent;
+}
+
+.device-row-name {
+  white-space: nowrap;
+}
+
+/* The "master" source of a subtree (an image, a whole disk, a folder --
+   whatever is pinned directly under a host) stands out from the partitions/
+   volumes/snapshots nested under it, same bold treatment `.device-row--
+   case-root` already uses one level up. */
+.device-row-name--root {
+  font-weight: 600;
+}
+
+.device-row-size {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* A deleted folder of the tree: grey, never struck through. */
+.device-row--deleted .device-row-name {
+  color: var(--text-muted);
+}
+
+.device-row-warning {
+  font-size: 11px;
+  filter: grayscale(0) saturate(2);
+}
+
+/* A file of a volume added as a source of its own: a small arrow on its icon (the
+   corner is inside the icon's box, nothing moves). */
+.device-row-kind--from-volume {
+  position: relative;
+}
+.device-row-kind--from-volume::after {
+  content: '↪';
+  position: absolute;
+  right: -0.35em;
+  bottom: -0.45em;
+  font-size: 0.95em;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--accent);
+}
+.device-row-kind {
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 1.3em;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.device-tree-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.device-row-with-toggle {
+  display: flex;
+  align-items: center;
+}
+
+/* A source missing at case open and left unavailable (§6.4) -- and
+   everything read through it: dimmed, with a badge, still selectable for
+   its context menu ("Choisir un nouvel emplacement…"). */
+.device-row-line--unavailable .device-row {
+  opacity: 0.5;
+}
+
+.source-unavailable-badge {
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #d1242f;
+  background: rgba(209, 36, 47, 0.12);
+}
+
+.device-row-line {
+  display: flex;
+  align-items: center;
+  /* Same "grow to fit the label, scroll horizontally instead of eliding"
+     behavior `.device-row` has on its own in DeviceList.tsx's picker --
+     moved to this wrapper since `.device-row` itself now shares the line
+     with the remove button below and must flex to make room for it
+     instead of always claiming the full row width. */
+  width: max-content;
+  /* Never shrunk below its label by the guides/toggle sharing its line
+     (a deep folder's long name was highlighted only up to the panel's
+     edge); fills the rest of the line when the label is short. */
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.device-row-line .device-row {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+}
+
+.device-row-toggle {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px;
+  padding: 0;
+  font-size: 9px;
+  line-height: 8px;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.device-row-toggle--empty {
+  cursor: default;
+  border: none;
+  background: transparent;
+}
+
+/* No flex-grow/min-width:0 override here on purpose: `.device-row` sizes
+   itself (width: max-content; min-width: 100%) and must never be forced
+   to shrink below its label's natural width, or the label would truncate
+   instead of the row (and its ancestors, up to `.left-tree-body`) overflowing
+   for the horizontal scrollbar to reach. */
+
+/* X-Ways/Win32-style tree connectors: a dotted vertical guide per
+   ancestor depth (blank once that ancestor had no more siblings below
+   it), and a tee/elbow branch connector for the row's own position.
+   `.device-tree-guide` and `.device-tree-branch` must share the same
+   width and the same vertical-line x-offset, or lines drawn by a node
+   won't line up with the guide columns its descendants draw at that
+   same index. */
+.device-tree-guide {
+  flex-shrink: 0;
+  width: 14px;
+  align-self: stretch;
+  position: relative;
+}
+
+.device-tree-guide::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 0;
+  border-left: 1px dotted var(--border);
+}
+
+.device-tree-guide--blank::before {
+  display: none;
+}
+
+.device-tree-branch {
+  flex-shrink: 0;
+  width: 14px;
+  align-self: stretch;
+  position: relative;
+}
+
+.device-tree-branch::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 0;
+  height: 100%;
+  border-left: 1px dotted var(--border);
+}
+
+.device-tree-branch--last::before {
+  height: 50%;
+}
+
+.device-tree-branch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  width: 8px;
+  height: 0;
+  border-top: 1px dotted var(--border);
+}
+
+/* --- Modal (device confirmation) --- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  /* Content width + room for the modal's own scrollbar (reserved: content
+     doesn't shift when it appears). */
+  width: min(calc(440px + var(--scrollbar)), 90vw);
+  scrollbar-gutter: stable;
+  /* Resizable by its bottom-right corner (the browser's own handle). The
+     size set by the CSS width is where it starts; never smaller than a
+     usable minimum, never past the window. */
+  resize: both;
+  min-width: min(320px, 90vw);
+  min-height: 160px;
+  max-width: 98vw;
+  max-height: 95vh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Always-visible scrollbar once a modal's own content exceeds 85vh --
+   same "small content" treatment as `.partition-table-scroll` (see
+   CLAUDE.md's "Conventions UI"): without this, macOS's overlay scrollbars
+   stay invisible at rest and a taller modal (e.g. `.modal--wide` with
+   several stacked sections) looks like it has no more content below. */
+.modal::-webkit-scrollbar {
+  width: var(--scrollbar);
+}
+
+.modal::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.modal::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.modal::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Above the window that started the operation (the case's opening is run from
+   its own dialog's callback). */
+.modal-backdrop--top {
+  z-index: 110;
+}
+
+/* What the application is doing that takes a while (`ActivityModal`): one row
+   per operation, its title and the time it has lasted, a bar, and what it is on
+   now (how far, then the step or the name). */
+.activity-row {
+  margin-bottom: 8px;
+}
+
+.activity-title {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.activity-title-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-time,
+.activity-step {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.activity-time {
+  min-width: 5ch;
+  text-align: right;
+}
+
+.activity-detail {
+  display: flex;
+  gap: 8px;
+  min-height: 1.5em;
+  font-size: 12px;
+}
+
+.activity-detail-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal--fit-height {
+  /* Its height follows its content (`utils/modalSizes.ts` keeps only the
+     width): a progress window's rows come and go. */
+  resize: horizontal;
+}
+
+.modal--wide {
+  /* Wide modals hold scrolling tables: room for theirs too. */
+  width: min(calc(640px + 2 * var(--scrollbar)), 92vw);
+}
+
+/* The BitLocker trousseau's own three-column layout per section (input/
+   import controls, item list, delete action) needs more room than
+   `.modal--wide` gives any of its other users -- a dedicated modifier
+   rather than widening `.modal--wide` itself and affecting them too. */
+.modal--xwide {
+  width: min(calc(880px + 2 * var(--scrollbar)), 95vw);
+}
+
+.modal h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.modal-subheading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.modal-info-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 12px;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.modal-info-grid dt {
+  color: var(--text-muted);
+}
+
+.modal-info-grid dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+.modal-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+
+/* What a deletion takes with it (`ConfirmDeleteModal`) -- a host can hold
+   many sources; scrollbar always visible via `.partition-table-scroll`. */
+.confirm-delete-items {
+  max-height: 160px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.modal-warning {
+  font-size: 12px;
+  color: #9a6700;
+  margin: 0 0 12px;
+}
+
+.modal-error {
+  font-size: 12px;
+  color: #d1242f;
+  margin: 0 0 10px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A destructive/last-resort action (e.g. "Forcer le déverrouillage",
+   which deletes the case's own WAL/SHM sidecar files) -- deliberately
+   not the default button styling, so it never reads as the obvious next
+   step next to a safe "Réessayer". */
+.modal-action-danger {
+  color: #d1242f;
+  border-color: #d1242f;
+}
+
+.host-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.host-picker label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.host-picker input[type='text'] {
+  flex: 1;
+}
+
+.settings-row {
+  margin-bottom: 12px;
+}
+
+.bitlocker-secrets-section {
+  margin-top: 16px;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 6px;
+}
+
+.bitlocker-secrets-section--password {
+  border-left-color: #0969da;
+}
+
+.bitlocker-secrets-section--recovery {
+  border-left-color: #1a7f37;
+}
+
+.bitlocker-secrets-section--bek {
+  border-left-color: #8250df;
+}
+
+.bitlocker-secrets-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bitlocker-secrets-section-header h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.bitlocker-secrets-icon {
+  font-size: 15px;
+}
+
+/* Three columns, after the mock-up: input/import controls on the left,
+   the item list just right of centre, the delete action on the far
+   right. */
+.bitlocker-secrets-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.bitlocker-secrets-controls {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Recovery keys (48 digits) and BEK paths run noticeably longer than a
+   typical password -- and the BEK row packs an extra "Parcourir…" button
+   in alongside the input -- so both get more room than the shared
+   default above. */
+.bitlocker-secrets-section--recovery .bitlocker-secrets-controls,
+.bitlocker-secrets-section--bek .bitlocker-secrets-controls {
+  flex-basis: 380px;
+}
+
+.bitlocker-secrets-table-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.bitlocker-secrets-delete {
+  flex: 0 0 auto;
+}
+
+.bitlocker-secrets-delete-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.bitlocker-secrets-table {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+}
+
+/* Always-visible scrollbar past 5 rows (`.partition-table-scroll` already
+   supplies the always-shown-scrollbar treatment itself, see index.css's
+   own `.partition-table-scroll::-webkit-scrollbar` rules and CLAUDE.md's
+   "Conventions UI" -- this only adds the height cap a short list needs to
+   actually overflow at 5 rows, since this modal isn't the fixed-viewport
+   panel `.partition-table`'s own `height: 100%` otherwise assumes). Row
+   height is pinned explicitly below rather than guessed from padding +
+   line-height, so "exactly 5 rows, no scrollbar" is reliable rather than
+   a rounding gamble.
+*/
+.bitlocker-secrets-table th,
+.bitlocker-secrets-table td {
+  height: 28px;
+  box-sizing: border-box;
+}
+
+.bitlocker-secrets-table .partition-table-scroll {
+  /* 1 header row + 5 data rows, each 28px + 1px border-bottom. */
+  max-height: 174px;
+}
+
+.bitlocker-secrets-info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.settings-row label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.settings-row-input {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-row-input input[type='text'] {
+  flex: 1;
+}
+
+.recent-cases-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.recent-cases-list li + li {
+  margin-top: 4px;
+}
+
+.recent-cases-list button {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Info panel --- */
+
+.info-panel {
+  padding: 12px;
+  /* Same "small content" treatment as `.partition-table-scroll` (see
+     CLAUDE.md's "Conventions UI") -- `.tab-content` (this panel's parent)
+     clips overflow so the hex viewer's own custom scrollbar stays the
+     only one in that container, so this panel scrolls itself instead of
+     relying on that ancestor. A BitLocker volume's "Détails" (§9), with
+     its per-key-protector rows, is the case most likely to overflow a
+     short window, but any long tag/note list hits the same limit. */
+  height: 100%;
+  overflow-y: auto;
+}
+
+.info-panel::-webkit-scrollbar {
+  width: var(--scrollbar);
+}
+
+.info-panel::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.info-panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.info-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.info-panel--empty {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.info-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.info-panel-header h2 {
+  font-size: 15px;
+  margin: 0;
+  word-break: break-all;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.badge--readonly {
+  color: #1a7f37;
+  border-color: #1a7f37;
+}
+
+.badge--locked {
+  color: #b35900;
+  border-color: #b35900;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.info-grid dt {
+  color: var(--text-muted);
+}
+
+.info-grid dd {
+  margin: 0;
+}
+
+.info-path {
+  word-break: break-all;
+}
+
+.hash-section {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.hash-algo-choice {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.hash-algo-choice label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hash-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+/* --- Main panel --- */
+
+.main-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The hidden top pane (see below) is placed against it. */
+  position: relative;
+}
+
+/* The top pane of the tab not shown (Sources' browser, or the Artefacts
+   list): kept mounted with its state and scroll, out of the flow and
+   invisible -- `display: none` would lose the scroll position. */
+.main-panel-table--hidden {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(180px, 38vh, 420px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.main-panel-table {
+  flex: 0 0 clamp(180px, 38vh, 420px);
+  min-height: 0;
+  overflow: hidden;
+  /* `VolumeView`'s own `.partition-table` sizes itself with `height: 100%`
+     (a definite height, which this element's own `flex: 0 0 …` above
+     already gives it, flex context or not) -- but `ArtifactFilesList`
+     renders `.filesystem-browser` directly, which sizes itself with
+     `flex: 1` instead and needs an actual flex parent to resolve against. */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Draggable divider between the top (list) and bottom (hex/text/details).
+   Same look as `.app-left-resize-handle`. */
+.main-panel-split {
+  flex-shrink: 0;
+  height: 5px;
+  cursor: row-resize;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+}
+.main-panel-split:hover,
+.main-panel-split:active {
+  border-bottom: 2px solid var(--accent);
+}
+
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tab-bar button {
+  border-radius: 4px 4px 0 0;
+  border-bottom: none;
+}
+
+/* Four tabs in a column that can be narrow. */
+.left-tree > .tab-bar button {
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* `LeftTree`: the case banner (above, in `.app-left`) and this component's
+   own `.tab-bar` must stay put -- only the tree/table underneath scrolls.
+   `.left-tree` is the flex column, `.left-tree-body` the sole scrollable
+   region (both `AddedSourcesTree` and `TraitementsPanel` mount inside it,
+   toggled with `hidden` -- see `LeftTree.tsx`). */
+.left-tree {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.left-tree-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Same always-visible-scrollbar treatment as `.partition-table-scroll`. */
+.left-tree-body::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.left-tree-body::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.left-tree-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.left-tree-body::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.tab-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-content-empty {
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* --- Hex viewer --- */
+
+/* Grid: [content column, vertical-scrollbar column] x [header row,
+   content row, horizontal-scrollbar row]. Both scrollbars are custom and
+   always visible (see `HexViewer.tsx`'s doc comment for why), so their
+   track cells sit in the grid like ordinary layout, not overlaid. */
+.hex-viewer {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 14px;
+  grid-template-rows: 26px 1fr 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.hex-header-row {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+  font-weight: 600;
+}
+
+.hex-viewer-content {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.hex-viewer-content:focus {
+  outline: none;
+}
+
+.hex-scrollbar-v {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-alt);
+  border-left: 1px solid var(--border);
+}
+
+.hex-scrollbar-arrow {
+  flex-shrink: 0;
+  height: 14px;
+  padding: 0;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border: none;
+  cursor: pointer;
+}
+
+.hex-scrollbar-arrow:hover {
+  color: var(--accent);
+}
+
+.hex-scrollbar-track {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  cursor: default;
+}
+
+.hex-scrollbar-thumb {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  border-radius: 4px;
+  background: var(--border);
+  cursor: grab;
+}
+
+.hex-scrollbar-thumb:hover,
+.hex-scrollbar-thumb:active {
+  background: var(--accent);
+  cursor: grabbing;
+}
+
+.hex-scrollbar-h-track {
+  grid-column: 1;
+  grid-row: 3;
+  position: relative;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  cursor: default;
+}
+
+.hex-scrollbar-h-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 4px;
+  background: var(--border);
+  cursor: grab;
+}
+
+.hex-scrollbar-h-thumb:hover,
+.hex-scrollbar-h-thumb:active {
+  background: var(--accent);
+  cursor: grabbing;
+}
+
+.hex-scrollbar-corner {
+  grid-column: 2;
+  grid-row: 3;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.hex-row-wrapper {
+  display: flex;
+}
+
+.hex-row--sector-boundary {
+  border-top: 1px solid var(--border);
+}
+
+.hex-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  white-space: nowrap;
+  /* Intrinsic width (sized by its byte/ASCII columns), not stretched to
+     100% of the scrollable container -- letting it be wider than the
+     visible panel is exactly what makes the horizontal scrollbar appear. */
+  width: max-content;
+}
+
+.hex-row--loading {
+  color: var(--text-muted);
+}
+
+.hex-row--error {
+  color: #d1242f;
+}
+
+.hex-row-error-message {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hex-offset {
+  color: var(--hex-offset);
+  width: 8ch;
+}
+
+.hex-byte--header {
+  color: var(--hex-offset);
+}
+
+.hex-bytes {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.hex-byte {
+  display: inline-block;
+  width: 2ch;
+}
+
+.hex-byte--group-end {
+  margin-right: 8px;
+}
+
+.hex-ascii {
+  display: inline-flex;
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+
+.hex-encoding {
+  font-size: 11px;
+  max-width: 100%;
+}
+
+.hex-ascii-char {
+  display: inline-block;
+  width: 1ch;
+}
+
+.hex-byte--highlight {
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
+  border-radius: 2px;
+}
+
+/* --- Text view --- */
+
+.text-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.text-view-header {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.text-view-content {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.text-view--loading {
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* --- Partition table --- */
+
+.partition-table-status {
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.partition-table-status--error {
+  color: #d1242f;
+}
+
+.partition-table {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* "Retrouver les partitions…": fixed heights, so nothing moves while it runs. */
+.partition-recovery-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+.partition-recovery-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 3em;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.partition-recovery-list {
+  height: 220px;
+}
+
+/* The types to look for, by category: the file browser's tree, scrolling inside
+   a frame whose height does not follow the folding. */
+.carving-types .fs-filter-tree {
+  flex: 1 1 100%;
+  height: 160px;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* The running total of files recovered: its width holds the biggest figure. */
+.carving-count {
+  font-variant-numeric: tabular-nums;
+  min-height: 1.5em;
+}
+.carving-count strong {
+  display: inline-block;
+  min-width: 9ch;
+}
+
+.partition-table-scheme {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* The image holds less than its volume (an acquisition stopped early). */
+.volume-incomplete {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #b35900;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.volume-incomplete--none {
+  visibility: hidden;
+}
+
+/* A Finder tag's own color, next to its name in the extended-attributes
+   table (`FsEntryMetadata`) -- `background-color` set inline per row from
+   the real decoded swatch (`MetadataFieldDto.color`), never a fixed set of
+   classes, since it's real per-tag data, not a themed UI accent. */
+.metadata-tag-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* The scroll container is separate from `.partition-table` itself so a
+   `width: 100%` table (which can never overflow, defeating horizontal
+   scroll entirely) is never tempting -- the table below is left at its
+   natural content width and this wrapper is what actually scrolls. */
+.partition-table-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* macOS's default "overlay" scrollbars stay hidden until an active scroll
+   gesture, which reads as "there's no scrollbar" for a small table that
+   isn't obviously scrollable at rest. Styling the WebKit scrollbar
+   pseudo-elements switches it to a classic, always-rendered-when-
+   overflowing scrollbar instead -- purely a CSS rendering change, unlike
+   the hex viewer's custom scrollbar (no programmatic `scrollLeft`/
+   `scrollTop` writes here, so none of that rewrite's crash/precision
+   concerns apply to this small, non-huge table). */
+.partition-table-scroll::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.partition-table-scroll::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.partition-table-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.partition-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.partition-table table,
+.filesystem-browser table {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+/* Explicit padding/borders here (rather than relying on default table
+   auto-layout) matters most when a table has few or zero data rows --
+   e.g. the Artefacts tab's "Notes" view with nothing noted yet -- since
+   there's then no real content to size columns against and the header
+   cells would otherwise collapse into an unspaced, list-looking run. */
+.partition-table th,
+.partition-table td,
+.filesystem-browser th,
+.filesystem-browser td {
+  text-align: left;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.partition-table th:last-child,
+.partition-table td:last-child,
+.filesystem-browser th:last-child,
+.filesystem-browser td:last-child {
+  border-right: none;
+}
+
+.partition-table th,
+.filesystem-browser th {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  /* Above the positioned things in the rows (a file icon's corner mark). */
+  z-index: 1;
+  background: var(--bg-alt);
+}
+
+.partition-row--unallocated {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.partition-table tbody tr {
+  cursor: default;
+  user-select: none;
+}
+.partition-row--selected {
+  background: var(--accent-bg);
+}
+
+/* Unlike every other `.partition-table` row (informational only), a
+   `DirectoryBrowser` row navigates into a subfolder or opens a file --
+   needs to actually look clickable. */
+.fs-browser-scroll:focus {
+  outline: none;
+}
+
+/* Rigid rows: every row of a windowed table (the mail list, the file browser)
+   is exactly `--row-h` tall whatever its cells hold -- the window maths place
+   the rows by a uniform pitch, and a taller row (a chip, an icon, a wrapped
+   cell) made the whole list jump while scrolling. */
+:root {
+  --row-h: 26px;
+}
+tr.directory-browser-row > td {
+  height: var(--row-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: calc(var(--row-h) - 2px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+/* No scroll anchoring: the browser must not shift the scroll position by
+   itself when a spacer row changes height. */
+.partition-table-scroll,
+.fs-browser-scroll {
+  overflow-anchor: none;
+}
+
+.directory-browser-row {
+  cursor: pointer;
+  /* Shift-click selects rows, not text. */
+  user-select: none;
+}
+
+.directory-browser-row:hover {
+  background: var(--bg-alt);
+}
+
+/* Same always-visible-scrollbar treatment as .partition-table-scroll, but
+   sized for a modal (no flex/height:100% ancestor to fill) rather than the
+   main panel's full-height layout. */
+.journal-table-scroll {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.journal-table-scroll::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.journal-table-scroll::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.journal-table-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.journal-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.journal-table-scroll table {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: var(--mono);
+  width: 100%;
+}
+
+.journal-table-scroll th,
+.journal-table-scroll td {
+  text-align: left;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.journal-table-scroll th {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: var(--bg-alt);
+}
+
+.journal-details-cell {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.journal-row--error {
+  color: #d1242f;
+}
+
+/* Acquisition report (§19) -- same always-visible-scrollbar treatment as
+   `.journal-table-scroll`, wrapping a `<pre>` instead of a `<table>` since
+   the report is one generated text blob, not rows. */
+.report-text-scroll {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.report-text-scroll::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.report-text-scroll::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.report-text-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.report-text-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.report-text {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* First visual progress bar in the app -- `InfoPanel`'s hash progress is
+   plain percentage text, nothing existing to extend. */
+.progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s ease-out;
+}
+
+.progress-bar-fill--indeterminate {
+  width: 35%;
+  animation: progress-bar-slide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes progress-bar-slide {
+  from {
+    margin-left: 0;
+  }
+  to {
+    margin-left: 65%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-fill--indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}
+
+.acquisition-config-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.acquisition-config-row .settings-row {
+  min-width: 140px;
+}
+
+.acquisition-radio,
+.acquisition-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 4px;
+  font-weight: normal;
+  color: var(--text);
+}
+
+.acquisition-textarea {
+  width: 100%;
+  min-height: 50px;
+  resize: vertical;
+  font: inherit;
+}
+
+/* Tags & notes (§6.1, §6.5) ------------------------------------------- */
+
+/* Inline text-button used in the InfoPanel tag row and the tag/note
+   manager lists — reads as a link, not a chrome button. */
+.link-button {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+.link-button--danger {
+  color: #d1242f;
+}
+.link-button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Read-only tag chips shown after a source name in the tree and in the
+   InfoPanel. */
+.tag-chip-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-alt);
+  white-space: nowrap;
+}
+.tag-chip-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Just the dot, no pill/border/name -- the name is still reachable via the
+   chip's own `title` tooltip on hover. For a column meant to stay narrow
+   (`FilesystemBrowser`'s Tags column) rather than a tree/list where the
+   name is wanted at a glance. */
+.tag-chip--compact {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* Preset colour palette (tag picker + manager). */
+.tag-color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.tag-color-swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tag-color-swatch--selected {
+  border-color: var(--text);
+}
+.tag-color-swatch:disabled {
+  cursor: default;
+}
+
+.tag-picker-list,
+.manage-tags-list,
+.source-note-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.tag-picker-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.manage-tags-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.manage-tags-name {
+  flex: 1;
+  min-width: 80px;
+}
+
+.source-note-list li {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.source-note-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.source-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.source-tags-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.source-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* APFS volume info card (§8) — shown in the main panel when an APFS volume
+   node is selected; a volume has no byte range to hex-view. */
+.apfs-volume-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+/* Filesystem browser (§8/§9) — a recognized volume's directory tree in the
+   main panel's top area. Fills `.partition-table` so the
+   `.partition-table-scroll` inside gets a bounded box to actually scroll
+   within -- without `flex: 1` + `min-height` here the list just grows past
+   the panel and its overflow is clipped with no scrollbar anywhere. */
+.filesystem-browser {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.filesystem-browser /* Breadcrumb, then the recursive-view switch at the right. */
+.fs-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-right: 10px;
+}
+
+.fs-browser-bar .fs-breadcrumb {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-recursive-toggle {
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fs-recursive-toggle--on {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+.fs-recursive-toggle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* An icon-only toggle (no embedded / files only): same height as the text
+   ones beside it, a square footprint instead of growing with a label. */
+.fs-recursive-toggle--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  padding: 2px;
+}
+
+/* Between the folder-related toggles and the table/thumbnails switch. */
+.fs-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 2px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* The table / thumbnails switch beside the recursive toggle. */
+.fs-view-toggle {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* The thumbnail view's bar: sort and one filter button per column (a
+   thumbnail has no heading to carry them). */
+.fs-thumb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.fs-thumb-size input {
+  width: 110px;
+}
+.fs-thumb-bar label,
+.fs-thumb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The thumbnail grid: windowed by rows of exactly `TILE_H` (utils/thumbGrid.ts)
+   -- a tile is 150 px tall whatever its name holds. */
+.fs-thumb-space {
+  position: relative;
+}
+.fs-thumb-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-content: start;
+}
+.fs-thumb {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: default;
+  user-select: none;
+}
+.fs-thumb:hover {
+  background: var(--bg-alt);
+}
+.fs-thumb--selected,
+.fs-thumb--selected:hover {
+  background: var(--accent-bg);
+}
+.fs-thumb--primary {
+  border-color: var(--accent);
+}
+.fs-thumb-pic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--thumb-pic, 102px);
+}
+.fs-thumb-pic img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.fs-thumb-icon {
+  display: inline-flex;
+  font-size: calc(var(--thumb-pic, 102px) * 0.55);
+  line-height: 1;
+}
+.fs-thumb-icon--failed {
+  opacity: 0.45;
+}
+.fs-thumb-name {
+  width: 100%;
+  max-height: 30px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* A deleted file wears the table's red "supprimé" pill, over the corner of its
+   picture: nothing moves in the tile, the name is never struck through. */
+.fs-thumb-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  margin: 0;
+  background: var(--bg);
+}
+
+.fs-breadcrumb {
+  flex-shrink: 0;
+}
+.filesystem-browser .partition-table-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.directory-browser-row--selected,
+.directory-browser-row--selected:hover {
+  background: var(--accent-bg);
+}
+/* Synthesized `.`/`..` rows (§9, `FilesystemBrowser`) -- a light gray row
+   background rather than a badge, so they read as "not a real on-disk
+   entry" without needing a separate label. Selectable like any other row
+   (see `--selected` above), so the accent background must win when both
+   classes apply -- same specificity as the plain `--virtual` rule, so
+   source order alone isn't reliable; this combined selector settles it. */
+.directory-browser-row--virtual {
+  background: var(--bg-alt);
+}
+.directory-browser-row--virtual.directory-browser-row--selected {
+  background: var(--accent-bg);
+}
+.fs-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.fs-breadcrumb button {
+  padding: 1px 6px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+}
+.fs-breadcrumb button:hover {
+  text-decoration: underline;
+}
+.fs-breadcrumb button:not(:last-child)::after {
+  content: '/';
+  margin-left: 4px;
+  color: var(--text-muted);
+}
+/* A file that contains other elements (resource fork, archive entries...):
+   a chevron before the name enters it like a folder, and the count follows
+   the name in gray -- same convention as the folder counts in the left
+   tree. Rows without children keep a blank slot of the same width so names
+   stay aligned. */
+/* "Données brutes": a stream selector above the hex viewer. */
+.raw-data-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.raw-stream-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.raw-stream-bar button {
+  font-size: 12px;
+}
+.raw-stream-size {
+  color: var(--text-muted);
+}
+.fs-children-toggle {
+  display: inline-block;
+  width: 16px;
+  padding: 0;
+  margin-right: 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+.fs-children-toggle:hover {
+  color: var(--text);
+}
+.fs-children-toggle--none {
+  cursor: default;
+}
+.fs-children-count {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.fs-deleted-badge {
+  margin-left: 6px;
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 8px;
+  border: 1px solid #d1242f;
+  color: #d1242f;
+}
+/* Recycle Bin: the name a `$R…` entry had before deletion, beside it. */
+.fs-original-name {
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* Recovery-status badge (§24) -- next to `.fs-deleted-badge`, same shape,
+   green for "intact" (nothing has reused its space yet) and amber for
+   "overwritten" (some or all of its data is already gone). */
+.fs-recovery-badge {
+  margin-left: 6px;
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+}
+.fs-recovery-badge--intact {
+  color: #1a7f37;
+}
+.fs-recovery-badge--overwritten {
+  color: #9a6700;
+}
+/* File-type identification status (§9-adjacent "Traitements") -- own
+   colors per status, same pill shape as the badges above: green for a
+   confirmed match, blue for newly identified content, red for a real
+   mismatch (the forensically interesting one), gray/neutral for not yet
+   verified or genuinely unknown. */
+.fs-type-status {
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.fs-type-status--notVerified {
+  color: var(--text-muted);
+}
+.fs-type-status--confirmed {
+  color: #1a7f37;
+}
+.fs-type-status--identified {
+  color: #0969da;
+}
+.fs-type-status--mismatch {
+  color: #d1242f;
+}
+.fs-type-status--unknown {
+  color: #9a6700;
+}
+/* The full path under a source name in `ArtifactFilesList` -- a file's
+   source alone doesn't say where in it, and this list spans every source
+   in the case rather than one open volume's own breadcrumb. */
+.fs-artifact-path {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+/* "Détails" tab content for a `FilesystemBrowser` selection. */
+.fs-entry-details {
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+/* "Propriétés FS" tab content -- the mounted volume's own geometry. */
+.fs-properties {
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+/* "Propriétés FS" modal, below the geometry above -- the usage-period scan
+   (§8, points 5a/5b/5c), triggered on demand rather than shown eagerly. */
+.fs-usage-period {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border);
+}
+.fs-usage-period h4 {
+  margin: 12px 0 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* The scrollbar of the table of extremes is painted past its box on macOS: without room
+   under it, it covers the first line of the note that follows. */
+.fs-usage-period .journal-table-scroll {
+  margin-bottom: calc(var(--scrollbar) + 6px);
+}
+/* "Aperçu" tab content for a directory selected as if it were a plain file
+   -- the note stays put, the interpreted listing scrolls under it. */
+.fs-raw-dir-preview {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+.fs-raw-dir-preview .modal-note {
+  flex-shrink: 0;
+}
+/* `VolumeView`'s "stop the inventory" control, inline in its status line. */
+.inventory-cancel {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* "Hash 1"/"Hash 2" columns (FilesystemBrowser): a digest is long and only
+   ever compared, so monospace, truncated, the full value in the tooltip. */
+.fs-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* FilesystemBrowser columns: widths set by the `<col>`s (resizable), so a
+   cell too narrow for its content is cut with an ellipsis. */
+.fs-browser-table {
+  table-layout: fixed;
+}
+
+.fs-browser-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-browser-table th {
+  padding: 0;
+}
+
+.windows-artifacts th {
+  padding: 0;
+}
+
+.fs-browser-table th > .fs-col-sort {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-block;
+  width: calc(100% - 22px);
+  padding: 5px 0 5px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.windows-artifacts th > .fs-col-sort {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-block;
+  width: calc(100% - 22px);
+  padding: 5px 0 5px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.fs-browser-table th > .fs-col-filter {
+  all: unset;
+  width: 16px;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  border-radius: 3px;
+  opacity: 0.45;
+}
+
+.windows-artifacts th > .fs-col-filter {
+  all: unset;
+  width: 16px;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  border-radius: 3px;
+  opacity: 0.45;
+}
+
+.fs-browser-table th:hover > .fs-col-filter,
+.fs-col-filter--active {
+  opacity: 1;
+}
+
+.windows-artifacts th:hover > .fs-col-filter,
+.fs-col-filter--active {
+  opacity: 1;
+}
+
+.fs-browser-table th > .fs-col-filter--active {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.windows-artifacts th > .fs-col-filter--active {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.fs-browser-table th > button:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.windows-artifacts th > button:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+/* A filtered column's heading: tinted (opaque, it stays sticky over the
+   rows) in the accent color. */
+.fs-browser-table th.fs-col--filtered {
+  color: var(--accent);
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-alt);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.windows-artifacts th.fs-col--filtered {
+  color: var(--accent);
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg-alt);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Inverted ("NOT") filter: the same tint in rose-red. */
+.fs-browser-table th.fs-col--filtered.fs-col--not {
+  color: var(--not);
+  background: linear-gradient(var(--not-bg), var(--not-bg)), var(--bg-alt);
+  box-shadow: inset 0 -2px 0 var(--not);
+}
+
+.windows-artifacts th.fs-col--filtered.fs-col--not {
+  color: var(--not);
+  background: linear-gradient(var(--not-bg), var(--not-bg)), var(--bg-alt);
+  box-shadow: inset 0 -2px 0 var(--not);
+}
+
+.fs-browser-table th.fs-col--not > .fs-col-filter--active {
+  color: var(--not);
+  background: var(--not-bg);
+}
+
+.windows-artifacts th.fs-col--not > .fs-col-filter--active {
+  color: var(--not);
+  background: var(--not-bg);
+}
+
+.fs-col-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 1;
+}
+
+.fs-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+}
+/* The filters' line, always there: no higher than its text asks for. */
+.fs-filter-summary {
+  padding-block: 2px;
+}
+.fs-filter-summary button {
+  padding: 1px 8px;
+  font-size: inherit;
+}
+/* A list its filters shorten is never taken for the whole one. */
+.fs-filter-bar-on {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fs-filter {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.fs-filter textarea {
+  resize: vertical;
+}
+
+.fs-filter .modal-note {
+  margin: 0;
+}
+
+.fs-filter-range {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.fs-filter-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fs-filter-range input[type='number'] {
+  width: 80px;
+}
+
+.fs-filter-set {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.fs-filter-set label {
+  white-space: nowrap;
+}
+
+/* The file-type filter: categories, their types under them (same tri-state
+   checkboxes as the treatment windows' source trees). */
+.fs-filter-tree {
+  max-height: 320px;
+}
+
+/* A set filter's table of values (checkbox, value, item count). */
+/* Not `.partition-table-scroll`'s `flex: 1` (nor the browser's own
+   `.filesystem-browser .partition-table-scroll`, which this popover sits
+   inside): in a popover sized by its content, a zero flex basis collapses
+   the table to nothing. */
+.fs-filter .fs-filter-table {
+  flex: none;
+}
+
+.fs-filter-table {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.fs-filter-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fs-filter-table th,
+.fs-filter-table td {
+  padding: 3px 8px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.fs-filter-table th {
+  position: sticky;
+  top: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--bg-alt);
+}
+
+.fs-filter-table th:first-child,
+.fs-filter-table td:first-child {
+  width: 1%;
+}
+
+/* A value no entry of this folder has (the attributes' full list). */
+.fs-filter-row--absent td:not(:first-child) {
+  color: var(--text-muted);
+}
+
+.fs-filter-table .fs-filter-count {
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-filter-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fs-filter-tree-row--child {
+  padding-left: 18px;
+}
+
+.fs-filter-tree-all {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fs-filter-tree-toggle {
+  all: unset;
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.fs-filter-tree-count {
+  color: var(--text-muted);
+}
+
+.fs-filter-not {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.fs-filter-footer {
+  display: flex;
+  gap: 6px;
+}
+
+.fs-filter-footer {
+  justify-content: flex-end;
+}
+
+/* "Traitements" > source selection: a tree table (SourceSelectionTree),
+   same hierarchy as the Sources tree. Always-visible scrollbar via
+   `.partition-table-scroll`. */
+.source-selection {
+  max-height: 360px;
+  margin: 0 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.source-selection-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.source-selection-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-alt);
+  text-align: left;
+  font-weight: 600;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+}
+
+.source-selection-table td {
+  padding: 2px 8px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+}
+
+/* Zebra stripes; a master source (an image/disk at the top of its host)
+   and a host row stand out with their own tints. */
+.source-selection-table tbody tr:nth-child(even) {
+  background: var(--bg-alt);
+}
+
+.source-selection-table tbody tr.source-selection-row--master {
+  background: var(--accent-bg);
+}
+
+.source-selection-table tbody tr.source-selection-row--host {
+  font-weight: 600;
+}
+
+.source-selection-check {
+  width: 1%;
+}
+
+.source-selection-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.source-selection-toggle {
+  display: inline-block;
+  width: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.source-selection-files,
+.source-selection-state {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-selection-row--blocked td:not(.source-selection-check) {
+  color: var(--text-muted);
+}
+
+.treatment-hash-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.treatment-free-space {
+  display: block;
+  margin: 0 0 12px;
+}
+
+/* "Empreintes perceptuelles" and their comparison: one setting a line. */
+.treatment-perceptual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.treatment-perceptual .treatment-hash-choice {
+  margin: 0;
+}
+
+.treatment-number {
+  width: 7ch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Files in progress under a treatment's overall bar
+   (TreatmentProgressModal), smaller type, one row each: the path takes what
+   the other two columns leave, cut at its start so the file's name stays
+   (full path on hover); what is known of the file (bytes, elements found)
+   is as wide as the longest of the rows; the time holds "59 min 59 s". */
+/* The startup's step (it changes, and may take two lines): its place is kept, and
+   the elapsed time keeps its width, so the window does not jump. */
+.treatment-phase {
+  min-height: 3em;
+}
+.treatment-startup-time {
+  font-variant-numeric: tabular-nums;
+  min-height: 1.4em;
+}
+
+.treatment-current-files {
+  list-style: none;
+  margin: -4px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.treatment-current-files li {
+  display: contents;
+}
+
+.treatment-current-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.treatment-current-detail,
+.treatment-current-time {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.treatment-current-time {
+  min-width: 10ch;
+}
+
+/* What the treatment is doing in the file: a line of its own under it. */
+.treatment-current-phase {
+  grid-column: 1 / -1;
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* "Bases de hashs" (Outils). The table reuses `.source-selection-table`
+   (borders, zebra stripes). */
+.hashdb-table-scroll {
+  max-height: 50vh;
+}
+
+.hashdb-table-scroll tbody tr {
+  cursor: pointer;
+}
+
+.hashdb-counts {
+  font-variant-numeric: tabular-nums;
+}
+
+.hashdb-importing {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.hashdb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.hashdb-folder,
+.hashdb-file {
+  word-break: break-all;
+}
+
+.hashdb-notice {
+  white-space: pre-line;
+}
+
+.hashdb-digest-input {
+  flex: 1;
+  font-family: var(--mono);
+}
+
+.hashdb-digest-input[aria-invalid='true'] {
+  border-color: #d1242f;
+}
+
+.hashdb-preview td {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.hashdb-cell-bad {
+  color: #d1242f;
+}
+
+/* Réglages: tabs above a fixed-height panel, so switching tabs doesn't
+   resize the window. */
+.settings-tabs {
+  margin: 0 -4px 12px;
+  padding-left: 0;
+}
+
+.settings-tab {
+  min-height: 300px;
+}
+
+.hashdb-conversion {
+  margin: 8px 0;
+}
+
+/* "Comparaison de hash": a base the case has no digest for. */
+.treatment-base-unusable td {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* "Comparaison de hash": the bases' table set apart from the sources'. In a
+   modal that grows (flex column) it keeps its own height: left to shrink
+   with the rest it ended up shorter than its table, which then spilled over
+   the sources' list below. The bases take at most a third of the window, the
+   sources' list the rest (never under a usable minimum). */
+.treatment-bases {
+  margin-bottom: 28px;
+  flex-shrink: 0;
+}
+
+.treatment-bases .hashdb-table-scroll {
+  max-height: 30vh;
+}
+
+.modal--grow .source-selection {
+  min-height: 140px;
+}
+
+/* A scrolling table inside a modal keeps its scrollbar's room reserved:
+   columns don't squeeze (or a horizontal scrollbar appear) as soon as it
+   overflows. */
+.modal .partition-table-scroll,
+.modal .journal-table-scroll,
+.modal .report-text-scroll {
+  scrollbar-gutter: stable;
+}
+
+/* A modal built around one list (treatments' sources, hash databases, the
+   journal): the list takes the height the modal has -- resized taller, it
+   shows more rows; at its height limit, the list scrolls instead of the
+   modal. */
+.modal--grow {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal--grow > * {
+  flex-shrink: 0;
+}
+
+.modal--grow > .partition-table-scroll,
+.modal--grow > .journal-table-scroll {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: none;
+}
+
+/* "Aperçu" of a file (FileViewer): a bar (size, actual size, notes), then
+   the picture on a checkerboard (transparency shows), fitted or real size. */
+.file-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.file-viewer-offline {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #b35900;
+  border-bottom: 1px solid var(--border, #d0d0d0);
+}
+
+.file-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.file-viewer-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* A document's page controls, centred under it (the other controls stay in
+   the bar above). */
+.file-viewer-pagebar {
+  display: flex;
+  justify-content: center;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.file-viewer-zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.file-viewer-zoom-level {
+  min-width: 4.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-viewer-page-input {
+  width: 4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-viewer-size {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.file-viewer-notes {
+  color: var(--text-muted);
+}
+
+.file-viewer-notes--warning {
+  color: #b35900;
+}
+
+.file-viewer-error {
+  color: #d1242f;
+}
+
+/* Structured content (text, documents, sheets, listings): laid out as text. */
+/* The media player of the file viewer. */
+.file-viewer-player-toggle {
+  flex: none;
+}
+
+.media-player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  outline: none;
+}
+
+.media-player-screen {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.media-player-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.media-player-audio-only {
+  color: #c9d1d9;
+  font-size: 13px;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.media-player-song {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.media-player-audio-codec {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.media-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.media-player-play {
+  min-width: 36px;
+}
+
+.media-player-seek {
+  flex: 1;
+  min-width: 80px;
+}
+
+/* Wide enough for "1:02:03 / 1:02:03": the bar does not move as the time runs. */
+.media-player-time {
+  flex: none;
+  min-width: 15ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.media-player-speed {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.media-player-volume {
+  flex: none;
+  width: 80px;
+}
+
+.media-player-damage {
+  color: var(--not);
+}
+
+/* Always drawn, so the bar above does not shift when the text changes. */
+.media-player-status {
+  flex: none;
+  min-height: 1.4em;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.file-viewer-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px;
+  background: var(--bg);
+}
+
+.file-viewer-content::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.file-viewer-content::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.file-viewer-content::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 5px;
+}
+
+.file-viewer-encoding select {
+  font-size: 12px;
+}
+
+.viewer-text-wrap {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.viewer-pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.viewer-pre--wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.syn-key { color: var(--hex-offset); }
+.syn-string { color: #0a7f3f; }
+.syn-number { color: #b35900; }
+.syn-keyword { color: var(--accent); }
+.syn-attr { color: #8250df; }
+.syn-comment { color: var(--text-muted); font-style: italic; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .syn-string { color: #7ee2a8; }
+  :root:not([data-theme='light']) .syn-number { color: #ffb86b; }
+  :root:not([data-theme='light']) .syn-attr { color: #d2a8ff; }
+}
+:root[data-theme='dark'] .syn-string { color: #7ee2a8; }
+:root[data-theme='dark'] .syn-number { color: #ffb86b; }
+:root[data-theme='dark'] .syn-attr { color: #d2a8ff; }
+
+.viewer-document {
+  max-width: 980px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.viewer-properties {
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.viewer-properties th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 1px 12px 1px 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.viewer-properties td {
+  padding: 1px 0;
+  overflow-wrap: anywhere;
+}
+
+.viewer-heading {
+  margin: 14px 0 6px;
+}
+
+.viewer-paragraph {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+  min-height: 1em;
+}
+
+.viewer-table {
+  border-collapse: collapse;
+  margin: 6px 0 10px;
+}
+
+.viewer-table td {
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+
+.viewer-section {
+  margin: 18px 0 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.viewer-page-break {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 12px 0;
+}
+
+.viewer-bold { font-weight: 600; }
+.viewer-italic { font-style: italic; }
+.viewer-underline { text-decoration: underline; }
+.viewer-deleted {
+  text-decoration: line-through;
+  color: var(--not);
+  background: var(--not-bg);
+}
+.viewer-inserted {
+  text-decoration: underline;
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.viewer-sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.viewer-sheet-tabs button.active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+/* A database: its list of tables and views on the left (a fixed column, never
+   resized by what it holds), the rows of the chosen one on the right. Both
+   scroll in their own box, scrollbars always drawn. */
+.viewer-database {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.viewer-database-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.viewer-database-list::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.viewer-database-list::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.viewer-database-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 5px;
+}
+
+.viewer-database-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewer-database-list button:hover {
+  background: var(--bg-alt);
+}
+
+.viewer-database-list button.active {
+  background: var(--accent-bg);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* A table with no row: grey, to tell it from the ones that hold data. */
+.viewer-database-list button.viewer-database-empty {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+/* Selected, it stays readable. */
+.viewer-database-list button.viewer-database-empty.active {
+  opacity: 0.8;
+}
+
+.viewer-database-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-database-list .viewer-badge {
+  flex: none;
+  margin-left: 0;
+}
+
+.viewer-database-content {
+  min-width: 0;
+}
+
+/* Always drawn (disabled when the table has no deleted rows): the table below
+   never moves. */
+.viewer-database-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 22px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.viewer-database-filter {
+  flex: none;
+  display: block;
+  height: 22px;
+  font-size: 12px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* The note on the recovered rows: one line, cut with an ellipsis (its whole text is the
+   title), so the table below never moves. */
+.viewer-database-note {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 22px;
+  color: var(--text-muted, #666);
+}
+
+/* The rows that were deleted and recovered from the file. */
+.viewer-row-deleted td {
+  background: var(--not-bg);
+  font-style: italic;
+}
+
+.viewer-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--not);
+  background: var(--not-bg);
+}
+
+/* Scrolls inside its own box (both ways, header row kept): unbounded, a table of
+   thousands of rows pushed its horizontal scrollbar to the very bottom. */
+.viewer-sheet {
+  max-height: calc(100vh - 190px);
+}
+
+.viewer-sheet thead th {
+  position: sticky;
+  top: 0;
+}
+
+.viewer-sheet table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.viewer-sheet th,
+.viewer-sheet td {
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  white-space: pre;
+}
+
+.viewer-sheet th {
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* A column the view adds (rowid, frame, recovery…), not one of the table's: muted and in
+   italics in the header and the cells, with a tint of its own -- the accent's, not the grey of
+   the header row and the row numbers, which are the sheet's. A deleted row has its own tint. */
+.viewer-sheet .viewer-col-derived {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.viewer-sheet tr:not(.viewer-row-deleted) td.viewer-col-derived {
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+}
+
+.viewer-sheet thead th.viewer-col-derived {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-alt));
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.viewer-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-viewer-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  background-color: var(--bg-alt);
+  background-image:
+    linear-gradient(45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--border) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--border) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--border) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.file-viewer-canvas::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.file-viewer-canvas::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.file-viewer-image--fit {
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.file-viewer-image--actual {
+  margin: auto;
+  flex-shrink: 0;
+}
+
+/* "Extraction des fichiers": destination, tree and inclusions. */
+.treatment-extraction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.treatment-extraction fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.treatment-destination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.treatment-destination input {
+  flex: 1;
+  min-width: 0;
+}
+
+.treatment-output {
+  word-break: break-all;
+}
+
+/* File and folder icons: small SVGs tinted per kind (--fi-*), a paperclip
+   over the corner for a file with embedded files. */
+.fi {
+  --fi-c: var(--fi-file);
+  display: inline-block;
+  position: relative;
+  vertical-align: -0.22em;
+  line-height: 0;
+}
+
+.fi svg {
+  display: block;
+}
+
+.fi-body {
+  fill: var(--fi-c);
+  fill-opacity: 0.2;
+  stroke: var(--fi-c);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.fi--folder .fi-body {
+  fill-opacity: 0.45;
+}
+
+.fi-line {
+  fill: none;
+  stroke: var(--fi-c);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fi-solid {
+  fill: var(--fi-c);
+  stroke: none;
+}
+
+.fi--folder { --fi-c: var(--fi-folder); }
+/* A deleted folder (tree and file browser): the folder's colour keeps a trace
+   of itself, mixed towards the file grey (both themed). */
+.fi--folder.fi--deleted { --fi-c: color-mix(in srgb, var(--fi-folder) 35%, var(--fi-file)); }
+.fi--virtual { --fi-c: var(--fi-virtual); }
+.fi--document { --fi-c: var(--fi-document); }
+.fi--spreadsheet { --fi-c: var(--fi-spreadsheet); }
+.fi--presentation { --fi-c: var(--fi-presentation); }
+.fi--image { --fi-c: var(--fi-image); }
+.fi--video { --fi-c: var(--fi-video); }
+.fi--audio { --fi-c: var(--fi-audio); }
+.fi--archive { --fi-c: var(--fi-archive); }
+.fi--database { --fi-c: var(--fi-database); }
+.fi--executable { --fi-c: var(--fi-executable); }
+.fi--email { --fi-c: var(--fi-email); }
+.fi--code { --fi-c: var(--fi-code); }
+.fi--system { --fi-c: var(--fi-system); }
+.fi--case { --fi-c: var(--fi-archive); }
+.fi--host { --fi-c: var(--fi-document); }
+.fi--harddisk { --fi-c: var(--fi-executable); }
+.fi--volume { --fi-c: var(--fi-system); }
+.fi--diskimage { --fi-c: var(--fi-disk); }
+.fi--snapshot { --fi-c: var(--fi-document); }
+.fi--vmSnapshot { --fi-c: var(--fi-video); }
+.fi--phone { --fi-c: var(--fi-image); }
+.fi--lock { --fi-c: var(--fi-folder); }
+.fi--warning { --fi-c: var(--fi-folder); }
+.fi--tag { --fi-c: var(--fi-video); }
+.fi--dormant { --fi-c: var(--fi-file); }
+.fi--note { --fi-c: var(--fi-folder); }
+.fi--mailAccount { --fi-c: var(--fi-email); }
+.fi--mailFeed { --fi-c: var(--fi-presentation); }
+.fi--mailInbox { --fi-c: var(--fi-email); }
+.fi--mailOutbox { --fi-c: var(--fi-email); }
+.fi--mailSent { --fi-c: var(--fi-spreadsheet); }
+.fi--mailDrafts { --fi-c: var(--fi-document); }
+.fi--mailTrash { --fi-c: var(--fi-file); }
+.fi--mailJunk { --fi-c: var(--fi-presentation); }
+.fi--mailTemplates { --fi-c: var(--fi-code); }
+.fi--mailArchives { --fi-c: var(--fi-archive); }
+.fi--profile { --fi-c: var(--fi-database); }
+.fi--network { --fi-c: var(--fi-image); }
+.fi--clock { --fi-c: var(--fi-spreadsheet); }
+.fi--battery { --fi-c: var(--fi-spreadsheet); }
+.fi--gear { --fi-c: var(--fi-executable); }
+
+.fs-icon-badge {
+  position: absolute;
+  right: -0.3em;
+  bottom: -0.25em;
+}
+
+.fi-badge-bg {
+  fill: var(--bg);
+}
+
+.fi-clip {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* "À propos": small, the logo on a light panel (its lettering is dark). */
+.about-modal {
+  width: min(calc(420px + var(--scrollbar)), 90vw);
+}
+
+.about-logo {
+  display: flex;
+  justify-content: center;
+  padding: 16px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffffff, #dfe9f5);
+}
+
+.about-logo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.about-title {
+  margin: 0 0 10px;
+}
+
+.about-version {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.about-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.about-list dt {
+  color: var(--text-muted);
+}
+
+.about-list dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.about-url {
+  font-family: var(--mono);
+  font-size: 12px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.about-copy {
+  font-size: 11px;
+  padding: 1px 8px;
+}
+
+/* "Artefacts Windows": the results table and the artefact picker. */
+.windows-artifacts-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.windows-artifacts-bar input[type='search'] {
+  margin-left: auto;
+  min-width: 220px;
+}
+.windows-artifacts-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.treatment-event-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.treatment-event-filter input {
+  width: 100%;
+}
+.windows-artifacts-count {
+  color: var(--text-muted, inherit);
+  opacity: 0.7;
+  /* Rigid: the count changing (a running search, a filter) must not move the
+     controls after it. */
+  display: inline-block;
+  min-width: 24ch;
+  font-variant-numeric: tabular-nums;
+}
+.raw-search-hits .windows-artifacts-count {
+  min-width: 72ch; /* room for the progress text, its pace and its "Arrêter" button */
+}
+.windows-artifact-sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.windows-artifact-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.windows-artifacts td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.windows-artifact-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.windows-artifact-scroll {
+  max-height: 260px;
+  padding: 4px 8px;
+}
+.windows-artifact-row {
+  display: block;
+  padding: 1px 0;
+}
+.windows-artifact-row--child {
+  padding-left: 22px;
+}
+.windows-artifact-row--off,
+.windows-artifact-soon {
+  opacity: 0.5;
+}
+
+/* Detail of a result of a "Windows" artefact (WindowsArtifactDetails). */
+.wa-details {
+  padding: 8px 14px 14px;
+  overflow: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+.wa-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.wa-details-actions {
+  display: flex;
+  gap: 8px;
+}
+/* A picture of media found in a memory image: the box keeps its height. */
+.wa-media-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 240px;
+  margin: 8px 0;
+  border: 1px solid var(--border, #8884);
+  border-radius: 4px;
+  overflow: hidden;
+  color: var(--text-muted, #888);
+  font-size: 12px;
+}
+.wa-media-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.wa-details h4 {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.wa-details dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 16px;
+  margin: 0;
+}
+.wa-field {
+  display: contents;
+}
+.wa-field dt {
+  opacity: 0.7;
+}
+.wa-field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.wa-list {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 180px;
+  overflow: auto;
+}
+.wa-chain {
+  margin: 8px 0 0;
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+/* A row brought into view by the keyboard stops under the sticky header. */
+.directory-browser-row {
+  scroll-margin-top: 30px;
+}
+
+/* "Mail" (MailView): Thunderbird's three panes. */
+.main-panel-mail {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.main-panel-mail.main-panel-table--hidden {
+  height: 100%;
+  bottom: 0;
+}
+.mail-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+.mail-tree {
+  flex: 0 0 260px;
+  overflow: auto;
+  border-right: 1px solid var(--border, #8884);
+  padding: 4px 0;
+  font-size: 13px;
+}
+.mail-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  cursor: default;
+  white-space: nowrap;
+}
+.mail-tree-row--active {
+  background: var(--selection, #3b82f655);
+}
+.mail-tree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The lock before an encrypted message's subject: its room is kept on every row. */
+.mail-pgp-mark {
+  display: inline-block;
+  width: 18px;
+  vertical-align: middle;
+  text-align: center;
+}
+.mail-pgp-passphrase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.mail-pgp-passphrase input {
+  min-width: 22ch;
+}
+/* Room kept for the "wrong passphrase" note so the form doesn't move. */
+.mail-pgp-passphrase-result {
+  display: inline-block;
+  min-width: 36ch;
+}
+.mail-banner--ok {
+  border-color: var(--success, #2e7d32);
+}
+.mail-thread-toggle {
+  display: inline-block;
+  width: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+.mail-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mail-top {
+  flex: 0 0 45%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mail-bottom {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.mail-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mail-row--unread td {
+  font-weight: 600;
+}
+/* A message the client had deleted: its own colour (the amber of the other
+   "deleted" marks), never struck through -- a struck line is hard to read and
+   what it holds is evidence. */
+.mail-row--deleted td {
+  color: #b45309;
+}
+.mail-summary {
+  /* A message can have hundreds of recipients: the header block scrolls on
+     its own instead of pushing the message out of the pane. */
+  flex: 0 0 auto;
+  max-height: 7.5em;
+  overflow: auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border, #8884);
+  font-size: 13px;
+}
+.mail-summary-line {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+}
+.mail-summary-line > span {
+  opacity: 0.7;
+}
+.mail-summary-line > div {
+  overflow-wrap: anywhere;
+}
+.mail-banner {
+  margin-top: 4px;
+  padding: 3px 6px;
+  border: 1px solid #b45309;
+  border-radius: 3px;
+}
+.mail-tab-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+/* Always-visible scrollbars (macOS hides the overlay ones at rest): the
+   information of a mailbox or a profile is long. */
+.mail-tab-content::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+.mail-tab-content::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+.mail-tab-content::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.mail-tab-content::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+/* The Source tab's facts table takes its rows' height, not the whole tab's. */
+.mail-source-table {
+  height: auto;
+}
+.mail-html {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border: 0;
+  background: #fff;
+}
+.mail-text {
+  margin: 0;
+  padding: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+}
+.mail-headers {
+  margin: 0;
+  padding: 6px 8px;
+}
+.mail-info {
+  padding: 4px 8px;
+}
+
+/* Mail: the buttons above the attachments' table. */
+.mail-attachment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+}
+
+/* Mail: the attachments' table beside the picked attachment's own view. */
+.mail-attachments {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+.mail-attachments-list {
+  flex: 0 0 min(46%, 520px);
+  min-width: 280px;
+  height: 100%;
+  border-right: 1px solid var(--border, #8884);
+}
+.mail-attachments-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.mail-truncated {
+  margin: 4px 8px;
+}
+
+
+/* --- Recherche simple --- */
+
+.raw-search-query {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.raw-search-query input[type='text'] {
+  flex: 1;
+  font-family: var(--mono);
+}
+
+.raw-search-mode {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.raw-search-encodings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 2px 12px;
+  font-size: 12px;
+}
+
+.raw-search-encoding-hint {
+  margin-left: 6px;
+  color: var(--text-muted);
+}
+
+/* "Arrêter la recherche", beside the progress. */
+.raw-search-stop {
+  margin-left: 8px;
+  padding: 0 6px;
+}
+
+.raw-search-meta {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.raw-search-note {
+  color: var(--text-muted);
+}
+
+.raw-search-context {
+  font-family: var(--mono);
+  white-space: pre;
+  max-width: 420px;
+}
+
+.raw-search-context mark {
+  background: var(--accent-bg);
+  color: inherit;
+  font-weight: 600;
+}
+
+/* --- Recherche avancée: an item's matches --- */
+
+.text-match-bar {
+  align-items: center;
+}
+
+.text-match-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.mail-tab-count {
+  display: inline-block;
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-match-count {
+  display: inline-block;
+  min-width: 12ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-matches {
+  overflow: auto;
+  height: 100%;
+  padding: 4px 8px;
+}
+
+.text-match {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.text-match--current {
+  background: var(--accent-bg);
+}
+
+.text-match mark {
+  background: var(--accent-bg);
+  color: inherit;
+  font-weight: 600;
+  outline: 1px solid var(--accent);
+}
+
+.treatment-search-terms {
+  width: 100%;
+  font-family: var(--mono);
+  resize: vertical;
+}
+
+/* An OpenPGP file's preview: the "Déchiffrer" bar above what the file says. */
+.file-viewer-pgp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.file-viewer-pgp-result {
+  min-width: 24ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* The registry viewer (`RegistryBrowser.tsx`): Regedit's layout, read only.
+   Nothing moves: the bars keep their controls, the counters their width, the
+   panes their share of the height. */
+.file-viewer-content--registry {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+.regview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  font-size: 12px;
+}
+
+.regview-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  min-height: 30px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.regview-hive {
+  font-weight: 600;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.regview-meta,
+.regview-key-meta {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.regview-dirty {
+  color: var(--not);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.regview-find input[type='text'] {
+  width: 260px;
+  max-width: 40%;
+}
+
+.regview-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.regview-tree {
+  flex: none;
+  overflow: auto;
+  outline: none;
+  padding: 2px 0;
+}
+
+.regview-tree:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.regview-tree::-webkit-scrollbar,
+.regview-lower-body::-webkit-scrollbar {
+  width: var(--scrollbar);
+  height: var(--scrollbar);
+}
+
+.regview-tree::-webkit-scrollbar-track,
+.regview-lower-body::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+
+.regview-tree::-webkit-scrollbar-thumb,
+.regview-lower-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 5px;
+}
+
+.regview-splitter {
+  flex: none;
+  width: 5px;
+  cursor: col-resize;
+  background: var(--border);
+}
+
+.regview-splitter:hover {
+  background: var(--accent);
+}
+
+.regview-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.regview-values {
+  flex: 1 1 55%;
+  min-height: 80px;
+}
+
+.regview-lower {
+  flex: 0 0 38%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.regview-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px 6px;
+  background: var(--bg-alt);
+}
+
+.regview-lower-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 8px;
+}
+
+.regview-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.regview-col-name {
+  width: 30%;
+}
+
+.regview-col-type {
+  width: 150px;
+  color: var(--text-muted);
+}
+
+.regview-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.regview-detail-head {
+  margin-bottom: 6px;
+}
+
+.regview-readings {
+  border-collapse: collapse;
+  margin-bottom: 6px;
+}
+
+.regview-readings th {
+  text-align: left;
+  font-weight: normal;
+  color: var(--text-muted);
+  padding: 1px 14px 1px 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.regview-readings td {
+  word-break: break-word;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.regview-hex {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  user-select: text;
+}
+
+.regview-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 8px;
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.regview-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.regview-key-meta {
+  flex: none;
+  min-width: 46ch;
+  text-align: right;
+}
+
+/* Property lists (components/layout/PlistView.tsx). */
+.plist-view {
+  min-width: 0;
+}
+.plist-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0 8px;
+  font-size: 12px;
+}
+.plist-format {
+  color: var(--text-muted);
+  min-width: 18ch;
+}
+.plist-filter {
+  min-width: 22ch;
+}
+.plist-count {
+  min-width: 14ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.plist-tree {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.plist-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.plist-twisty {
+  width: 12px;
+  flex: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  user-select: none;
+}
+.plist-key {
+  font-weight: 600;
+  flex: none;
+  color: var(--hex-offset);
+}
+.plist-key::after {
+  content: ':';
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.plist-type {
+  color: var(--text-muted);
+}
+.plist-string {
+  color: #0a7f3f;
+}
+.plist-number {
+  color: #b35900;
+}
+.plist-date {
+  color: #8250df;
+}
+.plist-keyword {
+  color: var(--accent);
+}
+.plist-note {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.plist-hex {
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .plist-string { color: #7ee2a8; }
+  :root:not([data-theme='light']) .plist-number { color: #ffb86b; }
+  :root:not([data-theme='light']) .plist-date { color: #d2a8ff; }
+}
+:root[data-theme='dark'] .plist-string { color: #7ee2a8; }
+:root[data-theme='dark'] .plist-number { color: #ffb86b; }
+:root[data-theme='dark'] .plist-date { color: #d2a8ff; }
+
+/* An encrypted volume no secret opens: asks for one in place. The status line
+   keeps its height so the form does not move when a result appears. */
+.locked-volume {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  padding: 16px;
+}
+.locked-volume-title {
+  font-weight: 600;
+}
+.locked-volume-message {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.locked-volume-form {
+  display: flex;
+  gap: 8px;
+}
+.locked-volume-form input {
+  flex: 1;
+  min-width: 0;
+}
+.locked-volume-remember {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.locked-volume-status {
+  min-height: 1.4em;
+  color: #d1242f;
+}
+
+/* "Messageries": a conversation. The header keeps its height whatever the
+   conversation (its facts wrap); the thread is the only thing that scrolls. */
+.messenger-view {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+}
+.messenger-header {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+.messenger-title {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messenger-kind,
+.messenger-facts,
+.messenger-meta,
+.messenger-member-id {
+  color: var(--text-muted);
+}
+.messenger-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.messenger-members {
+  margin: 6px 0 0;
+  padding: 0 0 0 18px;
+  max-height: 160px;
+  overflow: auto;
+}
+.messenger-member--left {
+  color: var(--text-muted);
+}
+.messenger-badge {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.messenger-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: scroll;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.messenger-older {
+  align-self: center;
+  margin-bottom: 6px;
+}
+.messenger-day {
+  align-self: center;
+  margin: 8px 0 2px;
+  padding: 1px 10px;
+  border-radius: 10px;
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.messenger-message {
+  align-self: flex-start;
+  max-width: min(70%, 640px);
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+/* The message the tags view opened: marked for a moment, then back to normal. */
+.messenger-message--landed {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.messenger-message--mine {
+  align-self: flex-end;
+  background: var(--accent-bg);
+}
+.messenger-message--system {
+  align-self: center;
+  max-width: 85%;
+  border-style: dashed;
+  color: var(--text-muted);
+  text-align: center;
+}
+.messenger-message--deleted .messenger-body {
+  font-style: italic;
+}
+.messenger-sender {
+  font-weight: 600;
+  color: var(--accent);
+}
+.messenger-body {
+  white-space: pre-wrap;
+}
+.messenger-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.messenger-forwarded {
+  font-size: 0.8em;
+  font-style: italic;
+  opacity: 0.75;
+}
+.messenger-quote {
+  border-left: 3px solid var(--border);
+  padding: 2px 6px;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.messenger-notes {
+  margin-top: 4px;
+  font-size: 0.85em;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  text-align: left;
+}
+.messenger-notes summary {
+  cursor: pointer;
+}
+.messenger-reactions {
+  margin-top: 3px;
+  font-size: 0.9em;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.messenger-media {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* A fixed frame, drawn before the picture comes: nothing moves when it does. */
+.messenger-picture {
+  position: relative;
+  box-sizing: border-box;
+  width: 240px;
+  height: 180px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-alt);
+}
+.messenger-picture:not(:disabled) {
+  cursor: pointer;
+}
+.messenger-picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.messenger-play {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.messenger-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 200px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-alt);
+}
+.messenger-card--absent {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+.messenger-absent,
+.messenger-hint {
+  color: var(--text-muted);
+}
+.messenger-absent {
+  font-style: italic;
+  font-size: 12px;
+}
+.messenger-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  font: inherit;
+}
+.messenger-overview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 14px;
+}
+.messenger-overview table {
+  border-collapse: collapse;
+}
+.messenger-overview th,
+.messenger-overview td {
+  padding: 2px 14px 2px 0;
+  text-align: left;
+  font-weight: normal;
+}
+.messenger-overview td.windows-artifact-number {
+  text-align: right;
+}
+.messenger-account-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+/* The owner's picture: a fixed frame too, whether or not there is one. */
+.messenger-picture--profile {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  text-align: center;
+}
+.messenger-databases th {
+  font-weight: 600;
+}
+.messenger-databases td,
+.messenger-databases th {
+  padding-right: 18px;
+}
+/* The bar wraps rather than push its last controls out of the window. */
+/* The bottom half: the item picked in a list. */
+.messenger-detail {
+  overflow: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.messenger-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+.messenger-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.messenger-avatar--normal {
+  width: 64px;
+  height: 64px;
+}
+.messenger-avatar--small {
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+}
+.messenger-detail-body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.messenger-detail-fields {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.messenger-picture--still {
+  cursor: default;
+}
+.messenger-picture--detail {
+  flex: 0 0 auto;
+  width: 256px;
+  height: 192px;
+  text-align: center;
+}
+.messenger-facts-table {
+  border-collapse: collapse;
+}
+.messenger-facts-table th {
+  padding: 1px 14px 1px 0;
+  text-align: left;
+  font-weight: normal;
+  color: var(--text-muted);
+  white-space: nowrap;
+  vertical-align: top;
+}
+.messenger-facts-table td {
+  padding: 1px 0;
+  overflow-wrap: anywhere;
+}
+.messenger-members--detail {
+  max-height: none;
+}
+.messenger-pane-bubble {
+  flex: 0 1 420px;
+  min-width: 0;
+  display: flex;
+}
+.messenger-pane-bubble .messenger-message {
+  max-width: 100%;
+}
+.messenger-detail-actions {
+  display: flex;
+  gap: 8px;
+}
+.messenger-list-bar {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.messenger-list-bar input[type='search'] {
+  min-width: 160px;
+}
+.messenger-capped {
+  margin: 0;
+}
+.messenger-meta {
+  margin-top: 2px;
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Ajouter comme source" : the kinds a file of a volume can be added as. */
+.add-file-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.add-file-kind {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.add-file-kind-note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* "Exporter la liste…" */
+.export-list-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.export-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-width: 0;
+}
+.export-list-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+}
+.export-list-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.export-list-line input[type='number'] {
+  width: 8ch;
+}
+.export-list-status {
+  min-height: 3.2em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.export-list-saved {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* The Timeline tab. */
+.timeline-panel {
+  padding: 6px 4px 16px;
+}
+.timeline-panel h3 {
+  margin: 14px 6px 4px;
+  font-size: 12px;
+}
+.timeline-panel-note {
+  margin: 8px;
+}
+.timeline-global {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: left;
+  font-weight: 600;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+.timeline-global--active {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.timeline-checks,
+.timeline-checks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  min-height: 22px;
+  padding-right: 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.timeline-check:hover {
+  background: var(--bg-alt);
+}
+.timeline-check--tag {
+  padding-left: 26px;
+}
+.timeline-check label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.timeline-check input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.timeline-check-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-check-fold,
+.timeline-check-only {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.timeline-check-fold {
+  width: 16px;
+}
+/* Over the end of the name: nothing moves under the pointer. */
+.timeline-check-only {
+  position: absolute;
+  right: calc(9ch + 12px);
+  padding: 2px 4px;
+  background: var(--bg-alt);
+  opacity: 0;
+  text-decoration: underline;
+}
+.timeline-check:hover .timeline-check-only,
+.timeline-check-only:focus-visible {
+  opacity: 1;
+}
+.timeline-check-count {
+  flex: none;
+  min-width: 9ch;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-odd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.timeline-saved-actions {
+  margin: 0 6px 4px;
+}
+.timeline-saved {
+  padding-left: 6px;
+}
+.timeline-saved--active {
+  background: var(--accent-bg);
+}
+.timeline-saved-name {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-saved--active .timeline-saved-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+.timeline-saved-modified {
+  flex: none;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.timeline-saved-menu {
+  flex: none;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+}
+.timeline-coverage-open {
+  margin: 16px 6px 0;
+}
+.timeline-coverage {
+  max-height: 60vh;
+  margin-bottom: 12px;
+}
+.timeline-coverage table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.timeline-coverage th,
+.timeline-coverage td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.timeline-coverage .timeline-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-odd-note {
+  color: var(--text-muted);
+}
+
+.timeline-toolbar {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.timeline-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.timeline-toolbar input {
+  width: 196px;
+}
+.timeline-buttons {
+  display: flex;
+  gap: 4px;
+}
+.timeline-sign {
+  min-width: 26px;
+}
+.timeline-unit {
+  width: 150px;
+}
+.timeline-unit--other {
+  border-color: var(--not);
+}
+.timeline-zone {
+  width: 210px;
+}
+.timeline-state {
+  min-width: 130px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.timeline-top {
+  flex: 0 0 clamp(150px, 26vh, 260px);
+  min-height: 0;
+  overflow: hidden;
+}
+.timeline-bottom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.timeline-list {
+  flex: 1;
+  min-height: 0;
+}
+.timeline-details {
+  display: flex;
+  flex: 0 1 38%;
+  flex-direction: column;
+  min-height: 120px;
+  overflow: hidden;
+}
+.timeline-details-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.tab-bar .timeline-details-actions button {
+  border-bottom: 1px solid var(--border);
+  border-radius: 4px;
+}
+/* A narrow window: the search goes below, not out of sight. */
+.timeline-range {
+  flex-wrap: wrap;
+}
+.timeline-range button {
+  white-space: nowrap;
+}
+.timeline-range strong {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-count {
+  min-width: 20ch;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-search-stop {
+  min-width: 15ch;
+  font-variant-numeric: tabular-nums;
+}
+.windows-artifacts-bar.timeline-range input[type='search'] {
+  margin-left: 0;
+  flex: 0 1 170px;
+  min-width: 120px;
+}
+.timeline-date {
+  font-variant-numeric: tabular-nums;
+}
+.clock-doubt {
+  color: var(--doubt);
+}
+.clock-doubt::before {
+  content: '⚠ ';
+}
+/* In a table, in the cell's margin: the dates stay aligned, and the sign is seen
+   however narrow the column. */
+td > .clock-doubt::before {
+  content: '⚠';
+  display: inline-block;
+  width: 12px;
+  margin-left: -12px;
+  font-size: 10px;
+  text-align: center;
+}
+.clock-reason {
+  display: block;
+  white-space: normal;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.timeline-doubt {
+  fill: var(--doubt);
+}
+.timeline-doubt rect + rect {
+  opacity: 0.12;
+}
+.timeline-detail,
+.timeline-gone {
+  color: var(--text-muted);
+}
+.timeline-view .modal-note {
+  margin: 10px;
+}
+.timeline-empty {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.timeline-prepare-status {
+  font-variant-numeric: tabular-nums;
+}
+.timeline-prepare-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.timeline-chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.timeline-chart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.timeline-lanes > svg {
+  display: block;
+}
+.timeline-grid,
+.timeline-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.timeline-grid {
+  opacity: 0.5;
+}
+.timeline-tick {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-bar {
+  fill: var(--accent);
+}
+.timeline-bar--out {
+  opacity: 0.4;
+}
+.timeline-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.timeline-selection {
+  fill: var(--accent-bg);
+  pointer-events: none;
+}
+.timeline-handle {
+  cursor: ew-resize;
+}
+.timeline-handle rect {
+  fill: transparent;
+}
+.timeline-handle line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.timeline-handle circle {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.timeline-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.timeline-plot,
+.timeline-over {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* Only its handles take the pointer: what is under it is the chart. */
+.timeline-over {
+  pointer-events: none;
+}
+.timeline-over .timeline-handle {
+  pointer-events: auto;
+}
+.timeline-plot {
+  cursor: crosshair;
+}
+.timeline-mark {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.timeline-lanes {
+  position: relative;
+  overflow: auto;
+  overflow-x: hidden;
+}
+.timeline-lanes::-webkit-scrollbar {
+  width: var(--scrollbar);
+}
+.timeline-lanes::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: var(--border);
+}
+.timeline-lane-name {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  line-height: 1;
+  text-align: left;
+}
+.timeline-lane-name i,
+.timeline-legend i,
+.timeline-tip i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.timeline-marker {
+  cursor: pointer;
+}
+.timeline-marker circle {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.timeline-marker rect {
+  fill: var(--bg);
+  stroke-width: 1.5;
+}
+.timeline-marker text {
+  fill: var(--text);
+  font-size: 11px;
+}
+.timeline-tip-part {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.timeline-tip-part b {
+  margin-left: auto;
+  padding-left: 12px;
+}
+/* An iPhone's battery: the pane is its chart, a bar above, one below to move. */
+.battery {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.battery .timeline-toolbar {
+  flex: none;
+}
+.battery-legend,
+.battery-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.battery-legend {
+  gap: 14px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.battery-key {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+.battery-key--level,
+.battery-key--gap {
+  height: 0;
+  border-top: 2px solid var(--bat-level);
+  border-radius: 0;
+  vertical-align: middle;
+}
+.battery-key--gap {
+  border-top-style: dashed;
+}
+.battery-key--charge {
+  background: color-mix(in srgb, var(--bat-charge) 35%, transparent);
+}
+.battery-key--doubt {
+  height: 4px;
+  background: var(--doubt);
+  border-radius: 0;
+}
+.battery-key--unlocked {
+  background: var(--bat-unlocked);
+}
+.battery-key--locked {
+  background: var(--text-muted);
+}
+.battery-plot {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.battery-charge {
+  fill: var(--bat-charge);
+  opacity: 0.25;
+}
+.battery-charge--picked {
+  fill-opacity: 0.25;
+  stroke: var(--bat-charge);
+  stroke-width: 2;
+  opacity: 1;
+}
+/* Hours that never were: the clock went over them. */
+.battery-skipped {
+  fill: var(--text-muted);
+  opacity: 0.12;
+}
+.battery-area {
+  fill: var(--bat-level);
+  opacity: 0.1;
+}
+.battery-line {
+  fill: none;
+  stroke: var(--bat-level);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.battery-line--dense {
+  stroke-width: 1;
+}
+.battery-line--gap {
+  stroke-dasharray: 4 4;
+}
+.battery-low {
+  fill: var(--bat-level);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.battery-low-label {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 600;
+}
+.battery-unlocked {
+  fill: var(--bat-unlocked);
+}
+.battery-lock {
+  fill: var(--text-muted);
+}
+.battery-lock--open {
+  fill: var(--bat-unlocked);
+}
+.battery-lock path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.3;
+}
+.battery-lock--open path {
+  stroke: var(--bat-unlocked);
+}
+.battery-power {
+  stroke: var(--text-muted);
+  opacity: 0.5;
+}
+.battery-mark {
+  fill: var(--text);
+}
+.battery-count {
+  fill: var(--bg);
+  stroke: var(--text);
+}
+.battery-mark text {
+  font-size: 10px;
+}
+.battery-date {
+  fill: var(--text);
+  font-size: 11px;
+}
+.battery-cross {
+  stroke: var(--text-muted);
+}
+.battery-scroll {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.battery-track {
+  position: relative;
+  flex: 1;
+  height: var(--scrollbar);
+  border-radius: 5px;
+  background: var(--bg-alt);
+}
+.battery-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--border);
+  cursor: grab;
+}
+.battery-thumb:hover {
+  background: var(--text-muted);
+}
+.timeline-top {
+  display: flex;
+  flex-direction: column;
+}
+.timeline-main > [hidden] {
+  display: none;
+}
+.timeline-top .timeline-chart {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.timeline-legend {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px 8px 0;
+  overflow-x: auto;
+}
+.timeline-legend::-webkit-scrollbar {
+  height: var(--scrollbar);
+}
+.timeline-legend::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.timeline-legend button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.timeline-legend--off {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.timeline-legend--off i {
+  opacity: 0.35;
+}
+.timeline-mode {
+  display: flex;
+  align-items: center;
+  padding-inline: 7px;
+}
+.timeline-context {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.timeline-context-note {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-context-chart {
+  flex: 1;
+  min-height: 0;
+}
+.timeline-around {
+  width: 620px;
+}
+.timeline-around fieldset {
+  font-size: 13px;
+  margin: 10px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.timeline-around fieldset > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.timeline-around fieldset > label .timeline-date {
+  margin-left: auto;
+}
+.timeline-around .timeline-buttons {
+  align-items: center;
+}
+.timeline-around input[type='text'] {
+  width: 8ch;
+}

@@ -1,0 +1,14 @@
+[package]
+name = "forensics-media-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Decodes recordings with FFmpeg from byte ranges the application hands it, in an operating-system sandbox (no file, no network)."
+
+[dependencies]
+forensics-media-protocol = { path = "../forensics-media-protocol" }
+forensics-sandbox = { path = "../forensics-sandbox" }
+# FFmpeg (behind the `forensics_media` shim) is loaded at run time from the
+# application's `media/lib` (`--lib`): this crate builds everywhere with no C
+# dependency, and the engine ships apart (LGPL, replaceable).
+libloading = "0.8"

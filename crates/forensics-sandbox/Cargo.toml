@@ -1,0 +1,14 @@
+[package]
+name = "forensics-sandbox"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The operating system's sandbox for the helpers that run C on hostile files."
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+# seccomp-bpf filters (pure Rust, no libseccomp).
+seccompiler = "0.5"
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+libc = "0.2"

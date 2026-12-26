@@ -1,0 +1,488 @@
+diff -ru --label a/src --label b/src rars-0.9.4/src/io_util.rs rars/src/io_util.rs
+--- a/src
++++ b/src
+@@ -1,8 +1,11 @@
+ use crate::{Error, Result};
+-use std::fs::File;
+ use std::io::{Read, Seek, SeekFrom};
+ 
+-pub(crate) fn read_exact_at(file: &mut File, offset: usize, len: usize) -> Result<Vec<u8>> {
++pub(crate) fn read_exact_at<R: Read + Seek + ?Sized>(
++    file: &mut R,
++    offset: usize,
++    len: usize,
++) -> Result<Vec<u8>> {
+     file.seek(SeekFrom::Start(offset as u64))?;
+     let mut data = vec![0; len];
+     file.read_exact(&mut data)?;
+diff -ru --label a/src --label b/src rars-0.9.4/src/lib.rs rars/src/lib.rs
+--- a/src
++++ b/src
+@@ -50,6 +50,7 @@
+ };
+ use std::io::{Read, Write};
+ use std::path::Path;
++pub use source::{ArchiveOpener, ArchiveRead};
+ pub use streaming::{EntryReader, EntrySource, WriterResources, DEFAULT_WRITER_MEMORY_LIMIT};
+ pub use version::{ArchiveFamily, ArchiveVersion};
+ pub use write_plan::{
+@@ -757,6 +758,50 @@
+         }
+     }
+ 
++    /// Forensics patch: parses an archive read through `open` -- a fresh,
++    /// seekable reader over the archive's `len` bytes on each call (an
++    /// archive inside a disk image). Headers and packed data are read on
++    /// demand, as for [`Self::read_path`]: the archive is never loaded
++    /// whole.
++    pub fn read_reader(open: ArchiveOpener, len: u64) -> Result<Archive> {
++        Self::read_reader_with_options(open, len, ArchiveReadOptions::default())
++    }
++
++    /// [`Self::read_reader`] with explicit read options.
++    pub fn read_reader_with_options(
++        open: ArchiveOpener,
++        len: u64,
++        options: ArchiveReadOptions<'_>,
++    ) -> Result<Archive> {
++        let mut reader = open()?;
++        let mut scan = vec![0; len.min(SFX_SCAN_LIMIT as u64) as usize];
++        reader.read_exact(&mut scan)?;
++        drop(reader);
++        let signature =
++            find_archive_start(&scan, SFX_SCAN_LIMIT).ok_or(Error::UnsupportedSignature)?;
++        match signature.family {
++            ArchiveFamily::Rar13 => Ok(Archive::Rar13(
++                rar13::Archive::parse_reader_with_signature(open, len, signature)?,
++            )),
++            ArchiveFamily::Rar15To40 => Ok(Archive::Rar15To40(
++                rar15_40::Archive::parse_reader_with_signature(
++                    open,
++                    len,
++                    signature,
++                    options.password,
++                )?,
++            )),
++            ArchiveFamily::Rar50Plus => Ok(Archive::Rar50Plus(
++                rar50::Archive::parse_reader_with_signature(
++                    open,
++                    len,
++                    signature,
++                    options.password,
++                )?,
++            )),
++        }
++    }
++
+     /// Parses an archive from a path with default read options.
+     pub fn read_path(path: impl AsRef<Path>) -> Result<Archive> {
+         Self::read_path_with_options(path, ArchiveReadOptions::default())
+@@ -1038,6 +1083,69 @@
+ 
+ #[cfg(test)]
+ mod tests {
++
++    /// Forensics patch: every fixture archive extracts to exactly the same
++    /// entries through a reader-backed source as through its path (skipped
++    /// where the fixtures aren't shipped -- the vendored copy).
++    #[test]
++    fn a_reader_backed_archive_extracts_exactly_like_a_path_backed_one() {
++        type Entries = Vec<(Vec<u8>, Vec<u8>)>;
++        fn extract(archive: &Archive) -> Option<Entries> {
++            let out = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
++            let sink = std::sync::Arc::clone(&out);
++            archive
++                .extract_to(None, move |meta| {
++                    let mut entries = sink.lock().unwrap();
++                    entries.push((meta.name.clone(), Vec::new()));
++                    let index = entries.len() - 1;
++                    Ok(Box::new(Collect(std::sync::Arc::clone(&sink), index)) as Box<dyn Write>)
++                })
++                .ok()?;
++            let entries = out.lock().unwrap().clone();
++            Some(entries)
++        }
++        struct Collect(std::sync::Arc<std::sync::Mutex<Entries>>, usize);
++        impl Write for Collect {
++            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
++                self.0.lock().unwrap()[self.1].1.extend_from_slice(buf);
++                Ok(buf.len())
++            }
++            fn flush(&mut self) -> std::io::Result<()> {
++                Ok(())
++            }
++        }
++
++        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
++        let mut stack = vec![root];
++        let (mut compared, mut extracted) = (0, 0);
++        while let Some(dir) = stack.pop() {
++            let Ok(read) = std::fs::read_dir(&dir) else {
++                continue;
++            };
++            for entry in read.flatten() {
++                let path = entry.path();
++                if path.is_dir() {
++                    stack.push(path);
++                    continue;
++                }
++                let Ok(by_path) = ArchiveReader::read_path(&path) else {
++                    continue;
++                };
++                let len = std::fs::metadata(&path).unwrap().len();
++                let opened = path.clone();
++                let open: ArchiveOpener = std::sync::Arc::new(move || {
++                    Ok(Box::new(std::fs::File::open(&opened)?) as Box<dyn ArchiveRead>)
++                });
++                let by_reader = ArchiveReader::read_reader(open, len)
++                    .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
++                compared += 1;
++                let (a, b) = (extract(&by_path), extract(&by_reader));
++                assert_eq!(a, b, "{}", path.display());
++                extracted += a.is_some() as usize;
++            }
++        }
++        eprintln!("reader vs path: {compared} archives, {extracted} extracted");
++    }
+     use super::*;
+     use std::cell::RefCell;
+     use std::path::{Path, PathBuf};
+diff -ru --label a/src --label b/src rars-0.9.4/src/rar13.rs rars/src/rar13.rs
+--- a/src
++++ b/src
+@@ -341,6 +341,25 @@
+         Self::parse_seekable(file, len, signature.offset, ArchiveSource::File(path))
+     }
+ 
++    /// Forensics patch: an archive read through `open` (piecemeal, never
++    /// loaded whole), `len` bytes long.
++    pub(crate) fn parse_reader_with_signature(
++        open: crate::source::ArchiveOpener,
++        len: u64,
++        signature: ArchiveSignature,
++    ) -> Result<Self> {
++        if signature.family != ArchiveFamily::Rar13 {
++            return Err(Error::UnsupportedSignature);
++        }
++        let reader = open()?;
++        Self::parse_seekable(
++            reader,
++            len,
++            signature.offset,
++            ArchiveSource::Reader { open, len },
++        )
++    }
++
+     fn parse_shared(input: Arc<[u8]>) -> Result<Self> {
+         let sig = find_archive_start(&input, SFX_SCAN_LIMIT).ok_or(Error::UnsupportedSignature)?;
+         if sig.family != ArchiveFamily::Rar13 {
+@@ -386,8 +405,8 @@
+         })
+     }
+ 
+-    fn parse_seekable(
+-        mut file: File,
++    fn parse_seekable<R: Read + Seek>(
++        mut file: R,
+         file_len: u64,
+         sfx_offset: usize,
+         source: ArchiveSource,
+@@ -457,8 +476,8 @@
+                     out.write_all(&buffer[..chunk.len()])?;
+                 }
+             }
+-            ArchiveSource::File(path) => {
+-                let mut file = File::open(path.as_ref())?;
++            ArchiveSource::File(_) | ArchiveSource::Reader { .. } => {
++                let mut file = self.source.open_seekable()?.ok_or(Error::TooShort)?;
+                 file.seek(SeekFrom::Start(range.start as u64))?;
+                 let mut remaining = range.len();
+                 while remaining > 0 {
+@@ -653,7 +672,7 @@
+             ArchiveSource::Memory(data) => {
+                 data.get(self.packed_range.clone()).ok_or(Error::TooShort)
+             }
+-            ArchiveSource::File(_) => Err(Error::InvalidHeader(
++            ArchiveSource::File(_) | ArchiveSource::Reader { .. } => Err(Error::InvalidHeader(
+                 "RAR 1.3 file-backed packed data requires owned read",
+             )),
+         }
+diff -ru --label a/src --label b/src rars-0.9.4/src/rar15_40.rs rars/src/rar15_40.rs
+--- a/src
++++ b/src
+@@ -13,7 +13,7 @@
+ use crate::version::ArchiveFamily;
+ use crate::ArchiveVersion;
+ use std::fs::File;
+-use std::io::{Read, Write};
++use std::io::{Read, Seek, Write};
+ use std::ops::Range;
+ use std::path::Path;
+ use std::sync::Arc;
+@@ -1029,6 +1029,27 @@
+         Self::parse_path_with_signature_and_password(path, signature, options.password)
+     }
+ 
++    /// Forensics patch: an archive read through `open` (piecemeal, never
++    /// loaded whole), `len` bytes long.
++    pub(crate) fn parse_reader_with_signature(
++        open: crate::source::ArchiveOpener,
++        len: u64,
++        signature: ArchiveSignature,
++        password: Option<&[u8]>,
++    ) -> Result<Self> {
++        if signature.family != ArchiveFamily::Rar15To40 {
++            return Err(Error::UnsupportedSignature);
++        }
++        let reader = open()?;
++        Self::parse_seekable(
++            reader,
++            len,
++            signature.offset,
++            ArchiveSource::Reader { open, len },
++            password,
++        )
++    }
++
+     pub fn parse_path_with_signature_and_password(
+         path: impl AsRef<Path>,
+         signature: ArchiveSignature,
+@@ -1158,8 +1179,8 @@
+         })
+     }
+ 
+-    fn parse_seekable(
+-        mut file: File,
++    fn parse_seekable<R: Read + Seek>(
++        mut file: R,
+         file_len: u64,
+         sfx_offset: usize,
+         source: ArchiveSource,
+@@ -2016,8 +2037,8 @@
+     })
+ }
+ 
+-fn read_encrypted_header_at(
+-    file: &mut File,
++fn read_encrypted_header_at<R: Read + Seek + ?Sized>(
++    file: &mut R,
+     file_len: u64,
+     archive_offset: usize,
+     offset: usize,
+@@ -2285,8 +2306,8 @@
+         .into_bytes()
+ }
+ 
+-fn read_block_header_at(
+-    file: &mut File,
++fn read_block_header_at<R: Read + Seek + ?Sized>(
++    file: &mut R,
+     file_len: u64,
+     archive_offset: usize,
+     offset: usize,
+diff -ru --label a/src --label b/src rars-0.9.4/src/rar50.rs rars/src/rar50.rs
+--- a/src
++++ b/src
+@@ -6,7 +6,7 @@
+ pub(crate) use crate::source::ArchiveSource;
+ use crate::version::ArchiveFamily;
+ use std::fs::File;
+-use std::io::{Read, Write};
++use std::io::{Read, Seek, Write};
+ use std::ops::Range;
+ use std::path::Path;
+ use std::sync::Arc;
+@@ -504,6 +504,31 @@
+         Self::parse_path_with_signature_and_password(path, signature, options.password)
+     }
+ 
++    /// Forensics patch: an archive read through `open` (piecemeal, never
++    /// loaded whole), `len` bytes long.
++    pub(crate) fn parse_reader_with_signature(
++        open: crate::source::ArchiveOpener,
++        len: u64,
++        signature: ArchiveSignature,
++        password: Option<&[u8]>,
++    ) -> Result<Self> {
++        if signature.family != ArchiveFamily::Rar50Plus {
++            return Err(Error::UnsupportedSignature);
++        }
++        let mut reader = open()?;
++        let archive_len = usize::try_from(len)
++            .map_err(|_| Error::InvalidHeader("RAR 5 archive size overflows usize"))?
++            .checked_sub(signature.offset)
++            .ok_or(Error::TooShort)?;
++        Self::parse_file_backed(
++            &mut *reader,
++            archive_len,
++            signature.offset,
++            ArchiveSource::Reader { open, len },
++            password,
++        )
++    }
++
+     pub fn parse_path_with_signature_and_password(
+         path: impl AsRef<Path>,
+         signature: ArchiveSignature,
+@@ -572,8 +597,8 @@
+         })
+     }
+ 
+-    fn parse_file_backed(
+-        file: &mut File,
++    fn parse_file_backed<R: Read + Seek + ?Sized>(
++        file: &mut R,
+         archive_len: usize,
+         sfx_offset: usize,
+         source: ArchiveSource,
+@@ -589,11 +614,11 @@
+             archive_len,
+             password,
+             |offset| {
+-                read_block_header_at(&mut file_cell.borrow_mut(), offset, archive_len, sfx_offset)
++                read_block_header_at(&mut **file_cell.borrow_mut(), offset, archive_len, sfx_offset)
+             },
+             |offset, keys| {
+                 read_encrypted_block_header_at(
+-                    &mut file_cell.borrow_mut(),
++                    &mut **file_cell.borrow_mut(),
+                     offset,
+                     archive_len,
+                     sfx_offset,
+@@ -1688,8 +1713,8 @@
+     )
+ }
+ 
+-fn read_block_header_at(
+-    file: &mut File,
++fn read_block_header_at<R: Read + Seek + ?Sized>(
++    file: &mut R,
+     offset: usize,
+     archive_len: usize,
+     sfx_offset: usize,
+@@ -1722,8 +1747,8 @@
+     )
+ }
+ 
+-fn read_encrypted_block_header_at(
+-    file: &mut File,
++fn read_encrypted_block_header_at<R: Read + Seek + ?Sized>(
++    file: &mut R,
+     offset: usize,
+     archive_len: usize,
+     sfx_offset: usize,
+diff -ru --label a/src --label b/src rars-0.9.4/src/source.rs rars/src/source.rs
+--- a/src
++++ b/src
+@@ -6,22 +6,54 @@
+ use std::path::PathBuf;
+ use std::sync::Arc;
+ 
+-#[derive(Debug, Clone)]
++/// A seekable byte stream an archive can be read from.
++pub trait ArchiveRead: Read + Seek + Send {}
++impl<T: Read + Seek + Send> ArchiveRead for T {}
++
++/// Opens a fresh [`ArchiveRead`] positioned anywhere: what an archive kept
++/// outside memory and outside the file system is read through (forensics
++/// patch: an archive inside a disk image, never loaded whole).
++pub type ArchiveOpener = Arc<dyn Fn() -> std::io::Result<Box<dyn ArchiveRead>> + Send + Sync>;
++
++#[derive(Clone)]
+ pub(crate) enum ArchiveSource {
+     Memory(Arc<[u8]>),
+     File(Arc<PathBuf>),
++    /// Read on demand through a caller-supplied opener; `len` is the
++    /// stream's whole length.
++    Reader { open: ArchiveOpener, len: u64 },
+ }
+ 
++impl std::fmt::Debug for ArchiveSource {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        match self {
++            Self::Memory(data) => f.debug_tuple("Memory").field(&data.len()).finish(),
++            Self::File(path) => f.debug_tuple("File").field(path).finish(),
++            Self::Reader { len, .. } => f.debug_struct("Reader").field("len", len).finish(),
++        }
++    }
++}
++
+ impl ArchiveSource {
++    /// A seekable reader over a file- or reader-backed source (`None` for
++    /// one in memory).
++    pub(crate) fn open_seekable(&self) -> Result<Option<Box<dyn ArchiveRead>>> {
++        match self {
++            Self::Memory(_) => Ok(None),
++            Self::File(path) => Ok(Some(Box::new(File::open(path.as_ref())?))),
++            Self::Reader { open, .. } => Ok(Some(open()?)),
++        }
++    }
++
+     pub(crate) fn read_range(&self, range: Range<usize>) -> Result<Vec<u8>> {
+         match self {
+             Self::Memory(data) => data
+                 .get(range)
+                 .map(|data| data.to_vec())
+                 .ok_or(Error::TooShort),
+-            Self::File(path) => {
+-                let mut file = File::open(path.as_ref())?;
+-                read_exact_at(&mut file, range.start, range.len())
++            _ => {
++                let mut reader = self.open_seekable()?.ok_or(Error::TooShort)?;
++                read_exact_at(&mut *reader, range.start, range.len())
+             }
+         }
+     }
+@@ -32,10 +64,10 @@
+                 let data = data.get(range).ok_or(Error::TooShort)?;
+                 writer.write_all(data)?;
+             }
+-            Self::File(path) => {
+-                let mut file = File::open(path.as_ref())?;
+-                file.seek(SeekFrom::Start(range.start as u64))?;
+-                let mut limited = file.take(range.len() as u64);
++            _ => {
++                let mut reader = self.open_seekable()?.ok_or(Error::TooShort)?;
++                reader.seek(SeekFrom::Start(range.start as u64))?;
++                let mut limited = reader.take(range.len() as u64);
+                 std::io::copy(&mut limited, writer)?;
+             }
+         }
+@@ -48,10 +80,10 @@
+                 let data = data.get(range).ok_or(Error::TooShort)?;
+                 Ok(Box::new(Cursor::new(data)))
+             }
+-            Self::File(path) => {
+-                let mut file = File::open(path.as_ref())?;
+-                file.seek(SeekFrom::Start(range.start as u64))?;
+-                Ok(Box::new(file.take(range.len() as u64)))
++            _ => {
++                let mut reader = self.open_seekable()?.ok_or(Error::TooShort)?;
++                reader.seek(SeekFrom::Start(range.start as u64))?;
++                Ok(Box::new(reader.take(range.len() as u64)))
+             }
+         }
+     }
+@@ -61,6 +93,8 @@
+             Self::Memory(data) => Ok(data.len()),
+             Self::File(path) => usize::try_from(std::fs::metadata(path.as_ref())?.len())
+                 .map_err(|_| Error::InvalidHeader("archive size overflows host address size")),
++            Self::Reader { len, .. } => usize::try_from(*len)
++                .map_err(|_| Error::InvalidHeader("archive size overflows host address size")),
+         }
+     }
+ 
+@@ -68,6 +102,13 @@
+         match self {
+             Self::Memory(data) => Ok(data.to_vec()),
+             Self::File(path) => Ok(std::fs::read(path.as_ref())?),
++            Self::Reader { .. } => {
++                let mut reader = self.open_seekable()?.ok_or(Error::TooShort)?;
++                reader.seek(SeekFrom::Start(0))?;
++                let mut out = Vec::new();
++                reader.read_to_end(&mut out)?;
++                Ok(out)
++            }
+         }
+     }
+ }

@@ -1,0 +1,587 @@
+{
+  "builds": [
+    {
+      "arch": "x64",
+      "key": "B50E9A38E2FA57AF0D0AFE3814602A441",
+      "pdb": "ntkrnlmp.pdb",
+      "structs": {
+        "_CLIENT_ID": {
+          "fields": {
+            "UniqueProcess": 0,
+            "UniqueThread": 8
+          },
+          "size": 16
+        },
+        "_CM_KEY_BODY": {
+          "fields": {
+            "KeyControlBlock": 8
+          },
+          "size": 112
+        },
+        "_CM_KEY_CONTROL_BLOCK": {
+          "fields": {
+            "NameBlock": 80,
+            "ParentKcb": 72
+          },
+          "size": 312
+        },
+        "_CM_NAME_CONTROL_BLOCK": {
+          "fields": {
+            "Compressed": 0,
+            "Name": 26,
+            "NameLength": 24
+          },
+          "size": 32
+        },
+        "_DRIVER_OBJECT": {
+          "fields": {
+            "DriverExtension": 48,
+            "DriverInit": 88,
+            "DriverName": 56,
+            "DriverSize": 32,
+            "DriverStart": 24,
+            "MajorFunction": 112
+          },
+          "size": 336
+        },
+        "_EPROCESS": {
+          "fields": {
+            "ActiveProcessLinks": 1096,
+            "CreateTime": 1128,
+            "ExitTime": 2112,
+            "ImageFileName": 1448,
+            "InheritedFromUniqueProcessId": 1344,
+            "ObjectTable": 1392,
+            "Pcb": 0,
+            "Peb": 1360,
+            "SectionBaseAddress": 1312,
+            "SessionProcessLinks": 1184,
+            "Token": 1208,
+            "UniqueProcessId": 1088
+          },
+          "size": 2944
+        },
+        "_ETHREAD": {
+          "fields": {
+            "Cid": 1224,
+            "CreateTime": 1152,
+            "ExitTime": 1160,
+            "StartAddress": 1184,
+            "Tcb": 0,
+            "ThreadListEntry": 1336,
+            "Win32StartAddress": 1312
+          },
+          "size": 2320
+        },
+        "_FILE_OBJECT": {
+          "fields": {
+            "CurrentByteOffset": 104,
+            "DeviceObject": 8,
+            "FileName": 88,
+            "Flags": 80
+          },
+          "size": 216
+        },
+        "_HANDLE_TABLE": {
+          "fields": {
+            "QuotaProcess": 16,
+            "TableCode": 8,
+            "UniqueProcessId": 40
+          },
+          "size": 128
+        },
+        "_KLDR_DATA_TABLE_ENTRY": {
+          "fields": {
+            "BaseDllName": 88,
+            "DllBase": 48,
+            "FullDllName": 72,
+            "InLoadOrderLinks": 0,
+            "SizeOfImage": 64
+          },
+          "size": 160
+        },
+        "_KPROCESS": {
+          "fields": {
+            "DirectoryTableBase": 40,
+            "ThreadListHead": 48
+          },
+          "size": 1080
+        },
+        "_KTHREAD": {
+          "fields": {
+            "Priority": 195,
+            "Process": 544,
+            "StackBase": 56,
+            "State": 388,
+            "Teb": 240,
+            "ThreadListEntry": 760
+          },
+          "size": 1152
+        },
+        "_OBJECT_HEADER": {
+          "fields": {
+            "Body": 48,
+            "HandleCount": 8,
+            "InfoMask": 26,
+            "PointerCount": 0,
+            "TypeIndex": 24
+          },
+          "size": 56
+        },
+        "_OBJECT_HEADER_CREATOR_INFO": {
+          "fields": {
+            "CreatorUniqueProcess": 16
+          },
+          "size": 32
+        },
+        "_OBJECT_HEADER_NAME_INFO": {
+          "fields": {
+            "Directory": 0,
+            "Name": 8
+          },
+          "size": 32
+        },
+        "_OBJECT_TYPE": {
+          "fields": {
+            "Index": 40,
+            "Name": 16,
+            "TotalNumberOfObjects": 44
+          },
+          "size": 216
+        },
+        "_SEP_TOKEN_PRIVILEGES": {
+          "fields": {
+            "Enabled": 8,
+            "EnabledByDefault": 16,
+            "Present": 0
+          },
+          "size": 24
+        },
+        "_SID_AND_ATTRIBUTES": {
+          "fields": {
+            "Attributes": 8,
+            "Sid": 0
+          },
+          "size": 16
+        },
+        "_TOKEN": {
+          "fields": {
+            "AuthenticationId": 24,
+            "IntegrityLevelIndex": 208,
+            "Privileges": 64,
+            "SessionId": 120,
+            "TokenType": 192,
+            "UserAndGroupCount": 124,
+            "UserAndGroups": 152
+          },
+          "size": 1176
+        }
+      },
+      "symbols": {
+        "CmpHiveListHead": 13974664,
+        "KiProcessorBlock": 13760896,
+        "KiServiceLimit": 849672,
+        "KiServiceTable": 847728,
+        "MmSystemRangeStart": 146216,
+        "ObHeaderCookie": 13753780,
+        "ObTypeIndexTable": 13756016,
+        "ObpInfoMaskToOffset": 12845312,
+        "PsActiveProcessHead": 12811872,
+        "PsInitialSystemProcess": 13752928,
+        "PsLoadedModuleList": 12662032,
+        "PspCreateProcessNotifyRoutine": 13681792,
+        "PspCreateThreadNotifyRoutine": 13681280,
+        "PspLoadImageNotifyRoutine": 13680768
+      }
+    },
+    {
+      "arch": "arm64",
+      "key": "C88DB4308AC30EFB39144EB14B6C63301",
+      "pdb": "ntkrnlmp.pdb",
+      "structs": {
+        "_CLIENT_ID": {
+          "fields": {
+            "UniqueProcess": 0,
+            "UniqueThread": 8
+          },
+          "size": 16
+        },
+        "_CM_KEY_BODY": {
+          "fields": {
+            "KeyControlBlock": 8
+          },
+          "size": 112
+        },
+        "_CM_KEY_CONTROL_BLOCK": {
+          "fields": {
+            "NameBlock": 80,
+            "ParentKcb": 72
+          },
+          "size": 312
+        },
+        "_CM_NAME_CONTROL_BLOCK": {
+          "fields": {
+            "Compressed": 0,
+            "Name": 26,
+            "NameLength": 24
+          },
+          "size": 32
+        },
+        "_DRIVER_OBJECT": {
+          "fields": {
+            "DriverExtension": 48,
+            "DriverInit": 88,
+            "DriverName": 56,
+            "DriverSize": 32,
+            "DriverStart": 24,
+            "MajorFunction": 112
+          },
+          "size": 336
+        },
+        "_EPROCESS": {
+          "fields": {
+            "ActiveProcessLinks": 456,
+            "CreateTime": 488,
+            "ExitTime": 1664,
+            "ImageFileName": 808,
+            "InheritedFromUniqueProcessId": 704,
+            "ObjectTable": 752,
+            "Pcb": 0,
+            "Peb": 720,
+            "SectionBaseAddress": 672,
+            "SessionProcessLinks": 544,
+            "Token": 568,
+            "UniqueProcessId": 448
+          },
+          "size": 2304
+        },
+        "_ETHREAD": {
+          "fields": {
+            "Cid": 1256,
+            "CreateTime": 1184,
+            "ExitTime": 1192,
+            "StartAddress": 1216,
+            "Tcb": 0,
+            "ThreadListEntry": 1368,
+            "Win32StartAddress": 1344
+          },
+          "size": 1912
+        },
+        "_FILE_OBJECT": {
+          "fields": {
+            "CurrentByteOffset": 104,
+            "DeviceObject": 8,
+            "FileName": 88,
+            "Flags": 80
+          },
+          "size": 216
+        },
+        "_HANDLE_TABLE": {
+          "fields": {
+            "QuotaProcess": 16,
+            "TableCode": 8,
+            "UniqueProcessId": 40
+          },
+          "size": 256
+        },
+        "_KLDR_DATA_TABLE_ENTRY": {
+          "fields": {
+            "BaseDllName": 88,
+            "DllBase": 48,
+            "FullDllName": 72,
+            "InLoadOrderLinks": 0,
+            "SizeOfImage": 64
+          },
+          "size": 160
+        },
+        "_KPROCESS": {
+          "fields": {
+            "DirectoryTableBase": 40,
+            "ThreadListHead": 56
+          },
+          "size": 440
+        },
+        "_KTHREAD": {
+          "fields": {
+            "Priority": 187,
+            "Process": 576,
+            "StackBase": 56,
+            "State": 380,
+            "Teb": 232,
+            "ThreadListEntry": 792
+          },
+          "size": 1184
+        },
+        "_OBJECT_HEADER": {
+          "fields": {
+            "Body": 48,
+            "HandleCount": 8,
+            "InfoMask": 26,
+            "PointerCount": 0,
+            "TypeIndex": 24
+          },
+          "size": 56
+        },
+        "_OBJECT_HEADER_CREATOR_INFO": {
+          "fields": {
+            "CreatorUniqueProcess": 16
+          },
+          "size": 32
+        },
+        "_OBJECT_HEADER_NAME_INFO": {
+          "fields": {
+            "Directory": 0,
+            "Name": 8
+          },
+          "size": 32
+        },
+        "_OBJECT_TYPE": {
+          "fields": {
+            "Index": 40,
+            "Name": 16,
+            "TotalNumberOfObjects": 44
+          },
+          "size": 224
+        },
+        "_SEP_TOKEN_PRIVILEGES": {
+          "fields": {
+            "Enabled": 8,
+            "EnabledByDefault": 16,
+            "Present": 0
+          },
+          "size": 24
+        },
+        "_SID_AND_ATTRIBUTES": {
+          "fields": {
+            "Attributes": 8,
+            "Sid": 0
+          },
+          "size": 16
+        },
+        "_TOKEN": {
+          "fields": {
+            "AuthenticationId": 24,
+            "IntegrityLevelIndex": 208,
+            "Privileges": 64,
+            "SessionId": 120,
+            "TokenType": 192,
+            "UserAndGroupCount": 124,
+            "UserAndGroups": 152
+          },
+          "size": 1488
+        }
+      },
+      "symbols": {
+        "CmpHiveListHead": 14835080,
+        "KiProcessorBlock": 14735232,
+        "KiServiceLimit": 628152,
+        "KiServiceTable": 626192,
+        "MmSystemRangeStart": 210632,
+        "ObHeaderCookie": 14728684,
+        "ObTypeIndexTable": 14731152,
+        "ObpInfoMaskToOffset": 14179168,
+        "PsActiveProcessHead": 14139424,
+        "PsInitialSystemProcess": 14727856,
+        "PsLoadedModuleList": 14069616,
+        "PspCreateProcessNotifyRoutine": 14137952,
+        "PspCreateThreadNotifyRoutine": 14138464,
+        "PspLoadImageNotifyRoutine": 14137440
+      }
+    },
+    {
+      "arch": "x64",
+      "key": "F57E740B088E5056E8AF0772F1CC5BEB1",
+      "pdb": "ntkrnlmp.pdb",
+      "structs": {
+        "_CLIENT_ID": {
+          "fields": {
+            "UniqueProcess": 0,
+            "UniqueThread": 8
+          },
+          "size": 16
+        },
+        "_CM_KEY_BODY": {
+          "fields": {
+            "KeyControlBlock": 8
+          },
+          "size": 104
+        },
+        "_CM_KEY_CONTROL_BLOCK": {
+          "fields": {
+            "NameBlock": 80,
+            "ParentKcb": 72
+          },
+          "size": 312
+        },
+        "_CM_NAME_CONTROL_BLOCK": {
+          "fields": {
+            "Compressed": 0,
+            "Name": 26,
+            "NameLength": 24
+          },
+          "size": 32
+        },
+        "_DRIVER_OBJECT": {
+          "fields": {
+            "DriverExtension": 48,
+            "DriverInit": 88,
+            "DriverName": 56,
+            "DriverSize": 32,
+            "DriverStart": 24,
+            "MajorFunction": 112
+          },
+          "size": 336
+        },
+        "_EPROCESS": {
+          "fields": {
+            "ActiveProcessLinks": 1096,
+            "CreateTime": 1128,
+            "ExitTime": 2112,
+            "ImageFileName": 1448,
+            "InheritedFromUniqueProcessId": 1344,
+            "ObjectTable": 1392,
+            "Pcb": 0,
+            "Peb": 1360,
+            "SectionBaseAddress": 1312,
+            "SessionProcessLinks": 1184,
+            "Token": 1208,
+            "UniqueProcessId": 1088
+          },
+          "size": 2624
+        },
+        "_ETHREAD": {
+          "fields": {
+            "Cid": 1144,
+            "CreateTime": 1072,
+            "ExitTime": 1080,
+            "StartAddress": 1104,
+            "Tcb": 0,
+            "ThreadListEntry": 1256,
+            "Win32StartAddress": 1232
+          },
+          "size": 2200
+        },
+        "_FILE_OBJECT": {
+          "fields": {
+            "CurrentByteOffset": 104,
+            "DeviceObject": 8,
+            "FileName": 88,
+            "Flags": 80
+          },
+          "size": 216
+        },
+        "_HANDLE_TABLE": {
+          "fields": {
+            "QuotaProcess": 16,
+            "TableCode": 8,
+            "UniqueProcessId": 40
+          },
+          "size": 128
+        },
+        "_KLDR_DATA_TABLE_ENTRY": {
+          "fields": {
+            "BaseDllName": 88,
+            "DllBase": 48,
+            "FullDllName": 72,
+            "InLoadOrderLinks": 0,
+            "SizeOfImage": 64
+          },
+          "size": 160
+        },
+        "_KPROCESS": {
+          "fields": {
+            "DirectoryTableBase": 40,
+            "ThreadListHead": 48
+          },
+          "size": 1080
+        },
+        "_KTHREAD": {
+          "fields": {
+            "Priority": 195,
+            "Process": 544,
+            "StackBase": 56,
+            "State": 388,
+            "Teb": 240,
+            "ThreadListEntry": 760
+          },
+          "size": 1072
+        },
+        "_OBJECT_HEADER": {
+          "fields": {
+            "Body": 48,
+            "HandleCount": 8,
+            "InfoMask": 26,
+            "PointerCount": 0,
+            "TypeIndex": 24
+          },
+          "size": 56
+        },
+        "_OBJECT_HEADER_CREATOR_INFO": {
+          "fields": {
+            "CreatorUniqueProcess": 16
+          },
+          "size": 32
+        },
+        "_OBJECT_HEADER_NAME_INFO": {
+          "fields": {
+            "Directory": 0,
+            "Name": 8
+          },
+          "size": 32
+        },
+        "_OBJECT_TYPE": {
+          "fields": {
+            "Index": 40,
+            "Name": 16,
+            "TotalNumberOfObjects": 44
+          },
+          "size": 216
+        },
+        "_SEP_TOKEN_PRIVILEGES": {
+          "fields": {
+            "Enabled": 8,
+            "EnabledByDefault": 16,
+            "Present": 0
+          },
+          "size": 24
+        },
+        "_SID_AND_ATTRIBUTES": {
+          "fields": {
+            "Attributes": 8,
+            "Sid": 0
+          },
+          "size": 16
+        },
+        "_TOKEN": {
+          "fields": {
+            "AuthenticationId": 24,
+            "IntegrityLevelIndex": 208,
+            "Privileges": 64,
+            "SessionId": 120,
+            "TokenType": 192,
+            "UserAndGroupCount": 124,
+            "UserAndGroups": 152
+          },
+          "size": 1176
+        }
+      },
+      "symbols": {
+        "CmpHiveListHead": 13822224,
+        "KiProcessorBlock": 13622464,
+        "KiServiceLimit": 819572,
+        "KiServiceTable": 817680,
+        "MmSystemRangeStart": 140200,
+        "ObHeaderCookie": 13616936,
+        "ObTypeIndexTable": 13618784,
+        "ObpInfoMaskToOffset": 12738592,
+        "PsActiveProcessHead": 12706304,
+        "PsInitialSystemProcess": 13616160,
+        "PsLoadedModuleList": 12756000,
+        "PspCreateProcessNotifyRoutine": 13551584,
+        "PspCreateThreadNotifyRoutine": 13551072,
+        "PspLoadImageNotifyRoutine": 13550560
+      }
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,263 @@
+# The model classes of Discord 10.2.8 for Android (January 2020): their instance fields, as the
+# application's code on the Hickman Pixel 3 declares them (base.vdex). One class per line:
+# `<class> <access> <superclass> | <field> <type> <access> ; ...` (access in hexadecimal).
+Lcom/discord/models/application/Unread$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/application/Unread$Marker; 11 Ljava/lang/Object; | channelId J 11 ; messageId Ljava/lang/Long; 11
+Lcom/discord/models/application/Unread; 11 Ljava/lang/Object; | count I 11 ; marker Lcom/discord/models/application/Unread$Marker; 11
+Lcom/discord/models/domain/Consent; 11 Ljava/lang/Object; | changedAt Ljava/lang/String; 11 ; consented Z 11
+Lcom/discord/models/domain/ConsentRequired; 11 Ljava/lang/Object; | required Z 11
+Lcom/discord/models/domain/Consents; 11 Ljava/lang/Object; | personalization Lcom/discord/models/domain/Consent; 11 ; usageStatistics Lcom/discord/models/domain/Consent; 11
+Lcom/discord/models/domain/Harvest; 11 Ljava/lang/Object; | completedAt Ljava/lang/String; 11 ; createdAt Ljava/lang/String; 11 ; id Ljava/lang/String; 11 ; userId J 11
+Lcom/discord/models/domain/Model$1; 1001 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model$JsonReader$ItemFactory; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model$JsonReader$ItemRunnable; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model$JsonReader$KeySelector; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model$JsonReader; 1 Ljava/lang/Object; | in Lcom/google/gson/stream/JsonReader; 11
+Lcom/discord/models/domain/Model$Parser; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model$TypeAdapterFactory$1; 1 Lcom/google/gson/TypeAdapter; | this$0 Lcom/discord/models/domain/Model$TypeAdapterFactory; 1011 ; val$type Lcom/google/gson/reflect/TypeToken; 1011
+Lcom/discord/models/domain/Model$TypeAdapterFactory; 1 Ljava/lang/Object; | 
+Lcom/discord/models/domain/Model; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelActivityMetaData; 1 Ljava/lang/Object; | albumId Ljava/lang/String; 1 ; artistIds Ljava/util/List; 1 ; contextUri Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelApplication$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelApplication$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelApplication$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelApplication$Parser$parse$1; 11 Ljava/lang/Object; | $coverImage Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $deeplinkBaseUri Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $description Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $icon Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $id Lkotlin/properties/ReadWriteProperty; 1011 ; $id$metadata Lkotlin/reflect/KProperty; 1011 ; $name Lkotlin/properties/ReadWriteProperty; 1011 ; $name$metadata Lkotlin/reflect/KProperty; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $splash Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $thirdPartySkus Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelApplication$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelApplication$ThirdPartySku$Parser$parse$1; 11 Ljava/lang/Object; | $distributor Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $id Lkotlin/properties/ReadWriteProperty; 1011 ; $id$metadata Lkotlin/reflect/KProperty; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $sku Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelApplication$ThirdPartySku$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelApplication$ThirdPartySku; 11 Ljava/lang/Object; | distributor Ljava/lang/String; 11 ; id Ljava/lang/String; 11 ; sku Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelApplication; 11 Ljava/lang/Object; | coverImage Ljava/lang/String; 11 ; deeplinkBaseUri Ljava/lang/String; 11 ; deeplinkUri Ljava/lang/String; 11 ; description Ljava/lang/String; 11 ; icon Ljava/lang/String; 11 ; id J 11 ; name Ljava/lang/String; 11 ; splash Ljava/lang/String; 11 ; thirdPartySkus Ljava/util/List; 11
+Lcom/discord/models/domain/ModelApplicationNews$Footer; 11 Ljava/lang/Object; | proxyIconUrl Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelApplicationNews$ImageAsset; 11 Ljava/lang/Object; | height I 11 ; proxyUrl Ljava/lang/String; 11 ; url Ljava/lang/String; 11 ; width I 11
+Lcom/discord/models/domain/ModelApplicationNews; 11 Ljava/lang/Object; | description Ljava/lang/String; 11 ; footer Lcom/discord/models/domain/ModelApplicationNews$Footer; 11 ; thumbnail Lcom/discord/models/domain/ModelApplicationNews$ImageAsset; 11 ; timestamp Ljava/lang/String; 11 ; title Ljava/lang/String; 11 ; type Ljava/lang/String; 11 ; url Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelApplicationStream$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelApplicationStream$StreamType$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelApplicationStream$StreamType; 4011 Ljava/lang/Enum; | serializedRepresentation Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelApplicationStream; 11 Ljava/lang/Object; | channelId J 11 ; guildId J 11 ; ownerId J 11 ; streamType Lcom/discord/models/domain/ModelApplicationStream$StreamType; 11
+Lcom/discord/models/domain/ModelApplicationStreamPreview; 11 Ljava/lang/Object; | url Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelAuditLog; 1 Ljava/lang/Object; | auditLogEntries Ljava/util/List; 1 ; integrations Ljava/util/List; 1 ; users Ljava/util/List; 1 ; webhooks Ljava/util/List; 1
+Lcom/discord/models/domain/ModelAuditLogEntry$ActionType; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelAuditLogEntry$Change; 1 Ljava/lang/Object; | key Ljava/lang/String; 1 ; newValue Ljava/lang/Object; 1 ; oldValue Ljava/lang/Object; 1
+Lcom/discord/models/domain/ModelAuditLogEntry$ChangeNameId; 1 Ljava/lang/Object; | id J 1 ; name Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelAuditLogEntry$OptionType; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelAuditLogEntry$Options; 1 Ljava/lang/Object; | channelId J 1 ; count I 1 ; deleteMemberDays I 1 ; id J 1 ; membersRemoved I 1 ; roleName Ljava/lang/String; 1 ; this$0 Lcom/discord/models/domain/ModelAuditLogEntry; 1011 ; type Lcom/discord/models/domain/ModelAuditLogEntry$OptionType; 1
+Lcom/discord/models/domain/ModelAuditLogEntry$TargetType; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelAuditLogEntry; 1 Ljava/lang/Object; | actionTypeId I 1 ; changes Ljava/util/List; 1 ; guildId Ljava/lang/Long; 1 ; id J 1 ; options Lcom/discord/models/domain/ModelAuditLogEntry$Options; 1 ; reason Ljava/lang/String; 1 ; targetId J 1 ; timestampEnd Ljava/lang/Long; 1 ; userId J 1
+Lcom/discord/models/domain/ModelBackupCodes$BackupCode; 11 Ljava/lang/Object; | code Ljava/lang/String; 11 ; consumed Z 11
+Lcom/discord/models/domain/ModelBackupCodes; 11 Ljava/lang/Object; | backupCodes Ljava/util/List; 11
+Lcom/discord/models/domain/ModelBan; 1 Ljava/lang/Object; | guildId J 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelBillingAddress; 11 Ljava/lang/Object; | city Ljava/lang/String; 11 ; country Ljava/lang/String; 11 ; line_1 Ljava/lang/String; 11 ; line_2 Ljava/lang/String; 11 ; name Ljava/lang/String; 11 ; postalCode Ljava/lang/String; 11 ; state Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelCall$Ringable; 1 Ljava/lang/Object; | ringable Z 1
+Lcom/discord/models/domain/ModelCall; 1 Ljava/lang/Object; | channelId J 1 ; messageId J 1 ; region Ljava/lang/String; 1 ; ringing Ljava/util/List; 1 ; unavailable Z 1 ; voiceStates Ljava/util/List; 1
+Lcom/discord/models/domain/ModelChannel$Recipient; 1 Ljava/lang/Object; | channelId J 1 ; nick Ljava/lang/String; 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelChannel$RecipientNick; 1 Ljava/lang/Object; | id Ljava/lang/Long; 1 ; nick Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelChannel; 1 Ljava/lang/Object; | applicationId J 1 ; bitrate I 1 ; computedName Ljava/util/concurrent/atomic/AtomicReference; 11 ; guildId J 1 ; icon Ljava/lang/String; 1 ; id J 1 ; lastMessageId J 1 ; memberListId Ljava/lang/String; 1 ; name Ljava/lang/String; 1 ; nicks Ljava/util/Map; 1 ; nsfw Z 1 ; originChannelId J 1 ; ownerId J 1 ; parentId J 1 ; permissionOverwrites Ljava/util/Map; 1 ; position I 1 ; rateLimitPerUser I 1 ; recipients Ljava/util/List; 1 ; token Ljava/lang/String; 1 ; topic Ljava/lang/String; 1 ; type I 1 ; userLimit I 1
+Lcom/discord/models/domain/ModelChannelUnreadUpdate$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelChannelUnreadUpdate$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelChannelUnreadUpdate$Parser$parse$1; 11 Ljava/lang/Object; | $channelReadStates Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelChannelUnreadUpdate$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelChannelUnreadUpdate; 11 Ljava/lang/Object; | channelReadStates Ljava/util/List; 11
+Lcom/discord/models/domain/ModelConnectedAccount; 11 Ljava/lang/Object; | friendSync Z 1 ; id Ljava/lang/String; 1 ; revoked Z 1 ; showActivity Z 1 ; type Ljava/lang/String; 1 ; username Ljava/lang/String; 1 ; verified Z 1 ; visibility I 1
+Lcom/discord/models/domain/ModelConnectionAccessToken; 11 Ljava/lang/Object; | accessToken Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelConnectionState; 1 Ljava/lang/Object; | code Ljava/lang/String; 1 ; providerId Ljava/lang/String; 1 ; state Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelCustomStatusSetting$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelCustomStatusSetting$Parser$parse$1; 11 Ljava/lang/Object; | $emojiId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $emojiName Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $expiresAt Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $text Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelCustomStatusSetting$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelCustomStatusSetting; 11 Ljava/lang/Object; | emojiId Ljava/lang/Long; 11 ; emojiName Ljava/lang/String; 11 ; expiresAt Ljava/lang/String; 11 ; text Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelEntitlement; 11 Ljava/lang/Object; | applicationId J 11 ; id J 11 ; parentId Ljava/lang/Long; 11 ; sku Lcom/discord/models/domain/ModelSku; 11 ; skuId J 11 ; subscriptionPlan Lcom/discord/models/domain/ModelSubscriptionPlan; 11 ; type I 11 ; userId J 11
+Lcom/discord/models/domain/ModelExperiment$Assignments; 1 Ljava/lang/Object; | assignments Lcom/discord/models/domain/ModelExperiment$Experiments; 1 ; fingerprint Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelExperiment$Context; 1 Ljava/lang/Object; | channelId Ljava/lang/Long; 11 ; guildId Ljava/lang/Long; 11 ; shouldTrigger Z 11
+Lcom/discord/models/domain/ModelExperiment$Experiments; 1 Ljava/lang/Object; | experiments Ljava/util/Map; 11
+Lcom/discord/models/domain/ModelExperiment; 1 Ljava/lang/Object; | bucket I 1 ; hashKey Ljava/lang/String; 1 ; nameHash J 1 ; population I 1 ; revision I 1 ; type Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelGateway; 1 Ljava/lang/Object; | url Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelGift$Parser$parse$1; 11 Ljava/lang/Object; | $code Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $expiresAt Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $maxUses Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $redeemed Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $skuId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $storeListing Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $subscriptionPlan Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $user Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $uses Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelGift$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGift; 11 Ljava/lang/Object; | code Ljava/lang/String; 11 ; expiresAt Ljava/lang/String; 11 ; maxUses I 11 ; redeemed Z 11 ; skuId J 11 ; storeListing Lcom/discord/models/domain/ModelStoreListing; 11 ; subscriptionPlan Lcom/discord/models/domain/ModelSubscriptionPlan; 11 ; user Lcom/discord/models/domain/ModelUser; 11 ; uses I 11
+Lcom/discord/models/domain/ModelGuild$PruneCountResponse; 1 Ljava/lang/Object; | pruned I 1
+Lcom/discord/models/domain/ModelGuild$VanityUrlResponse; 1 Ljava/lang/Object; | code Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelGuild; 1 Ljava/lang/Object; | afkChannelId Ljava/lang/Long; 1 ; afkTimeout I 1 ; banner Ljava/lang/String; 1 ; channels Ljava/util/List; 1 ; defaultMessageNotifications Ljava/lang/Integer; 1 ; emojis Ljava/util/List; 1 ; explicitContentFilter Ljava/lang/Integer; 1 ; features Ljava/util/List; 1 ; icon Ljava/lang/String; 1 ; id J 1 ; joinedAt Ljava/lang/String; 1 ; lazy Ljava/lang/Boolean; 1 ; memberCount I 1 ; members Ljava/util/Map; 1 ; mfaLevel I 1 ; name Ljava/lang/String; 1 ; ownerId J 1 ; permissions Ljava/lang/Integer; 81 ; premiumSubscriptionCount Ljava/lang/Integer; 1 ; premiumTier Ljava/lang/Integer; 1 ; presences Ljava/util/List; 1 ; region Ljava/lang/String; 1 ; roles Ljava/util/List; 1 ; shortName Ljava/util/concurrent/atomic/AtomicReference; 11 ; splash Ljava/lang/String; 1 ; systemChannelFlags Ljava/lang/Integer; 1 ; systemChannelId Ljava/lang/Long; 1 ; unavailable Z 1 ; verificationLevel Ljava/lang/Integer; 1 ; voiceStates Ljava/util/List; 1
+Lcom/discord/models/domain/ModelGuildFolder$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelGuildFolder$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelGuildFolder$Parser$parse$1; 11 Ljava/lang/Object; | $color Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $guildIds Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $name Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelGuildFolder$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildFolder; 11 Ljava/lang/Object; | color Ljava/lang/Integer; 11 ; guildIds Ljava/util/List; 11 ; id Ljava/lang/Long; 11 ; name Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelGuildIntegration$IntegrationAccount; 1 Ljava/lang/Object; | id Ljava/lang/String; 1 ; name Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelGuildIntegration$Update; 1 Ljava/lang/Object; | guildId J 1
+Lcom/discord/models/domain/ModelGuildIntegration; 1 Ljava/lang/Object; | account Lcom/discord/models/domain/ModelGuildIntegration$IntegrationAccount; 1 ; enableEmoticons Z 1 ; enabled Z 1 ; expireBehavior I 1 ; expireGracePeriod I 1 ; id J 1 ; name Ljava/lang/String; 1 ; roleId J 1 ; subscriberCount I 1 ; syncedAt Ljava/lang/String; 1 ; syncing Z 1 ; type Ljava/lang/String; 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelGuildMember$Chunk; 1 Ljava/lang/Object; | guildId J 1 ; members Ljava/util/List; 1 ; notFound Ljava/util/List; 1 ; presences Ljava/util/List; 1
+Lcom/discord/models/domain/ModelGuildMember$Computed; 1 Ljava/lang/Object; | color I 11 ; hoistRoleId J 11 ; nick Ljava/lang/String; 11 ; premiumSince Ljava/lang/String; 11 ; roles Ljava/util/List; 11
+Lcom/discord/models/domain/ModelGuildMember; 1 Ljava/lang/Object; | guildId J 1 ; id J 1 ; joinedAt Ljava/lang/String; 1 ; joinedAtMillis Ljava/util/concurrent/atomic/AtomicReference; 11 ; nick Ljava/lang/String; 1 ; premiumSince Ljava/lang/String; 1 ; presence Lcom/discord/models/domain/ModelPresence; 1 ; roles Ljava/util/List; 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group$Parser$parse$1; 11 Ljava/lang/Object; | $count Lkotlin/jvm/internal/Ref$IntRef; 1011 ; $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group$Type; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group; 11 Ljava/lang/Object; | count I 11 ; id Ljava/lang/String; 11 ; type Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group$Type; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Delete; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; | index I 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Insert; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; | index I 11 ; item Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Invalidate; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; | range Lkotlin/ranges/IntRange; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item$GroupItem; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; | group Lcom/discord/models/domain/ModelGuildMemberListUpdate$Group; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item$MemberItem; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; | member Lcom/discord/models/domain/ModelGuildMember; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item$Parser$parse$1; 11 Ljava/lang/Object; | $group Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $member Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; 401 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser$parse$1$3; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser$parse$1; 11 Ljava/lang/Object; | $index Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $item Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $items Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $range Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $type Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Sync; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; | items Ljava/util/List; 11 ; range Lkotlin/ranges/IntRange; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Update; 11 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; | index I 11 ; item Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation; 401 Ljava/lang/Object; | item Lcom/discord/models/domain/ModelGuildMemberListUpdate$Operation$Item; 11 ; items Ljava/util/List; 11
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser$parse$1$2; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser$parse$1; 11 Ljava/lang/Object; | $groups Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $guildId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $operations Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelGuildMemberListUpdate$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelGuildMemberListUpdate; 11 Ljava/lang/Object; | groups Ljava/util/List; 11 ; guildId J 11 ; id Ljava/lang/String; 11 ; operations Ljava/util/List; 11
+Lcom/discord/models/domain/ModelGuildPreview; 11 Ljava/lang/Object; | approximateMemberCount Ljava/lang/Integer; 11 ; approximatePresenceCount Ljava/lang/Integer; 11 ; banner Ljava/lang/String; 11 ; description Ljava/lang/String; 11 ; emojis Ljava/util/List; 11 ; features Ljava/util/Set; 11 ; icon Ljava/lang/String; 11 ; id J 11 ; name Ljava/lang/String; 11 ; splash Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelGuildRole$Payload; 1 Ljava/lang/Object; | guildId J 1 ; role Lcom/discord/models/domain/ModelGuildRole; 1 ; roleId J 1
+Lcom/discord/models/domain/ModelGuildRole; 1 Ljava/lang/Object; | color I 1 ; hoist Z 1 ; id J 1 ; managed Z 1 ; mentionable Z 1 ; name Ljava/lang/String; 1 ; permissions I 1 ; position I 1
+Lcom/discord/models/domain/ModelInvite$Settings; 1 Ljava/lang/Object; | maxAge I 11 ; maxUses I 11 ; temporary Z 11
+Lcom/discord/models/domain/ModelInvite; 1 Ljava/lang/Object; | approximateMemberCount I 1 ; approximatePresenceCount I 1 ; channel Lcom/discord/models/domain/ModelChannel; 1 ; code Ljava/lang/String; 1 ; createdAt Ljava/lang/String; 1 ; guild Lcom/discord/models/domain/ModelGuild; 1 ; inviter Lcom/discord/models/domain/ModelUser; 1 ; maxAge I 1 ; maxUses I 1 ; revoked Z 1 ; temporary Z 1 ; uses I 1
+Lcom/discord/models/domain/ModelLibraryApplication$Parser$parse$1; 11 Ljava/lang/Object; | $application Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $branchId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $createdAt Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $flags Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $skuId Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelLibraryApplication$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelLibraryApplication; 11 Ljava/lang/Object; | application Lcom/discord/models/domain/ModelApplication; 11 ; branchId J 11 ; createdAt Ljava/lang/String; 11 ; flags I 11 ; skuId J 11
+Lcom/discord/models/domain/ModelMessage$Activity; 1 Ljava/lang/Object; | partyId Ljava/lang/String; 1 ; type I 1
+Lcom/discord/models/domain/ModelMessage$Call; 1 Ljava/lang/Object; | endedTimestamp Ljava/lang/String; 1 ; participants Ljava/util/List; 1
+Lcom/discord/models/domain/ModelMessage$Content; 1 Ljava/lang/Object; | content Ljava/lang/String; 1 ; mentions Ljava/util/List; 1
+Lcom/discord/models/domain/ModelMessage$MessageReference; 1 Ljava/lang/Object; | channelId Ljava/lang/Long; 1 ; guildId Ljava/lang/Long; 1 ; messageId Ljava/lang/Long; 1
+Lcom/discord/models/domain/ModelMessage; 1 Ljava/lang/Object; | activity Lcom/discord/models/domain/ModelMessage$Activity; 1 ; application Lcom/discord/models/domain/ModelApplication; 1 ; attachments Ljava/util/List; 1 ; author Lcom/discord/models/domain/ModelUser; 1 ; call Lcom/discord/models/domain/ModelMessage$Call; 1 ; channelId J 1 ; content Ljava/lang/String; 1 ; editedTimestamp Ljava/lang/String; 1 ; editedTimestampMilliseconds Ljava/util/concurrent/atomic/AtomicReference; 11 ; embeds Ljava/util/List; 1 ; flags Ljava/lang/Long; 1 ; guildId Ljava/lang/Long; 81 ; hasLocalUploads Z 81 ; hit Z 81 ; id J 1 ; member Lcom/discord/models/domain/ModelGuildMember; 81 ; mentionEveryone Z 1 ; mentionRoles Ljava/util/List; 1 ; mentions Ljava/util/List; 1 ; messageReference Lcom/discord/models/domain/ModelMessage$MessageReference; 1 ; nonce Ljava/lang/String; 1 ; pinned Ljava/lang/Boolean; 1 ; reactions Ljava/util/LinkedHashMap; 1 ; stale Z 81 ; timestamp Ljava/lang/String; 1 ; timestampMilliseconds Ljava/util/concurrent/atomic/AtomicReference; 11 ; tts Z 1 ; type I 1 ; webhookId Ljava/lang/Long; 1
+Lcom/discord/models/domain/ModelMessageAttachment$Type; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelMessageAttachment; 1 Ljava/lang/Object; | filename Ljava/lang/String; 1 ; height I 1 ; id Ljava/lang/String; 1 ; proxyUrl Ljava/lang/String; 1 ; size Ljava/lang/Long; 1 ; url Ljava/lang/String; 1 ; urlLower Ljava/lang/String; 81 ; width I 1
+Lcom/discord/models/domain/ModelMessageDelete; 1 Ljava/lang/Object; | channelId J 1 ; messageIds Ljava/util/List; 1
+Lcom/discord/models/domain/ModelMessageEmbed$1; 1001 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelMessageEmbed$Field; 1 Ljava/lang/Object; | inline Z 1 ; name Ljava/lang/String; 1 ; value Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 Ljava/lang/Object; | height I 1 ; iconUrl Ljava/lang/String; 1 ; name Ljava/lang/String; 1 ; proxyIconUrl Ljava/lang/String; 1 ; proxyUrl Ljava/lang/String; 1 ; text Ljava/lang/String; 1 ; url Ljava/lang/String; 1 ; width I 1
+Lcom/discord/models/domain/ModelMessageEmbed; 1 Ljava/lang/Object; | attachment Z 1 ; author Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 ; color Ljava/lang/Integer; 1 ; description Ljava/lang/String; 1 ; fields Ljava/util/List; 1 ; footer Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 ; image Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 ; provider Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 ; referenceId Ljava/lang/Long; 1 ; thumbnail Lcom/discord/models/domain/ModelMessageEmbed$Item; 1 ; timestamp Ljava/lang/String; 1 ; title Ljava/lang/String; 1 ; type Ljava/lang/String; 1 ; url Ljava/lang/String; 1 ; video Lcom/discord/models/domain/ModelMessageEmbed$Item; 1
+Lcom/discord/models/domain/ModelMessageReaction$Emoji; 1 Ljava/lang/Object; | id Ljava/lang/String; 1 ; isAnimated Z 1 ; name Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelMessageReaction$Update; 1 Ljava/lang/Object; | channelId J 1 ; emoji Lcom/discord/models/domain/ModelMessageReaction$Emoji; 1 ; messageId J 1 ; userId J 1
+Lcom/discord/models/domain/ModelMessageReaction; 1 Ljava/lang/Object; | count I 1 ; emoji Lcom/discord/models/domain/ModelMessageReaction$Emoji; 1 ; me Z 1
+Lcom/discord/models/domain/ModelMuteConfig$Parser$parse$1; 11 Ljava/lang/Object; | $endTime Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelMuteConfig$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelMuteConfig; 11 Ljava/lang/Object; | endTime Ljava/lang/String; 11 ; endTimeMs Ljava/lang/Long; 11
+Lcom/discord/models/domain/ModelNotificationSettings$ChannelOverride; 1 Ljava/lang/Object; | channelId J 1 ; derivedMute Z 81 ; messageNotifications I 1 ; muteConfig Lcom/discord/models/domain/ModelMuteConfig; 1 ; muted Z 1
+Lcom/discord/models/domain/ModelNotificationSettings; 1 Ljava/lang/Object; | channelOverrides Ljava/util/List; 1 ; derivedMute Z 81 ; guildId J 1 ; messageNotifications I 1 ; mobilePush Z 1 ; muteConfig Lcom/discord/models/domain/ModelMuteConfig; 1 ; muted Z 1 ; suppressEveryone Z 1
+Lcom/discord/models/domain/ModelOAuth2Token; 11 Ljava/lang/Object; | application Lcom/discord/models/domain/ModelApplication; 11 ; id J 11 ; scopes Ljava/util/List; 11
+Lcom/discord/models/domain/ModelPayload$Hello; 1 Ljava/lang/Object; | heartbeatInterval I 1 ; trace Ljava/util/List; 1
+Lcom/discord/models/domain/ModelPayload; 1 Ljava/lang/Object; | analyticsToken Ljava/lang/String; 1 ; connectedAccounts Ljava/util/List; 1 ; experiments Lcom/discord/models/domain/ModelExperiment$Experiments; 1 ; guildExperiments Lcom/discord/models/domain/ModelExperiment$Experiments; 1 ; guilds Ljava/util/List; 1 ; me Lcom/discord/models/domain/ModelUser; 1 ; notes Lcom/discord/models/domain/ModelUser$Notes; 1 ; presences Ljava/util/List; 1 ; privateChannels Ljava/util/List; 1 ; readState Ljava/util/List; 1 ; relationships Ljava/util/List; 1 ; requiredAction Ljava/lang/String; 1 ; sessionId Ljava/lang/String; 1 ; sessions Ljava/util/List; 1 ; userGuildSettings Ljava/util/List; 1 ; userSettings Lcom/discord/models/domain/ModelUserSettings; 1 ; v I 1
+Lcom/discord/models/domain/ModelPaymentSource$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPaymentSource$ModelPaymentSourceCard; 11 Lcom/discord/models/domain/ModelPaymentSource; | billingAddress Lcom/discord/models/domain/ModelBillingAddress; 11 ; brand Ljava/lang/String; 11 ; default Z 11 ; expiresMonth I 11 ; expiresYear I 11 ; id Ljava/lang/String; 11 ; invalid Z 11 ; last4 Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelPaymentSource$ModelPaymentSourcePaypal; 11 Lcom/discord/models/domain/ModelPaymentSource; | billingAddress Lcom/discord/models/domain/ModelBillingAddress; 11 ; default Z 11 ; email Ljava/lang/String; 11 ; id Ljava/lang/String; 11 ; invalid Z 11
+Lcom/discord/models/domain/ModelPaymentSource$UnableToWrapException; 11 Ljava/lang/Exception; | 
+Lcom/discord/models/domain/ModelPaymentSource; 401 Ljava/lang/Object; | billingAddress Lcom/discord/models/domain/ModelBillingAddress; 11 ; default Z 11 ; id Ljava/lang/String; 11 ; invalid Z 11
+Lcom/discord/models/domain/ModelPermission$Permission; 2601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPermission; 1 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPermissionOverwrite; 1 Ljava/lang/Object; | allow I 1 ; deny I 1 ; id J 1 ; type I 1
+Lcom/discord/models/domain/ModelPremiumGuildSubscription; 11 Ljava/lang/Object; | guildId J 11 ; id J 11 ; userId J 11
+Lcom/discord/models/domain/ModelPremiumGuildSubscriptionSlot; 11 Ljava/lang/Object; | canceled Z 11 ; cooldownEndsAt Ljava/lang/String; 11 ; id J 11 ; premiumGuildSubscription Lcom/discord/models/domain/ModelPremiumGuildSubscription; 11 ; subscriptionId J 11
+Lcom/discord/models/domain/ModelPresence$ClientStatuses$Companion$deserialize$1; 11 Ljava/lang/Object; | $desktopStatus Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $mobileStatus Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $webStatus Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelPresence$ClientStatuses$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPresence$ClientStatuses; 11 Ljava/lang/Object; | desktopStatus Lcom/discord/models/domain/ModelPresence$Status; 11 ; mobileStatus Lcom/discord/models/domain/ModelPresence$Status; 11 ; webStatus Lcom/discord/models/domain/ModelPresence$Status; 11
+Lcom/discord/models/domain/ModelPresence$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelPresence$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelPresence$Parser$parse$1$2; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/ModelPresence$Parser$parse$1; 1011
+Lcom/discord/models/domain/ModelPresence$Parser$parse$1; 11 Ljava/lang/Object; | $activities Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $clientStatuses Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $guildId Lkotlin/jvm/internal/Ref$LongRef; 1011 ; $nick Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $roles Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $status Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $user Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelPresence$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPresence$Status$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelPresence$Status; 4011 Ljava/lang/Enum; | apiStringRepresentation Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelPresence$customStatusActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence$listeningActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence$playingActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence$primaryActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence$streamingActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence$watchingActivity$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelPresence; 1011
+Lcom/discord/models/domain/ModelPresence; 11 Ljava/lang/Object; | activities Ljava/util/List; 11 ; clientStatuses Lcom/discord/models/domain/ModelPresence$ClientStatuses; 11 ; customStatusActivity$delegate Lkotlin/Lazy; 11 ; guildId J 11 ; listeningActivity$delegate Lkotlin/Lazy; 11 ; nick Ljava/lang/String; 11 ; playingActivity$delegate Lkotlin/Lazy; 11 ; primaryActivity$delegate Lkotlin/Lazy; 11 ; roles Ljava/util/List; 11 ; status Lcom/discord/models/domain/ModelPresence$Status; 11 ; streamingActivity$delegate Lkotlin/Lazy; 11 ; user Lcom/discord/models/domain/ModelUser; 11 ; watchingActivity$delegate Lkotlin/Lazy; 11
+Lcom/discord/models/domain/ModelReadState$Parser$parse$1; 11 Ljava/lang/Object; | $channelId Lkotlin/jvm/internal/Ref$LongRef; 1011 ; $id Lkotlin/jvm/internal/Ref$LongRef; 1011 ; $lastMessageId Lkotlin/jvm/internal/Ref$LongRef; 1011 ; $mentionCount Lkotlin/jvm/internal/Ref$IntRef; 1011 ; $messageId Lkotlin/jvm/internal/Ref$LongRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelReadState$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelReadState; 11 Ljava/lang/Object; | channelId J 11 ; lastMessageId J 11 ; mentionCount I 11
+Lcom/discord/models/domain/ModelRemoteAuthHandshake; 11 Ljava/lang/Object; | handshakeToken Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelSearchResponse$hits$2; 11 Lt/u/b/k; | this$0 Lcom/discord/models/domain/ModelSearchResponse; 1011
+Lcom/discord/models/domain/ModelSearchResponse; 11 Ljava/lang/Object; | analyticsId Ljava/lang/String; 11 ; documentIndexed Ljava/lang/Integer; 11 ; errorCode Ljava/lang/Integer; 11 ; hits$delegate Lkotlin/Lazy; 11 ; message Ljava/lang/String; 11 ; messages Ljava/util/List; 11 ; retryAfter Ljava/lang/Integer; 11 ; retryMillis J 11 ; totalResults I 11
+Lcom/discord/models/domain/ModelSession$ClientInfo; 1 Ljava/lang/Object; | client Ljava/lang/String; 1 ; number I 1 ; os Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelSession; 1 Ljava/lang/Object; | active Z 1 ; activities Ljava/util/List; 1 ; clientInfo Lcom/discord/models/domain/ModelSession$ClientInfo; 1 ; lastModified J 1 ; sessionId Ljava/lang/String; 1 ; status Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelSku$Parser$parse$1; 11 Ljava/lang/Object; | $application Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $applicationId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $name Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $premium Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $type Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelSku$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSku$SkuCategory; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelSku; 11 Ljava/lang/Object; | application Lcom/discord/models/domain/ModelApplication; 11 ; applicationId J 11 ; id J 11 ; name Ljava/lang/String; 11 ; premium Z 11 ; type I 11
+Lcom/discord/models/domain/ModelStoreListing$Parser$parse$1; 11 Ljava/lang/Object; | $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $sku Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/ModelStoreListing$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelStoreListing; 11 Ljava/lang/Object; | id J 11 ; sku Lcom/discord/models/domain/ModelSku; 11
+Lcom/discord/models/domain/ModelSubscription$PaymentGateway$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscription$PaymentGateway; 4011 Ljava/lang/Enum; | intRepresentation Ljava/lang/Integer; 11
+Lcom/discord/models/domain/ModelSubscription$Status$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscription$Status; 4011 Ljava/lang/Enum; | intRepresentation I 11
+Lcom/discord/models/domain/ModelSubscription$SubscriptionAdditionalPlan; 11 Ljava/lang/Object; | planId J 11 ; quantity I 11
+Lcom/discord/models/domain/ModelSubscription$SubscriptionRenewalMutations; 11 Ljava/lang/Object; | additionalPlans Ljava/util/List; 11 ; planId J 11
+Lcom/discord/models/domain/ModelSubscription$Type$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscription$Type; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelSubscription; 11 Ljava/lang/Object; | additionalPlans Ljava/util/List; 11 ; canceledAt Ljava/lang/String; 11 ; createdAt Ljava/lang/String; 11 ; currentPeriodEnd Ljava/lang/String; 11 ; currentPeriodStart Ljava/lang/String; 11 ; id Ljava/lang/String; 11 ; paymentGateway Ljava/lang/Integer; 11 ; paymentGatewayPlanId Ljava/lang/String; 11 ; paymentSourceId Ljava/lang/String; 11 ; planId J 11 ; renewalMutations Lcom/discord/models/domain/ModelSubscription$SubscriptionRenewalMutations; 11 ; status I 11 ; trialEndsAt Ljava/lang/String; 11 ; trialId Ljava/lang/String; 11 ; type I 11
+Lcom/discord/models/domain/ModelSubscriptionPlan$Parser$parse$1; 11 Ljava/lang/Object; | $id Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $interval Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $intervalCount Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $name Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011
+Lcom/discord/models/domain/ModelSubscriptionPlan$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscriptionPlan$SubscriptionInterval$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscriptionPlan$SubscriptionInterval; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelSubscriptionPlan$SubscriptionPlanType$Companion; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelSubscriptionPlan$SubscriptionPlanType; 4011 Ljava/lang/Enum; | interval Lcom/discord/models/domain/ModelSubscriptionPlan$SubscriptionInterval; 11 ; planId J 11 ; planTypeString Ljava/lang/String; 11 ; price I 11
+Lcom/discord/models/domain/ModelSubscriptionPlan; 11 Ljava/lang/Object; | id J 11 ; interval I 11 ; intervalCount I 11 ; name Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelTypingResponse; 11 Ljava/lang/Object; | messageSendCooldownMs Ljava/lang/Long; 11
+Lcom/discord/models/domain/ModelUrl; 1 Ljava/lang/Object; | url Ljava/lang/String; 11
+Lcom/discord/models/domain/ModelUser$Fingerprint; 1 Ljava/lang/Object; | fingerprint Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelUser$Me; 1 Lcom/discord/models/domain/ModelUser; | email Ljava/lang/String; 1 ; mfaEnabled Z 1 ; phone Ljava/lang/String; 1 ; premium Z 1 ; token Ljava/lang/String; 1 ; verified Z 1
+Lcom/discord/models/domain/ModelUser$Notes$Update; 1 Ljava/lang/Object; | note Ljava/lang/String; 1 ; userId J 1
+Lcom/discord/models/domain/ModelUser$Notes; 1 Ljava/lang/Object; | notes Ljava/util/Map; 11
+Lcom/discord/models/domain/ModelUser$RequiredAction; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/ModelUser$RequiredActionUpdate; 1 Ljava/lang/Object; | requiredAction Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelUser$Speaking; 1 Ljava/lang/Object; | speaking Z 11 ; userId J 11
+Lcom/discord/models/domain/ModelUser$TestUser; 1 Lcom/discord/models/domain/ModelUser; | 
+Lcom/discord/models/domain/ModelUser$Token; 1 Ljava/lang/Object; | mfa Z 1 ; ticket Ljava/lang/String; 1 ; token Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelUser$TokenHandoff; 1 Ljava/lang/Object; | handoffToken Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelUser$Typing; 1 Ljava/lang/Object; | channelId J 1 ; guildId J 1 ; member Lcom/discord/models/domain/ModelGuildMember; 1 ; userId J 1
+Lcom/discord/models/domain/ModelUser; 1 Ljava/lang/Object; | avatar Ljava/lang/String; 1 ; bot Z 1 ; discriminator I 1 ; discriminatorWithPadding Ljava/util/concurrent/atomic/AtomicReference; 11 ; email Ljava/lang/String; 81 ; flags Ljava/lang/Integer; 1 ; id J 1 ; member Lcom/discord/models/domain/ModelGuildMember; 81 ; mention Ljava/util/concurrent/atomic/AtomicReference; 11 ; mfaEnabled Z 81 ; phone Ljava/lang/String; 81 ; premium Z 81 ; premiumType I 1 ; system Z 1 ; token Ljava/lang/String; 81 ; username Ljava/lang/String; 1 ; verified Z 81
+Lcom/discord/models/domain/ModelUserAffinities; 11 Ljava/lang/Object; | inverseUserAffinities Ljava/util/List; 11 ; userAffinities Ljava/util/List; 11
+Lcom/discord/models/domain/ModelUserAffinity; 11 Ljava/lang/Object; | affinity F 11 ; userId J 11
+Lcom/discord/models/domain/ModelUserConsents; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelUserProfile$GuildReference; 11 Ljava/lang/Object; | guildId J 1 ; nick Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelUserProfile; 1 Ljava/lang/Object; | connectedAccounts Ljava/util/List; 1 ; mutualGuilds Ljava/util/Map; 1 ; premiumGuildSince Ljava/lang/String; 1 ; premiumSince Ljava/lang/String; 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelUserRelationship; 1 Ljava/lang/Object; | id J 1 ; type I 1 ; user Lcom/discord/models/domain/ModelUser; 1
+Lcom/discord/models/domain/ModelUserSettings$FriendSourceFlags; 1 Ljava/lang/Object; | all Z 1 ; mutualFriends Z 1 ; mutualGuilds Z 1
+Lcom/discord/models/domain/ModelUserSettings; 1 Ljava/lang/Object; | animateEmoji Ljava/lang/Boolean; 1 ; customStatus Lcom/discord/models/domain/ModelCustomStatusSetting; 1 ; defaultGuildsRestricted Ljava/lang/Boolean; 1 ; developerMode Ljava/lang/Boolean; 1 ; explicitContentFilter Ljava/lang/Integer; 1 ; friendSourceFlags Lcom/discord/models/domain/ModelUserSettings$FriendSourceFlags; 1 ; guildFolders Ljava/util/List; 1 ; inlineAttachmentMedia Ljava/lang/Boolean; 1 ; inlineEmbedMedia Ljava/lang/Boolean; 1 ; locale Ljava/lang/String; 1 ; renderEmbeds Ljava/lang/Boolean; 1 ; restrictedGuilds Ljava/util/List; 1 ; showCurrentGame Ljava/lang/Boolean; 1 ; status Ljava/lang/String; 1 ; theme Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelVoice$Server; 1 Ljava/lang/Object; | channelId Ljava/lang/Long; 1 ; endpoint Ljava/lang/String; 1 ; guildId Ljava/lang/Long; 1 ; token Ljava/lang/String; 1
+Lcom/discord/models/domain/ModelVoice$State; 1 Ljava/lang/Object; | channelId Ljava/lang/Long; 1 ; deaf Z 1 ; guildId J 1 ; member Lcom/discord/models/domain/ModelGuildMember; 1 ; mute Z 1 ; selfDeaf Z 1 ; selfMute Z 1 ; selfStream Z 1 ; selfVideo Z 1 ; sessionId Ljava/lang/String; 1 ; suppress Z 1 ; userId J 1
+Lcom/discord/models/domain/ModelVoice; 1 Ljava/lang/Object; | 
+Lcom/discord/models/domain/ModelVoiceRegion; 1 Ljava/lang/Object; | deprecated Z 1 ; id Ljava/lang/String; 1 ; name Ljava/lang/String; 1 ; optimal Z 1 ; sampleHostname Ljava/lang/String; 1 ; samplePort I 1
+Lcom/discord/models/domain/ModelWebhook; 1 Ljava/lang/Object; | avatar Ljava/lang/String; 1 ; channelId J 1 ; guildId J 1 ; id J 1 ; name Ljava/lang/String; 1
+Lcom/discord/models/domain/NotificationSettingsModelUtils; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/PatchPaymentSourceRaw; 11 Ljava/lang/Object; | billingAddress Lcom/discord/models/domain/ModelBillingAddress; 11 ; default Z 11
+Lcom/discord/models/domain/PaymentSourceRaw; 11 Ljava/lang/Object; | billingAddress Lcom/discord/models/domain/ModelBillingAddress; 11 ; brand Ljava/lang/String; 11 ; default Z 11 ; email Ljava/lang/String; 11 ; expiresMonth I 11 ; expiresYear I 11 ; id Ljava/lang/String; 11 ; invalid Z 11 ; last_4 Ljava/lang/String; 11 ; type I 11
+Lcom/discord/models/domain/StreamCreateOrUpdate$Parser$parse$1$1; 11 Ljava/lang/Object; | this$0 Lcom/discord/models/domain/StreamCreateOrUpdate$Parser$parse$1; 1011
+Lcom/discord/models/domain/StreamCreateOrUpdate$Parser$parse$1; 11 Ljava/lang/Object; | $paused Lkotlin/jvm/internal/Ref$BooleanRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $rtcServerId Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $streamKey Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $viewerIds Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/StreamCreateOrUpdate$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/StreamCreateOrUpdate; 11 Ljava/lang/Object; | paused Z 11 ; rtcServerId Ljava/lang/String; 11 ; streamKey Ljava/lang/String; 11 ; viewerIds Ljava/util/List; 11
+Lcom/discord/models/domain/StreamDelete$Parser$parse$1; 11 Ljava/lang/Object; | $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $reasonStr Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $streamKey Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $unavailable Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/StreamDelete$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/StreamDelete$Reason; 4011 Ljava/lang/Enum; | 
+Lcom/discord/models/domain/StreamDelete; 11 Ljava/lang/Object; | reason Lcom/discord/models/domain/StreamDelete$Reason; 11 ; streamKey Ljava/lang/String; 11 ; unavailable Z 11
+Lcom/discord/models/domain/StreamServerUpdate$Parser$parse$1; 11 Ljava/lang/Object; | $endpoint Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $reader Lcom/discord/models/domain/Model$JsonReader; 1011 ; $streamKey Lkotlin/jvm/internal/Ref$ObjectRef; 1011 ; $token Lkotlin/jvm/internal/Ref$ObjectRef; 1011
+Lcom/discord/models/domain/StreamServerUpdate$Parser; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/StreamServerUpdate; 11 Ljava/lang/Object; | endpoint Ljava/lang/String; 11 ; streamKey Ljava/lang/String; 11 ; token Ljava/lang/String; 11
+Lcom/discord/models/domain/TypeAliasesKt; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/activity/ModelActivity$ActionConfirmation; 1 Ljava/lang/Object; | secret Ljava/lang/String; 11
+Lcom/discord/models/domain/activity/ModelActivity; 1 Ljava/lang/Object; | applicationId Ljava/lang/Long; 1 ; assets Lcom/discord/models/domain/activity/ModelActivityAssets; 1 ; createdAt Ljava/lang/Long; 1 ; details Ljava/lang/String; 1 ; emoji Lcom/discord/models/domain/ModelMessageReaction$Emoji; 1 ; flags I 1 ; metadata Lcom/discord/models/domain/activity/ModelActivityMetadata; 1 ; name Ljava/lang/String; 1 ; party Lcom/discord/models/domain/activity/ModelActivityParty; 1 ; platform Ljava/lang/String; 1 ; sessionId Ljava/lang/String; 1 ; state Ljava/lang/String; 1 ; syncId Ljava/lang/String; 1 ; timestamps Lcom/discord/models/domain/activity/ModelActivityTimestamps; 1 ; type I 1 ; url Ljava/lang/String; 1
+Lcom/discord/models/domain/activity/ModelActivityAssets; 1 Ljava/lang/Object; | largeImage Ljava/lang/String; 1 ; largeText Ljava/lang/String; 1 ; smallImage Ljava/lang/String; 1 ; smallText Ljava/lang/String; 1
+Lcom/discord/models/domain/activity/ModelActivityMetadata; 1 Ljava/lang/Object; | albumId Ljava/lang/String; 1 ; artistIds Ljava/lang/String; 1 ; contextUri Ljava/lang/String; 1
+Lcom/discord/models/domain/activity/ModelActivityParty$Size; 1 Ljava/lang/Object; | current I 1 ; max I 1
+Lcom/discord/models/domain/activity/ModelActivityParty; 1 Ljava/lang/Object; | id Ljava/lang/String; 1 ; size Lcom/discord/models/domain/activity/ModelActivityParty$Size; 1
+Lcom/discord/models/domain/activity/ModelActivityTimestamps; 1 Ljava/lang/Object; | end Ljava/lang/String; 1 ; endMs Ljava/util/concurrent/atomic/AtomicReference; 11 ; start Ljava/lang/String; 1 ; startMs Ljava/util/concurrent/atomic/AtomicReference; 11
+Lcom/discord/models/domain/auth/Scopes; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/emoji/Emoji; 601 Ljava/lang/Object; | 
+Lcom/discord/models/domain/emoji/EmojiCategory; 4011 Ljava/lang/Enum; | stringRep Ljava/lang/String; 11
+Lcom/discord/models/domain/emoji/EmojiSet; 1 Ljava/lang/Object; | customEmojis Ljava/util/Map; 11 ; emojiIndex Ljava/util/Map; 11 ; recentEmojis Ljava/util/List; 11 ; unicodeEmojis Ljava/util/Map; 11
+Lcom/discord/models/domain/emoji/ModelEmojiCustom$1; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/emoji/ModelEmojiCustom$Update; 1 Ljava/lang/Object; | emojis Ljava/util/List; 1 ; guildId J 1
+Lcom/discord/models/domain/emoji/ModelEmojiCustom; 1 Ljava/lang/Object; | available Ljava/lang/Boolean; 1 ; disambiguationIndex I 81 ; id J 1 ; idStr Ljava/lang/String; 1 ; isAnimated Z 1 ; isUsable Z 81 ; managed Z 1 ; name Ljava/lang/String; 1 ; nameDisambiguated Ljava/lang/String; 81 ; requireColons Z 1 ; roles Ljava/util/List; 1
+Lcom/discord/models/domain/emoji/ModelEmojiGuild; 11 Ljava/lang/Object; | animated Z 11 ; available Z 11 ; id J 11 ; managed Z 11 ; name Ljava/lang/String; 11 ; requiredColons Z 11 ; roles Ljava/util/List; 11 ; user Lcom/discord/models/domain/ModelUser; 11
+Lcom/discord/models/domain/emoji/ModelEmojiUnicode$1; 11 Ljava/lang/Object; | 
+Lcom/discord/models/domain/emoji/ModelEmojiUnicode$Bundle; 1 Ljava/lang/Object; | emojis Ljava/util/Map; 1
+Lcom/discord/models/domain/emoji/ModelEmojiUnicode; 1 Ljava/lang/Object; | codePoints Ljava/util/concurrent/atomic/AtomicReference; 11 ; diversityChildren Ljava/util/List; 1 ; hasDiversity Z 1 ; hasDiversityParent Z 1 ; hasMultiDiversity Z 1 ; hasMultiDiversityParent Z 1 ; names Ljava/util/List; 1 ; surrogates Ljava/lang/String; 1
+Lcom/discord/models/domain/spotify/ModelSpotifyAlbum$AlbumImage; 11 Ljava/lang/Object; | url Ljava/lang/String; 11
+Lcom/discord/models/domain/spotify/ModelSpotifyAlbum; 11 Ljava/lang/Object; | albumType Ljava/lang/String; 11 ; id Ljava/lang/String; 11 ; images Ljava/util/List; 11 ; name Ljava/lang/String; 11
+Lcom/discord/models/domain/spotify/ModelSpotifyArtist; 11 Ljava/lang/Object; | id Ljava/lang/String; 11 ; name Ljava/lang/String; 11
+Lcom/discord/models/domain/spotify/ModelSpotifyTrack; 11 Ljava/lang/Object; | album Lcom/discord/models/domain/spotify/ModelSpotifyAlbum; 11 ; artists Ljava/util/List; 11 ; durationMs J 11 ; id Ljava/lang/String; 11 ; isLocal Z 11 ; name Ljava/lang/String; 11

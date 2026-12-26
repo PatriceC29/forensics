@@ -1,0 +1,9 @@
+{
+  "name": "forensics-manual-capture",
+  "private": true,
+  "type": "module",
+  "description": "Captures d'écran du manuel : l'interface réelle dans Chrome sans fenêtre, les commandes du backend simulées (mock-tauri.js, fixtures.js).",
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

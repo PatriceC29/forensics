@@ -1,0 +1,11 @@
+{
+  "name": "forensics",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

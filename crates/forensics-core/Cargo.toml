@@ -1,0 +1,236 @@
+[package]
+name = "forensics-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Decodes the binary property lists several `com.apple.metadata:*` extended
+# attributes carry (Finder tags/comments, ...) for the "Métadonnées" tab's
+# extended-attributes table -- a vetted library rather than a hand-rolled
+# bplist00 parser, same rationale as `ntfs`/`ewf`/`dmg-core` elsewhere in
+# this project (a real, non-trivial binary format, not worth re-implementing
+# when a mature MIT-licensed crate already does it). `default-features =
+# false` drops the `serde` feature -- only `plist::Value` (untyped) is used.
+plist = { version = "1.10", default-features = false }
+positioned-io = "0.3"
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+digest = "0.10"
+# File-hash algorithms (Réglages "Hash 1"/"Hash 2", `hash::ALGORITHMS`):
+# RustCrypto's MD4 (for ed2k, built on it in `hash`) and BLAKE2 alongside
+# the MD5/SHA-1/SHA-2 above (same `digest 0.10` trait); CRC-32 and BLAKE3
+# from their reference crates (SIMD-accelerated, pure Rust).
+md4 = "0.10"
+blake2 = "0.10"
+blake3 = "1"
+crc32fast = "1"
+memchr = "2"
+aho-corasick = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["json", "env-filter", "fmt", "std"] }
+tracing-appender = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Text filters' `re:` terms (linear-time matching, no backtracking).
+regex = "1"
+# The content index's words (pure Rust: no zstd, whose crate is C).
+tantivy = { version = "0.27", default-features = false, features = ["mmap", "lz4-compression"] }
+# DOS code pages (437, 850, 852, 866...) of the legacy formats (dBase, Lotus,
+# WordPerfect, Works): the tables, not hand-typed.
+oem_cp = "2"
+# Thunderbird/Firefox `key4.db` (NSS, `mail::nss`): PBKDF2-HMAC-SHA256, HMAC-SHA1
+# and Triple DES, vetted RustCrypto primitives (digest 0.10 like `sha1`/`sha2`).
+des = "0.9"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+postcard = { version = "1", default-features = false, features = ["use-std"] }
+# The OCR helper's messages (`ocr`): the application talks to Tesseract only
+# through it.
+forensics-ocr-protocol = { path = "../forensics-ocr-protocol" }
+forensics-media-protocol = { path = "../forensics-media-protocol" }
+rusqlite = { version = "0.43", features = ["bundled"] }
+# `verify` (MD5/SHA-1 recompute-and-compare) disabled: this project already
+# has its own hash service (`crate::hash`) for that; the `EwfReader::open`/
+# `read_at`/`total_size` path this crate is used for doesn't need it.
+#
+# Pinned to a fork+rev, not crates.io: upstream (SecurityRonin/ewf-forensic)
+# has real bugs in the EWF1 last-chunk table back-fill --
+# https://github.com/SecurityRonin/ewf-forensic/pull/19 (a last chunk never
+# back-filled when uncompressed, and a compressed one legitimately exceeding
+# chunk_size rejected outright -- deflate can expand incompressible input;
+# confirmed via a round-trip audit against genuine libewf-written images, see
+# HISTORY.md) and, on top of that, #20 (the back-fill boundary for a
+# `table`/`table2` section was resolved once per *segment*, via the first
+# `sectors` section found anywhere in it, and reused for every later
+# sectors/table pair -- silently corrupting the true last chunk of every
+# group after the first one on any image large enough to need more than one
+# ~512 MiB group; confirmed against a real 16 GB acquisition where six such
+# chunks decoded short, each verified independently with Python's own zlib
+# against the raw bytes to rule out a decoder-side explanation) -- plus, on
+# top of those, branch `fix/last-chunk-expanded-compressed` (not yet a PR): a
+# compressed last chunk may exceed the nominal size by far more than deflate's
+# documented worst case (a low compression level expands high-entropy data
+# several percent: 34.5 KiB for a 32 KiB chunk), and was cut short at that
+# bound, its tail read as zeros -- found 2026-10-05 by a verification
+# mismatch that `ewfverify` (libewf) disproved. Switch back to a plain
+# crates.io version once these merge and release.
+ewf = { git = "https://github.com/PatriceC29/ewf-forensic", rev = "6c934827df5d46c86563b75825ddeca5f2bf4669", default-features = false }
+# For `acquisition::ewf1_writer` (writing E01) -- zlib compression only, the
+# same well-established crate `ewf`/`ewf-forensic` itself already depends on
+# for its own zlib chunks.
+flate2 = "1"
+# DMG/UDIF images (§5.3, read-only) -- pure Rust, no C deps, decodes every
+# block type `hdiutil` emits (raw/zero/ignore/ADC/zlib/bzip2/LZFSE/LZMA).
+# Same author/suite as `ewf-forensic` above (SecurityRonin), published as
+# crate `dmg-core`/lib `dmg`.
+dmg-core = "0.1"
+# LZFSE and LZVN decoding for Apple's transparent file compression
+# (`filesystem::decmpfs`) -- pure Rust, MIT/Apache-2.0, already in the
+# dependency graph through `dmg-core` (UDIF's own LZFSE blocks), so this adds
+# no new crate, just a direct edge to it.
+lzfse_rust = "0.2"
+# Archives and compressed files (`filesystem::archive`) -- all pure Rust,
+# never C decoders on untrusted evidence. bzip2: already in the graph through
+# `dmg-core`. xz/lzma/lzip: a port of Tukaani's XZ for Java (the reference
+# implementation's own family), Apache-2.0. zstd: a pure-Rust decoder, MIT.
+bzip2-rs = "0.1"
+lzma-rust2 = { version = "0.21", default-features = false, features = ["std", "xz", "lzip"] }
+ruzstd = "0.9"
+# Brotli, decoding only -- pure Rust, BSD-3-Clause/MIT; already in the graph
+# through `sevenz-rust2`: the bodies a browser's HTTP cache keeps as received
+# (`Content-Encoding: br`, `http_cache::decoded_body`).
+brotli-decompressor = "5"
+# LZ4 frames -- pure Rust, MIT; already in the graph through `sevenz-rust2`.
+lz4_flex = "0.14"
+# File viewer (`viewer`, §12): image decoding -- pure Rust, never C
+# decoders on untrusted evidence. `image` for the formats a web view can't
+# show (TIFF, ICO/CUR, TGA, ...); `png` and `zune-jpeg` directly as well, to
+# decode a damaged file as far as it goes (row by row, non-strict) instead of
+# failing it whole; `base64` for XMP thumbnails (Illustrator, EPS).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "ico", "tiff", "webp", "tga"] }
+# The GIF decoder of `image`, used directly to keep the rows of a damaged frame
+# that were decoded before its LZW stream broke (`viewer::images::recover::gif`).
+gif = "0.14"
+png = "0.18"
+zune-jpeg = "0.5"
+base64 = "0.22"
+# SVG rendered by the viewer itself (never handed to the web view: same
+# result on every platform, no script or external load) -- pure Rust,
+# Apache-2.0/MIT. Text uses the machine's fonts, the one thing it borrows.
+resvg = "0.48"
+# Glyph outlines of fonts embedded in PDF/Illustrator files (CFF, TrueType,
+# OpenType). resvg 0.48 shapes text with `skrifa` (it no longer brings
+# `rustybuzz`, unmaintained): this one is the core's own, patched (`vendor/`).
+ttf-parser = "0.25"
+# CCITT Group 3/4 (fax) image data in PDF files; already in the tree through
+# `image`'s TIFF decoder.
+fax = "0.2"
+# AVIF: AV1 decoded by rav1d (memorysafety's Rust port of dav1d, BSD-2),
+# built without its assembly -- Rust only. Vendored with a patch
+# (`vendor/rav1d/NOTICE.md`): its C-ABI functions panic on damaged input,
+# which would abort the process. The HEIF container around it
+# (shared with HEIC) is read by `viewer::images::heif`, hand-written.
+rav1d = { version = "1.1", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }
+# rav1d answers "try again" as `-EAGAIN`, whose value differs by OS.
+libc = "0.2"
+# PPMd variant I (ZIP method 98) -- pure Rust, CC0/MIT-0; already in the
+# graph through `sevenz-rust2`.
+ppmd-rust = "1"
+# XAR tables of contents (macOS `.pkg`) -- pure Rust, MIT; already in the
+# graph through `plist` and `dmg-core`.
+quick-xml = "0.41"
+# Legacy 8-bit names in archives (Shift-JIS in LHA) -- Mozilla's pure-Rust
+# WHATWG encodings, MIT/Apache-2.0.
+encoding_rs = "0.8"
+# RAR decompression (every generation, PPMd, RARVM filters) -- pure Rust,
+# MIT/Apache-2.0. The listing stays this crate's own (`archive::rar`).
+rars = "0.9"
+# 7z (`filesystem::archive::sevenz`) -- pure Rust, Apache-2.0, same author as
+# `lzma-rust2`. Only its pure-Rust codecs: no `zstd` feature (C bindings).
+# `compress`: the 7z writer of "Extraction des fichiers" (`export::archive`).
+sevenz-rust2 = { version = "0.23", default-features = false, features = ["aes256", "bzip2", "ppmd", "deflate", "lz4", "brotli", "compress"] }
+# XPRESS Huffman (MS-XCA 2.2.4) for NTFS CompactOS/WOF files
+# (`filesystem::ntfs::wof`, XPRESS4K/8K/16K chunks) -- pure Rust, no
+# dependencies, `forbid(unsafe_code)`, fuzz-hardened; Apache-2.0. The WOF
+# LZX chunks use a vendored, WIM-adapted copy of `lzxd` instead (no crate
+# implements WIM-variant LZX under a permissive license).
+xpress-huffman = "0.1"
+# NTFS (§8/§9, third Phase-5 slice) -- pure Rust, no_std-capable, does the
+# actual structure parsing (MFT, attribute lists, $I30 B+-tree indexes) we'd
+# otherwise have to hand-roll; we only adapt it to `FileSystem`/`DataSource`
+# and add what it deliberately leaves out (LZNT1 decompression). Same class
+# of choice as `ewf`/`dmg-core` above.
+ntfs = "0.4"
+# BitLocker (§15/§16, crypto::bitlocker) -- the FVE on-disk format itself is
+# hand-rolled against `libyal/libbde` (no Rust crate for it clears this
+# project's maturity bar -- checked; `bitlocker-core` is a single-author,
+# one-star, month-stale crate with no docs.rs page), but the actual cipher
+# operations reuse vetted RustCrypto primitives rather than a hand-rolled
+# AES/CCM/XTS -- a security-critical distinction, unlike a pure format
+# parser. `aes` (below) already in this crate's dependency graph.
+cbc = "0.2"
+# RSA (crypto::x509): a private key opens a file's key (EFS), a message's (CMS) --
+# the big numbers of the `rsa` crate `pgp` brings in, constant-time.
+crypto-bigint = { version = "0.7", default-features = false, features = ["alloc"] }
+ccm = "0.6"
+xts-mode = "0.6"
+argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
+aes = "0.9"
+# Chromium's AES-256-GCM `os_crypt` key (crypto::dpapi), and everything sealed that way.
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc"] }
+# `typeid::magic`: file/file's full rule set (the official `file`(1)
+# mirror) as a second opinion on top of our own catalog -- `pure-magic` is a
+# memory-safe Rust re-implementation of libmagic (C libmagic would parse
+# untrusted evidence in C), `magic-db` its precompiled rules. Dual-licensed
+# GPL-3.0 / BSD-2-Clause, used under BSD-2-Clause.
+pure-magic = "0.5"
+magic-db = "0.7"
+# Time zones alone (`dates`): the IANA data compiled in, nothing read from the network --
+# MIT/Unlicense.
+jiff = { version = "0.2.38", default-features = false, features = ["std", "tz-system", "tzdb-bundle-always"] }
+forensics-device-protocol = { path = "../forensics-device-protocol" }
+mail-parser = "0.11.9"
+tempfile = "3"
+ammonia = "4.2.1"
+pgp = { version = "0.23.1", default-features = false }
+# GnuPG 2.3+ protects the keys of its agent with AES-OCB (`ocb3`: already pgp's).
+ocb3 = "0.2"
+
+# SHA-2 in hardware on aarch64 (macOS, Linux): `sha2` 0.10 has the x86 SHA extensions built in
+# but, on an ARM processor, runs its portable code unless its `asm` feature links the assembly
+# using the SHA-2 instructions (Rust inline assembly, the processor's support detected at run
+# time, the portable code otherwise) -- 4 times faster: the 10 000 000 rounds of PBKDF2-HMAC-SHA-256
+# that unlock an encrypted iPhone backup went from 4.0 s to 1.0 s on an Apple M1, and every SHA-256
+# of an evidence file with them.
+[target.'cfg(target_arch = "aarch64")'.dependencies]
+sha2 = { version = "0.10", features = ["asm"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    # The OCR helper's sandboxed launch (`ocr::spawn`).
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-disk-arbitration = { version = "0.3", default-features = false, features = ["std", "DADisk", "DASession"] }
+objc2-io-kit = { version = "0.3", default-features = false, features = ["std", "libc"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFDictionary", "CFString", "CFNumber", "CFBase", "CFUUID"] }
+
+[dev-dependencies]
+# The encoder, to make an LZMA-compressed SWF (`ZWS`) for `viewer::swf`'s tests.
+lzma-rust2 = { version = "0.21", default-features = false, features = ["std", "encoder"] }

@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Forensics — Manuel d'utilisation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --ink: #1f2430; --muted: #5b6475; --accent: #5b3fc4; --accent-soft: #efeafc;
+    --line: #d9dde6; --note: #eef6ff; --note-line: #93c5fd; --warn: #fff7e6; --warn-line: #f59e0b;
+    --danger: #fdecec; --danger-line: #ef4444; --ok: #ecfdf3; --ok-line: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  html { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff; }
+  body { max-width: 980px; margin: 0 auto; padding: 32px 28px 80px; line-height: 1.55; font-size: 15px; }
+  h1, h2, h3, h4 { line-height: 1.25; color: #151a26; }
+  h1 { font-size: 30px; margin: 0 0 8px; }
+  h2 { font-size: 23px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  h3 { font-size: 18px; margin: 28px 0 8px; color: var(--accent); }
+  h4 { font-size: 15px; margin: 20px 0 6px; }
+  p { margin: 8px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, kbd { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; background: #f3f4f8; padding: 1px 5px; border-radius: 4px; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; background: #fff; }
+  .menu { font-weight: 600; color: var(--accent); white-space: nowrap; }
+  .btn { font-weight: 600; background: #f3f4f8; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; white-space: nowrap; }
+  table { border-collapse: collapse; margin: 12px 0; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f6f7fb; }
+  ul, ol { padding-left: 24px; margin: 8px 0; }
+  li { margin: 3px 0; }
+  figure { margin: 18px 0; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 235mm; width: auto; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 10px rgba(20,25,40,.10); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .box { border-left: 4px solid var(--note-line); background: var(--note); padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .box.warn { border-color: var(--warn-line); background: var(--warn); }
+  .box.danger { border-color: var(--danger-line); background: var(--danger); }
+  .box.ok { border-color: var(--ok-line); background: var(--ok); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  .cover { text-align: center; padding: 120px 0 60px; break-after: page; }
+  .cover h1 { font-size: 44px; color: var(--accent); }
+  .cover .sub { font-size: 20px; color: var(--muted); margin-top: 6px; }
+  .cover .meta { margin-top: 60px; color: var(--muted); font-size: 14px; }
+  nav.toc { break-after: page; }
+  nav.toc ol { list-style: none; padding-left: 0; columns: 1; }
+  nav.toc > ol > li { margin: 8px 0; font-weight: 600; }
+  nav.toc ol ol { font-weight: 400; padding-left: 22px; margin-top: 2px; }
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 38px; margin: 10px 0; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; text-align: center; line-height: 26px; font-weight: 700; font-size: 13px; }
+  dl.terms dt { font-weight: 700; margin-top: 10px; }
+  dl.terms dd { margin: 2px 0 0 18px; }
+  @media print {
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    body { max-width: none; padding: 0; font-size: 10.5pt; }
+    h2 { break-before: page; margin-top: 0; }
+    h2:first-of-type { break-before: auto; }
+    h3, h4 { break-after: avoid; }
+    table, .box, figure { break-inside: avoid; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>Forensics</h1>
+  <div class="sub">Manuel d'utilisation</div>
+  <div class="sub" style="font-size:16px">Analyse de supports numériques en lecture seule</div>
+  <div class="meta">
+    Version de test — novembre 2026<br>
+    Windows x86_64 · Linux x86_64 · macOS arm64<br><br>
+    Les captures d'écran de ce manuel montrent la véritable interface sur un cas fictif :<br>
+    tous les noms, fichiers et valeurs affichés sont inventés.
+  </div>
+</section>
+
+<nav class="toc" id="sommaire">
+  <h2 style="border:0; break-before:auto">Sommaire</h2>
+  <ol>
+    <li><a href="#presentation">1. Présentation</a>
+      <ol><li><a href="#principes">1.1 Les principes qui ne changent jamais</a></li><li><a href="#vocabulaire">1.2 Vocabulaire</a></li></ol></li>
+    <li><a href="#installation">2. Installation et premier lancement</a>
+      <ol><li><a href="#prerequis">2.1 Prérequis par système</a></li><li><a href="#dossiers">2.2 Les fichiers à garder ensemble</a></li><li><a href="#privileges">2.3 Lire un disque physique : droits et limites</a></li></ol></li>
+    <li><a href="#interface">3. Découverte de l'interface</a></li>
+    <li><a href="#cas">4. Les cas</a>
+      <ol><li><a href="#cas-creer">4.1 Créer, ouvrir, enregistrer, fermer</a></li><li><a href="#hotes">4.2 Les hôtes</a></li><li><a href="#secrets">4.3 Les secrets du cas</a></li><li><a href="#journal">4.4 Le journal</a></li><li><a href="#reglages">4.5 Les réglages</a></li></ol></li>
+    <li><a href="#sources">5. Ajouter des sources</a>
+      <ol><li><a href="#sources-types">5.1 Ce qu'on peut ajouter</a></li><li><a href="#sources-arbre">5.2 L'arbre des sources</a></li><li><a href="#partitions">5.3 Partitions, conteneurs et volumes chiffrés</a></li><li><a href="#retrouver">5.4 Retrouver les partitions</a></li><li><a href="#introuvables">5.5 Sources déplacées ou introuvables</a></li></ol></li>
+    <li><a href="#explorer">6. Explorer un volume : le navigateur de fichiers</a>
+      <ol><li><a href="#liste">6.1 La liste des fichiers</a></li><li><a href="#supprimes">6.2 Fichiers supprimés et orphelins</a></li><li><a href="#vues">6.3 Vue récursive, miniatures, filtres</a></li><li><a href="#panneau">6.4 Le panneau du bas : contenu, détails, métadonnées, aperçu</a></li><li><a href="#dates">6.5 Les dates et leur fuseau</a></li></ol></li>
+    <li><a href="#visionneuse">7. La visionneuse de fichiers</a></li>
+    <li><a href="#traitements">8. Les traitements</a>
+      <ol><li><a href="#traitements-lancer">8.1 Lancer un traitement</a></li><li><a href="#traitements-liste">8.2 Les traitements de fichiers</a></li><li><a href="#traitements-progression">8.3 Progression, annulation, reprise</a></li></ol></li>
+    <li><a href="#artefacts">9. Les artefacts</a>
+      <ol><li><a href="#art-windows">9.1 Windows</a></li><li><a href="#art-nav">9.2 Navigateurs web</a></li><li><a href="#art-autres">9.3 macOS, iOS, Android, Linux, mémoire</a></li><li><a href="#art-lecture">9.4 Lire un tableau d'artefacts</a></li><li><a href="#art-batterie">9.5 La batterie d'un téléphone</a></li></ol></li>
+    <li><a href="#communications">10. Courrier, messageries et téléphones</a></li>
+    <li><a href="#recherche">11. La recherche</a></li>
+    <li><a href="#timeline">12. La Timeline</a></li>
+    <li><a href="#marqueurs">13. Marqueurs et notes</a></li>
+    <li><a href="#hashs">14. Les bases de hashs</a></li>
+    <li><a href="#carving">15. Récupérer des fichiers (carving)</a></li>
+    <li><a href="#acquisition">16. Créer une image disque</a></li>
+    <li><a href="#extraction">17. Extraire et exporter</a></li>
+    <li><a href="#depannage">18. Questions fréquentes et dépannage</a></li>
+    <li><a href="#annexes">Annexes : formats, raccourcis, glossaire</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ 1 -->
+<h2 id="presentation">1. Présentation</h2>
+
+<p><strong>Forensics</strong> est une application de bureau pour examiner des supports numériques (disques, images de disque, dossiers, sauvegardes de téléphones, courriers, messageries…) <strong>sans jamais les modifier</strong>. Elle ouvre une image ou un disque, reconnaît les partitions et les systèmes de fichiers, liste les fichiers (y compris ceux qui ont été supprimés), les affiche, les calcule, les cherche, et en extrait les <em>artefacts</em> : les traces que les systèmes et les applications laissent sur leur activité.</p>
+
+<p>Tout ce que vous faites — sources ajoutées, résultats des traitements, marqueurs, notes — est enregistré dans un <strong>cas</strong> : un dossier qui vous appartient et que vous pouvez rouvrir, copier, archiver.</p>
+
+<h3 id="principes">1.1 Les principes qui ne changent jamais</h3>
+<div class="box ok">
+  <strong>La preuve est lue, jamais écrite</strong>
+  Chaque source est ouverte en lecture seule, trois fois de suite : l'application n'a aucune fonction d'écriture sur une source, le programme privilégié qui lit les disques physiques n'en a pas non plus, et le système d'exploitation ouvre les fichiers en lecture seule. Tout ce qui est écrit (résultats, exports, images) l'est dans le cas, dans un dossier d'export ou dans les données de l'application — jamais à côté d'une source.
+</div>
+<ul>
+  <li><strong>Rien n'est jamais écrasé.</strong> Une image, un rapport, une extraction sont créés avec un nom neuf : si le fichier existe déjà, l'application ajoute <code> (2)</code> à son nom au lieu de l'ouvrir. Une image disque qui désignerait la source elle-même (ou un lien vers elle) est refusée avant le premier octet écrit.</li>
+  <li><strong>Aucune connexion réseau.</strong> L'application n'envoie ni ne reçoit rien : elle n'utilise que les données présentes dans le cas. Ce qui manque sur la preuve est indiqué comme absent, jamais complété depuis Internet — une image distante d'un courriel, un fichier à télécharger, un site référencé ne sont jamais ouverts.</li>
+  <li><strong>Un fichier abîmé ne fait pas planter l'application.</strong> Les données d'une preuve ne sont pas dignes de confiance : un fichier endommagé est signalé, ignoré ou lu partiellement, sans arrêter le reste du travail.</li>
+  <li><strong>Les fichiers sont décodés par l'application elle-même</strong> (images, documents, bases de données, courriers…), jamais par le système d'exploitation ni par des bibliothèques externes : la preuve ne peut pas déclencher le code d'un décodeur tiers. Les rares exceptions (reconnaissance de texte, images de vidéos) passent par un petit programme auxiliaire isolé dans un bac à sable, qui ne reçoit jamais le fichier lui-même.</li>
+  <li><strong>Les dates ont toujours une base.</strong> Une date est affichée avec ce qu'on en sait : UTC, ou « heure locale du poste examiné » (voir 6.5). Elle n'est jamais supposée.</li>
+</ul>
+
+<h3 id="vocabulaire">1.2 Vocabulaire</h3>
+<dl class="terms">
+  <dt>Cas</dt><dd>Le dossier de travail : sa base de données (un fichier SQLite), son journal, ses exports. Un cas peut contenir plusieurs sources.</dd>
+  <dt>Source</dt><dd>Ce qui est examiné : une image disque (E01, dd, VMDK…), un disque physique, un dossier, un fichier, une sauvegarde de téléphone. Une source peut contenir des partitions, des volumes, des instantanés.</dd>
+  <dt>Hôte</dt><dd>La machine à laquelle une source appartient (« Poste-01 », « iPhone de Léa »). Les sources sont rangées par hôte dans l'arbre.</dd>
+  <dt>Volume</dt><dd>Un système de fichiers que l'on peut parcourir (NTFS, FAT, ext4, APFS…).</dd>
+  <dt>Traitement</dt><dd>Un calcul lancé sur des sources : identifier les types de fichiers, calculer les hashs, extraire les artefacts… Les résultats sont gardés dans le cas.</dd>
+  <dt>Artefact</dt><dd>Une trace qu'un système ou une application garde de l'activité de l'utilisateur : programmes lancés, historique web, messages, appareils branchés…</dd>
+  <dt>Marqueur</dt><dd>Une étiquette colorée que vous posez sur un fichier, un message, un artefact (« Pertinent », « À examiner »…).</dd>
+</dl>
+
+<!-- ============================================================ 2 -->
+<h2 id="installation">2. Installation et premier lancement</h2>
+
+<p>L'application est livrée sous la forme d'un dossier (ou, sur macOS, d'une application) à décompresser : il n'y a pas d'installeur. Le fichier <code>LISEZMOI.txt</code> placé à la racine décrit la version, les nouveautés et le détail de ce chapitre.</p>
+
+<h3 id="prerequis">2.1 Prérequis par système</h3>
+<table>
+  <tr><th>Système</th><th>Lancer</th><th>Prérequis et remarques</th></tr>
+  <tr><td><strong>Windows</strong> (x86_64)</td><td><code>forensics-desktop.exe</code></td><td>Microsoft Edge WebView2 Runtime (présent sur Windows 11 et sur la plupart des Windows 10). Le binaire n'est pas signé : SmartScreen peut avertir — « Informations complémentaires » puis « Exécuter quand même ».</td></tr>
+  <tr><td><strong>Linux</strong> (x86_64)</td><td><code>./forensics.sh</code></td><td>GTK 3 et WebKitGTK 4.1 (Ubuntu 22.04 ou plus récent : <code>libgtk-3-0</code>, <code>libwebkit2gtk-4.1-0</code>). Le script indique à l'application ses dossiers <code>ocr/</code> et <code>media/</code>.</td></tr>
+  <tr><td><strong>macOS</strong> (Apple Silicon)</td><td><code>Forensics.app</code></td><td>L'application est signée « ad hoc », sans notarisation : au premier lancement, clic droit sur <code>Forensics.app</code> puis « Ouvrir », ou <code>xattr -dr com.apple.quarantine Forensics.app</code>.</td></tr>
+</table>
+
+<h3 id="dossiers">2.2 Les fichiers à garder ensemble</h3>
+<p>Placez ces éléments dans le même dossier que le programme principal (sur macOS, ils sont déjà dans l'application) :</p>
+<ul>
+  <li><code>forensics-device-helper</code> : lit un <strong>disque physique</strong>, avec élévation de droits. Il n'est lancé que pour cela.</li>
+  <li><code>forensics-ocr-helper</code> et le dossier <code>ocr/</code> : la reconnaissance de texte des images (Tesseract, français et anglais). Isolé dans un bac à sable sans accès aux fichiers ni au réseau. Pour d'autres langues, déposez leur fichier <code>.traineddata</code> dans <code>ocr/tessdata</code>.</li>
+  <li><code>forensics-media-helper</code> et le dossier <code>media/</code> : les images des vidéos, les miniatures et le lecteur audio/vidéo (FFmpeg, licence LGPL, décodage seul, isolé dans un bac à sable). Sans eux, les vidéos n'ont pas d'image.</li>
+</ul>
+<p>Si un de ces éléments manque, l'option concernée est grisée et la fenêtre dit ce qui manque.</p>
+
+<h3 id="privileges">2.3 Lire un disque physique : droits et limites</h3>
+<p>Ouvrir une <em>image</em> ou un <em>dossier</em> ne demande aucun droit particulier. Lire un <em>disque physique</em> (une clé USB, un disque externe) demande à l'application d'obtenir le droit de lire les octets bruts du disque, ce qu'elle fait en lançant son petit programme privilégié :</p>
+<table>
+  <tr><th>Système</th><th>Comment l'élévation se passe</th></tr>
+  <tr><td>Windows</td><td>Une fenêtre UAC s'affiche à chaque lancement du programme privilégié.</td></tr>
+  <tr><td>Linux</td><td><code>pkexec</code> demande le mot de passe administrateur.</td></tr>
+  <tr><td>macOS</td><td>Mot de passe administrateur, et l'<strong>« Accès complet au disque »</strong> (Réglages Système › Confidentialité et sécurité) doit être accordé à <code>forensics-device-helper</code>. Cette autorisation est liée à l'empreinte exacte du programme : <strong>elle est à redonner après chaque nouvelle version</strong>.</td></tr>
+</table>
+<div class="box warn">
+  <strong>Le disque de démarrage de votre propre Mac ne peut pas être lu en brut</strong>
+  Les volumes du disque sur lequel macOS est lancé (<em>Preboot</em>, <em>Recovery</em>, <em>Data</em>, <em>Macintosh HD</em>, le disque entier) échouent toujours avec « Système de fichiers non reconnu », et les lectures brutes renvoient « Operation not permitted ». <strong>Ce n'est pas un défaut de l'application</strong> : c'est la protection d'intégrité du système (SIP) qui interdit cette lecture, et ni l'Accès complet au disque ni une signature de l'application ne la lèvent. Pour examiner un Mac, utilisez plutôt un disque non démarré (externe ou secondaire), ou <strong>acquérez d'abord une image</strong> (chapitre 16) puis ouvrez-la.
+</div>
+<p>Un disque que le système ne laisse pas lire reste une source normale : on peut l'ajouter, et l'application explique l'échec au lieu de le cacher.</p>
+
+<!-- ============================================================ 3 -->
+<h2 id="interface">3. Découverte de l'interface</h2>
+
+<p>Au premier lancement, aucun cas n'est ouvert. La fenêtre invite à créer un cas ou à en ouvrir un.</p>
+<figure><img src="images/01-sans-cas.png" alt="Fenêtre sans cas ouvert"><figcaption>Figure 1 — L'application sans cas ouvert. Les menus sont ceux du système (barre de menus sur macOS, en haut de la fenêtre sous Windows et Linux).</figcaption></figure>
+
+<p>Une fois un cas ouvert, la fenêtre se compose de quatre zones :</p>
+<figure><img src="images/02-fenetre-principale.png" alt="Fenêtre principale"><figcaption>Figure 2 — La fenêtre principale : l'arbre à gauche, la liste des fichiers en haut, le panneau de contenu en bas, la barre d'état.</figcaption></figure>
+
+<ol class="steps">
+  <li><strong>Le panneau de gauche</strong> a quatre onglets : <span class="btn">Sources</span> (l'arbre des hôtes, images, partitions, dossiers), <span class="btn">Artefacts</span> (les résultats des traitements : artefacts Windows, courrier, messageries, marqueurs, notes…) et <span class="btn">Recherche</span> (les recherches enregistrées) et <span class="btn">Timeline</span> (toutes les dates du cas sur un même axe, chapitre 12). Au-dessus, le nom du cas ; son menu (la petite flèche) enregistre ou ferme le cas.</li>
+  <li><strong>La liste centrale</strong> affiche ce que l'élément choisi à gauche contient : les fichiers et dossiers d'un volume, les propriétés d'un disque, un tableau d'artefacts. Le fil d'Ariane (« Racine / Users / Camille / Documents ») permet de remonter.</li>
+  <li><strong>Le panneau du bas</strong> montre l'élément sélectionné dans la liste : son contenu en hexadécimal, en texte, ses détails, ses métadonnées, son aperçu (chapitre 6.4). Une barre de séparation, que l'on glisse, règle la hauteur de chaque moitié.</li>
+  <li><strong>La barre d'état</strong>, en bas : le nombre de sources et leur volume (« 1 source · 120,00 Go de preuves »), le nombre de fichiers du cas, la taille du fichier du cas, l'état de l'index de recherche (« Index : rien à indexer », « Index à jour (N documents) », « Index : à mettre à jour » ou « non construit » : un clic dessus ouvre « Indexer le contenu » avec les sources concernées cochées) et la mémoire utilisée par l'application.</li>
+</ol>
+<figure><img src="images/74-barre-d-etat.png" alt="La barre d'état"><figcaption>Figure 3 — La barre d'état : ① nombre de sources et volume des preuves, ② fichiers du cas, ③ taille du fichier du cas, ④ état de l'index de recherche (un clic l'ouvre), ⑤ mémoire utilisée.</figcaption></figure>
+
+<div class="box">
+  <strong>Une interface qui ne bouge pas</strong>
+  Les boutons d'une barre sont toujours aux mêmes places : un bouton qui ne s'applique pas est <em>grisé</em> (avec une info-bulle qui dit pourquoi), jamais retiré. Les compteurs ont une largeur réservée. Les fenêtres de dialogue se redimensionnent et se rouvrent à leur dernière taille. La fenêtre elle-même ne défile jamais : seuls les contenus défilent, et leurs barres de défilement sont toujours visibles quand le contenu dépasse.
+</div>
+
+<h3>Les menus</h3>
+<table>
+  <tr><th>Menu</th><th>Contenu</th></tr>
+  <tr><td><span class="menu">Fichier</span></td><td>Nouveau cas, Ouvrir un cas, Enregistrer le cas, Fermer le cas (avec ou sans enregistrement), <strong>Créer une image disque</strong>, Consulter le journal, Réglages, Quitter.</td></tr>
+  <tr><td><span class="menu">Édition</span></td><td>Couper, copier, coller, tout sélectionner (comme partout).</td></tr>
+  <tr><td><span class="menu">Source</span></td><td>Ajouter un fichier, un dossier, une image disque, un disque ; Retrouver les partitions ; Récupérer des fichiers (carving) ; Gérer les hôtes ; Gérer les marqueurs ; Secrets du cas.</td></tr>
+  <tr><td><span class="menu">Traitements</span></td><td>Quatre sous-menus, puis Extraction des fichiers :<br>
+    <strong>Contenu des fichiers</strong> : Identification des types de fichiers, Inclure le contenu des archives, Inclure les fichiers incorporés, Générer les miniatures ;<br>
+    <strong>Hashs et empreintes</strong> : Calcul des hashs des fichiers, Comparaison de hash, Empreintes perceptuelles, Comparaison d'empreintes perceptuelles ;<br>
+    <strong>Artefacts système</strong> : Artefacts Windows, macOS, Linux, iOS, Android, Artefacts mémoire, Enregistreur vidéo ;<br>
+    <strong>Web et communications</strong> : Navigateurs web, Mail, Messageries, Extractions mobiles.</td></tr>
+  <tr><td><span class="menu">Recherche</span></td><td>Recherche simple (dans les octets), Recherche avancée (dans le contenu indexé), Indexer le contenu.</td></tr>
+  <tr><td><span class="menu">Outils</span></td><td>Bases de hashs ; Bases d'empreintes perceptuelles.</td></tr>
+  <tr><td><span class="menu">Fenêtre</span> · <span class="menu">Aide</span></td><td>Réduire, Zoom ; À propos de Forensics (version et commit de la construction, licences).</td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 id="cas">4. Les cas</h2>
+
+<h3 id="cas-creer">4.1 Créer, ouvrir, enregistrer, fermer</h3>
+
+<h4>Créer un cas</h4>
+<ol class="steps">
+  <li>Menu <span class="menu">Fichier › Nouveau cas</span>.</li>
+  <li>Saisissez une <strong>référence</strong> (le nom du cas, par exemple <code>AFF-2026-114</code>) et, si vous le souhaitez, les champs d'identification : service, enquêteur, description… Les valeurs par défaut de ces champs se règlent dans les <a href="#reglages">réglages</a>.</li>
+  <li>Choisissez le <strong>fuseau horaire d'affichage</strong> du cas : les dates sont enregistrées avec leur base (UTC ou heure locale) et affichées dans ce fuseau.</li>
+  <li><span class="btn">Créer</span>. L'application crée le dossier du cas dans le <em>dossier des cas</em> défini dans les réglages.</li>
+</ol>
+<figure><img src="images/03-nouveau-cas.png" alt="Fenêtre Nouveau cas"><figcaption>Figure 4 — La fenêtre « Nouveau cas » (ouverte ici depuis la fenêtre sans cas).</figcaption></figure>
+<figure><img src="images/71-nouveau-cas-rempli.png" alt="Nouveau cas rempli"><figcaption>Figure 5 — « Nouveau cas » rempli (données fictives) : nom, numéro d'affaire, analyste, service enquêteur, description et fuseau horaire du cas ; le dossier où le cas sera créé est rappelé en bas.</figcaption></figure>
+
+<h4>Ouvrir un cas</h4>
+<p><span class="menu">Fichier › Ouvrir un cas</span> affiche les cas récents ; vous pouvez aussi parcourir le disque. Un cas est un dossier : c'est lui qu'on désigne.</p>
+<figure><img src="images/19-ouvrir-un-cas.png" alt="Fenêtre Ouvrir un cas"><figcaption>Figure 6 — Ouvrir un cas : la liste des cas récents.</figcaption></figure>
+
+<div class="box">
+  <strong>Un seul cas à la fois, et jamais en cours de traitement</strong>
+  Pendant qu'un traitement ou une acquisition utilise le cas, il ne peut être ni fermé ni remplacé : les résultats d'un cas ne peuvent pas s'écrire dans un autre. Terminez ou annulez le travail en cours d'abord.
+</div>
+
+<h4>Enregistrer et fermer</h4>
+<ul>
+  <li><span class="menu">Fichier › Enregistrer le cas</span> écrit l'état courant. Avec l'option « Enregistrer le cas à la fin d'un traitement ou d'un inventaire » des réglages, le cas est aussi enregistré à la fin normale de chaque traitement.</li>
+  <li><span class="menu">Fermer le cas</span> propose d'enregistrer ; <span class="menu">Fermer sans enregistrer</span> abandonne les changements non enregistrés.</li>
+  <li>Si l'application s'est arrêtée brutalement, le cas peut rester « verrouillé » : à la réouverture elle propose de <strong>forcer le déverrouillage</strong>. Le journal des modifications déjà acceptées est alors appliqué et rien de ce qui avait été enregistré n'est perdu.</li>
+</ul>
+
+<div class="box">
+  <strong>Les versions du cas</strong>
+  Le fichier d'un cas porte un numéro de version. Ouvrir un cas créé par une version <em>plus ancienne</em> de l'application ouvre une fenêtre « Mettre à jour et ouvrir » : la mise à jour se fait par étapes, sans toucher à vos marqueurs, notes et hashs, et il ne faut pas fermer l'application pendant ce temps. Une version plus ancienne <strong>ne peut pas ouvrir</strong> un cas déjà mis à jour par une plus récente. Gardez la même version de l'application pour un cas en cours.
+</div>
+
+<h3 id="hotes">4.2 Les hôtes</h3>
+<p>Un <em>hôte</em> est la machine à laquelle appartiennent des sources. Lorsque vous ajoutez une source, l'application demande à quel hôte elle appartient (un hôte existant ou un nouveau). <span class="menu">Source › Gérer les hôtes</span> permet de les renommer ou de les supprimer.</p>
+<figure><img src="images/09-hotes.png" alt="Gérer les hôtes"><figcaption>Figure 7 — La gestion des hôtes.</figcaption></figure>
+
+<h3 id="secrets">4.3 Les secrets du cas</h3>
+<p>Beaucoup de supports sont chiffrés ou protégés par un mot de passe : volumes BitLocker, LUKS, APFS, sauvegardes d'iPhone, PDF protégés, trousseaux, bases de messagerie… <span class="menu">Source › Secrets du cas</span> ouvre le « trousseau » du cas : la liste des mots de passe, clés de récupération et clés BEK que vous avez à votre disposition.</p>
+<figure><img src="images/08-secrets-du-cas.png" alt="Secrets du cas"><figcaption>Figure 8 — Les secrets du cas (exemples fictifs).</figcaption></figure>
+<ul>
+  <li>Ajoutez un secret une fois : <strong>tout module qui a besoin d'un mot de passe l'essaie automatiquement</strong> avant de vous le demander — pas seulement BitLocker.</li>
+  <li>Quand un module a besoin d'un mot de passe que le cas n'a pas, il le demande, et propose « Ajouter aux secrets du cas » s'il a fonctionné.</li>
+  <li><strong>Les mots de passe qu'un artefact révèle en clair rejoignent seuls le trousseau</strong> (mots de passe enregistrés des navigateurs, Gestionnaire d'identifiants Windows, Wi-Fi, trousseaux macOS ouverts…), une seule fois chacun. Un mot de passe que vous supprimez ne revient pas.</li>
+  <li>Les mots de passe sont conservés <em>en clair</em> dans le cas, qu'il faut donc protéger comme une pièce sensible ; ils ne sont jamais écrits dans le journal. « Exporter la liste de mots de passe… » les écrit, un par ligne, dans un nouveau fichier (jamais par-dessus un existant) — par exemple pour alimenter un outil de test de mots de passe.</li>
+</ul>
+
+<h3 id="journal">4.4 Le journal</h3>
+<p><span class="menu">Fichier › Consulter le journal</span> montre ce qui s'est passé dans le cas : cas ouvert, source ajoutée, traitement terminé, secret découvert, avertissements (somme de contrôle différente…). C'est la trace de votre travail ; elle accompagne le cas.</p>
+<figure><img src="images/05-journal.png" alt="Journal du cas"><figcaption>Figure 9 — Le journal du cas.</figcaption></figure>
+
+<h3 id="reglages">4.5 Les réglages</h3>
+<p><span class="menu">Fichier › Réglages</span> regroupe quatre onglets.</p>
+<figure><img src="images/04-reglages.png" alt="Réglages"><figcaption>Figure 10 — Les réglages, onglet « Général ».</figcaption></figure>
+<figure><img src="images/65-reglages-cas.png" alt="Réglages, onglet Cas"><figcaption>Figure 11 — Réglages, onglet « Cas » : analyste et service par défaut des nouveaux cas.</figcaption></figure>
+<figure><img src="images/65-reglages-dossiers.png" alt="Réglages, onglet Dossiers"><figcaption>Figure 12 — Réglages, onglet « Dossiers » : où se rangent par défaut les cas, les images, les données extraites, les bases de hashs et les fichiers temporaires.</figcaption></figure>
+<figure><img src="images/65-reglages-traitements.png" alt="Réglages, onglet Traitements"><figcaption>Figure 13 — Réglages, onglet « Traitements » : nombre de fils, enregistrement du cas en fin de traitement, limite de taille par défaut, algorithmes Hash 1 et Hash 2.</figcaption></figure>
+<table>
+  <tr><th>Onglet</th><th>Ce qu'on y règle</th></tr>
+  <tr><td>Général</td><td>La <strong>langue</strong> (français ou anglais), l'<strong>apparence</strong> (claire, sombre, ou celle du système), le <strong>fuseau horaire par défaut</strong> des nouveaux cas, la <strong>mémoire de cache par image ouverte</strong> (plus c'est haut, plus les relectures — récupération des supprimés, vue hexadécimale, recherche — sont rapides, au prix de la mémoire ; prend effet à la prochaine ouverture d'image), le bouton qui ramène les fenêtres à leur taille par défaut.</td></tr>
+  <tr><td>Cas</td><td>Les <strong>valeurs par défaut d'un nouveau cas</strong> : les champs d'identification proposés à chaque création (enquêteur, service…).</td></tr>
+  <tr><td>Dossiers</td><td>Le dossier des <em>cas</em>, celui des <em>images</em>, celui des <em>données extraites</em>, celui des <em>bases de hashs</em> (par défaut, le dossier de données de l'application) et le dossier <em>temporaire</em>.</td></tr>
+  <tr><td>Traitements</td><td>Le nombre de <em>threads</em> (« Tous les cœurs » ou un nombre : combien de fichiers un traitement traite en parallèle), la taille au-delà de laquelle les fichiers sont ignorés par défaut, l'<strong>enregistrement automatique du cas</strong> à la fin d'un traitement ou d'un inventaire (les résultats survivent alors à un plantage ; un traitement annulé ou en erreur n'enregistre pas), et les algorithmes <strong>Hash 1</strong> (SHA-1 par défaut) et <strong>Hash 2</strong> (facultatif, différent du premier).</td></tr>
+</table>
+
+<!-- ============================================================ 5 -->
+<h2 id="sources">5. Ajouter des sources</h2>
+
+<h3 id="sources-types">5.1 Ce qu'on peut ajouter</h3>
+<table>
+  <tr><th>Menu <span class="menu">Source ›</span></th><th>Pour ajouter</th></tr>
+  <tr><td>Ajouter une image disque</td><td>Une image d'un disque entier ou d'une partition : <strong>E01 / EWF</strong> (y compris les segments <code>.E02</code>…), <strong>dd / raw</strong>, <strong>VMDK</strong> (VMware), <strong>VHD / VHDX</strong>, <strong>VDI</strong> (VirtualBox), <strong>QCOW2</strong> (QEMU) — disques de machines virtuelles, avec leurs instantanés —, <strong>AFF4</strong>, <strong>DMG</strong></td></tr>
+  <tr><td>Ajouter un disque</td><td>Un disque ou un volume physique branché à l'ordinateur (lecture brute, voir 2.3).</td></tr>
+  <tr><td>Ajouter un dossier</td><td>Un dossier de l'ordinateur : il devient un <em>volume</em> que l'on parcourt comme une image (par exemple le contenu d'une sauvegarde déjà extraite, ou une extraction de téléphone).</td></tr>
+  <tr><td>Ajouter un fichier</td><td>Un fichier isolé (un courrier, une base de données, une archive, un fichier de mémoire…).</td></tr>
+  <tr><td>Extraction Cellebrite</td><td>Par « Ajouter un fichier » : le <code>.ufd</code> de l'extraction, ou <code>EvidenceCollection.ufdx</code> pour toutes celles du téléphone, sans rien déplacer. Le ZIP qu'ils désignent devient le volume du téléphone, sous un hôte nommé d'après l'appareil ; le ZIP peut aussi être choisi lui-même. Les propriétés du volume disent l'appareil, l'outil, les dates de l'extraction et, quand l'outil l'a, le code de déverrouillage, qui rejoint les secrets du cas.<br>Extraction complète (<code>EXTRACTION_FFS.zip</code>) : les dates, le propriétaire, les droits, la classe de protection et les attributs étendus viennent du système de fichiers du téléphone (dossiers <code>metadata</code>), pas du ZIP : dans celui d'un iPhone, toutes les dates sont celles du dernier accès. Un fichier que l'outil a vu sans le copier est listé avec l'attribut <code>not extracted</code> ; il n'est pas lisible. Les secrets (dossier <code>extra</code>) sont lus : le trousseau d'un iPhone rejoint les secrets et les certificats du cas dès l'ouverture, ceux d'un Android sont listés par « Artefacts Android ».</td></tr>
+  <tr><td>Extraction GrayKey</td><td>Par « Ajouter un dossier » (le dossier qui contient le ZIP et le fichier <code>…_keychain.plist</code>) ou « Ajouter un fichier » (le ZIP lui-même) : le ZIP devient le volume du téléphone, sous un hôte nommé d'après l'identifiant de l'appareil, et les fichiers posés à côté y apparaissent dans <code>/_GrayKey</code>. Les mots de passe du trousseau rejoignent les secrets du cas dès l'ouverture, ses certificats ceux du cas ; « Artefacts iOS » en donne le détail, et il ouvre les bases chiffrées des messageries.</td></tr>
+</table>
+<p>Au passage, l'application demande de choisir l'<strong>hôte</strong> de la source. Dans une liste de fichiers, <strong>« Ajouter comme source »</strong> (clic droit) permet aussi d'ajouter un fichier d'un volume comme source à part entière — le disque virtuel d'une machine, une image mémoire, une archive, une image disque trouvée <em>dans</em> la preuve. Elle est alors ajoutée à côté de l'image dont elle vient, comme racine de son hôte.</p>
+
+<figure><img src="images/12-ajouter-un-disque.png" alt="Ajouter un disque"><figcaption>Figure 14 — « Ajouter un disque » liste les disques et volumes physiques de l'ordinateur (exemples fictifs). Les disques que le système ne laisse pas lire restent sélectionnables et expliquent l'échec.</figcaption></figure>
+
+<div class="box">
+  <strong>Les opérations longues disent ce qu'elles font</strong>
+  Ajouter une source, ouvrir un cas, ouvrir une image sur un disque lent : une fenêtre d'activité indique l'opération, son étape, sa progression et le temps écoulé, dès que l'opération dépasse une demi-seconde.
+</div>
+
+<h3 id="sources-arbre">5.2 L'arbre des sources</h3>
+<p>L'onglet <span class="btn">Sources</span> range ce que vous avez ajouté sous le cas, par hôte, puis image, puis partition, puis volume. Les icônes distinguent les types (image, partition, volume, dossier, instantané, sauvegarde de téléphone). Un nombre à droite d'un volume indique ses éléments ; un petit symbole indique les sources dont l'intégrité est vérifiée.</p>
+<ul>
+  <li><strong>Un clic</strong> sur un nœud l'ouvre et en affiche le contenu au centre. L'arbre se souvient de ce qui était ouvert quand vous rouvrez le cas.</li>
+  <li>Clic droit : les actions de la source — <em>Marqueurs</em>, <em>Notes</em>, <em>Déplacer vers un hôte</em>, <em>Exporter en image disque</em>, <em>Réinitialiser la source</em>, <em>Retirer cette source</em>, <em>Supprimer l'hôte</em> (sur un hôte)… Retirer une source la retire du cas, jamais du disque.</li>
+  <li>Une image qui comporte plusieurs <strong>instantanés</strong> (VSS de Windows, instantanés APFS, instantanés de machine virtuelle) les montre comme des sources filles, chacune parcourable.</li>
+</ul>
+<figure><img src="images/75-arbre-des-sources.png" alt="L'arbre des sources"><figcaption>Figure 15 — L'arbre des sources : ① le cas, ② l'hôte, ③ l'image disque, ④ la partition (son volume s'ouvre dessous), ⑤ l'onglet « Sources ».</figcaption></figure>
+
+<h3 id="partitions">5.3 Partitions, conteneurs et volumes chiffrés</h3>
+<p>Un disque est d'abord lu comme une <em>table de partitions</em> (GPT, MBR, étiquettes BSD…). Sélectionner l'image montre cette table : début, fin, taille, nom, type, identifiant, système de fichiers détecté, étiquette ; les zones non allouées apparaissent aussi. Les lignes se sélectionnent (<kbd>⇧</kbd>-clic, <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-clic) et s'exportent avec « Exporter la sélection (N) » ou « Exporter toutes les lignes ». Une image <em>incomplète</em> (acquisition interrompue) est signalée : les partitions qui dépassent la fin de l'image ne peuvent pas être lues.</p>
+<ul>
+  <li><strong>Systèmes de fichiers lus</strong> : FAT12/16/32, exFAT, NTFS, ext2/3/4, HFS+ (et HFS classique), APFS, ReFS, XFS, Btrfs, UFS1/UFS2 (FreeBSD, NetBSD, OpenBSD, Solaris). Chacun est lu par l'application elle-même.</li>
+  <li><strong>Conteneurs</strong> : un conteneur APFS montre ses volumes et ses instantanés ; un groupe LVM2 montre ses volumes logiques ; un volume <strong>LUKS</strong> s'ouvre avec les secrets du cas ; les <strong>instantanés VSS</strong> de Windows sont proposés comme sources.</li>
+  <li><strong>BitLocker</strong> : un volume protégé est reconnu. S'il s'ouvre avec un secret du cas (mot de passe, clé de récupération, fichier BEK) ou s'il est « suspendu » (clé en clair), son contenu est parcourable ; sinon, la fenêtre indique qu'il est verrouillé et ce qu'il faut ajouter. Les <em>Détails</em> du volume donnent les faits non secrets (version, méthode de chiffrement, protecteurs de clé).</li>
+  <li><strong>Un volume APFS chiffré</strong> demande le mot de passe du compte, qui s'ajoute aux secrets du cas.</li>
+</ul>
+
+<h3 id="retrouver">5.4 Retrouver les partitions</h3>
+<p>Quand la table de partitions est détruite ou absente, <span class="menu">Source › Retrouver les partitions</span> cherche les volumes d'une image par leurs signatures (le début de chaque système de fichiers, et sa copie de secours en fin de volume). La fenêtre propose deux modes : la <strong>recherche rapide</strong> (les emplacements usuels et volume après volume : quelques secondes) et la <strong>recherche approfondie</strong> (tout le disque, secteur par secteur : plus long, annulable). <span class="btn">Chercher</span> lance la recherche ; les volumes trouvés sont listés avec leur début, leur taille, leur système de fichiers, leur étiquette et la façon dont ils ont été retrouvés (au début du volume, ou par la copie de secours de son en-tête en fin de volume). Rien n'est écrit : seules les partitions cochées sont ajoutées à la source (<span class="btn">Ajouter les partitions cochées</span>).</p>
+<figure><img src="images/26-retrouver-partitions.png" alt="Retrouver les partitions"><figcaption>Figure 16 — « Retrouver les partitions » (ouverte avec l'image « Disque-PC-demo.E01 » sélectionnée dans l'arbre : sans image sélectionnée, l'application répond « Sélectionnez d'abord une image disque dans l'arbre des sources »). Le tableau se remplit après <em>Chercher</em>.</figcaption></figure>
+
+<h3 id="introuvables">5.5 Sources déplacées ou introuvables</h3>
+<p>Le cas retient où se trouvait chaque image. Si le fichier a été déplacé ou si le disque externe n'est pas branché, la source est marquée « introuvable » et le message de l'application invite à faire un clic droit › <em>« Choisir un nouvel emplacement »</em> pour la relocaliser (désigner le nouveau chemin) — l'application vérifie qu'il s'agit bien de la même image. Les résultats déjà enregistrés restent consultables même sans la source.</p>
+
+<!-- ============================================================ 6 -->
+<h2 id="explorer">6. Explorer un volume : le navigateur de fichiers</h2>
+
+<h3 id="liste">6.1 La liste des fichiers</h3>
+<p>Choisir un volume dans l'arbre en affiche la racine. Un double-clic sur un dossier l'ouvre ; le fil d'Ariane et le <strong>[root]</strong> de l'arbre suivent. Les colonnes :</p>
+<table>
+  <tr><th>Colonne</th><th>Contenu</th></tr>
+  <tr><td>Nom</td><td>Le nom, avec l'icône du type. Un fichier <em>supprimé</em> porte l'étiquette rouge « supprimé » et une pastille d'état de récupération (voir 6.2).</td></tr>
+  <tr><td>Taille</td><td>La taille logique (celle que le fichier déclare).</td></tr>
+  <tr><td>Créé · Modifié · Accédé</td><td>Les trois dates du système de fichiers, avec leur base (6.5).</td></tr>
+  <tr><td>Attributs</td><td>Caché, système, archive, lecture seule, compressé, chiffré…</td></tr>
+  <tr><td>Type</td><td>Le type reconnu (voir le traitement « Identification des types de fichiers », 8.2).</td></tr>
+</table>
+<p>D'autres colonnes (hashs, bases de hashs où le fichier figure, nom d'origine dans la corbeille…) s'ajoutent après les traitements correspondants. On <strong>trie</strong> en cliquant sur un en-tête, on <strong>règle la largeur</strong> en glissant son bord, on <strong>filtre</strong> avec la petite flèche de l'en-tête. Pour les listes de plus de 2 000 lignes, la liste est <em>fenêtrée</em> : seules les lignes visibles sont dessinées, la navigation reste instantanée.</p>
+
+<p>Les dossiers de l'arbre indiquent à droite le nombre d'éléments qu'ils contiennent. Un fichier qui contient lui-même des éléments (une archive, un courrier avec pièces jointes, un fichier avec flux supplémentaires) peut être ouvert comme un dossier — une fois son contenu inclus au cas (8.2).</p>
+
+<h3 id="supprimes">6.2 Fichiers supprimés et orphelins</h3>
+<p>Les entrées supprimées dont le système de fichiers garde encore la trace sont listées avec les autres, marquées « supprimé ». Pour NTFS, l'application évalue aussi si les données du fichier sont encore là :</p>
+<ul>
+  <li><strong>intact</strong> — les clusters du fichier n'ont pas été réattribués : le contenu est récupérable tel quel ;</li>
+  <li><strong>écrasé</strong> — au moins une partie des clusters a été réutilisée par un autre fichier : le contenu est partiel ou faux.</li>
+</ul>
+<p>L'indication est une <em>évaluation</em> (elle croise l'état d'allocation courant du volume), pas une garantie. Ouvrez le fichier et comparez son contenu à ce que vous attendez.</p>
+<p>La recherche de ces entrées supprimées et orphelines (un parcours de toute la MFT pour NTFS) se fait <strong>en tâche de fond</strong> à l'ouverture du volume : la barre d'état affiche sa progression (« Éléments supprimés de … : 42 % ») ; la liste se complète à mesure.</p>
+<p>Le dossier spécial <code>[orphans]</code> regroupe les fichiers dont le dossier parent n'existe plus ; <code>[carving]</code> (chapitre 15) regroupe les fichiers retrouvés par leur structure. Ce sont des dossiers virtuels, à côté de <code>[root]</code> dans l'arbre.</p>
+
+<h3 id="vues">6.3 Vue récursive, miniatures, filtres</h3>
+<p>La barre à droite du fil d'Ariane propose :</p>
+<figure><img src="images/30-barre-de-boutons.png" alt="La barre de boutons à droite du fil d'Ariane"><figcaption>Figure 17 — La barre à droite du fil d'Ariane : ① Vue récursive, ② Sans incorporés, ③ Fichiers seulement, ④ Table, ⑤ Miniatures. Les boutons ne bougent jamais : un bouton qui ne s'applique pas est grisé, pas retiré.</figcaption></figure>
+<ul>
+  <li><strong>Vue récursive</strong> : tous les fichiers et dossiers <em>sous</em> le dossier choisi, d'un seul tenant (par exemple tous les documents d'un profil d'utilisateur), triables et filtrables comme une liste ordinaire. Elle s'appuie sur la table des fichiers du cas (le volume doit avoir été inventorié, ce qui est fait à l'ouverture).</li>
+  <li><strong>Sans incorporés</strong> et <strong>Fichiers seulement</strong> : masquent les éléments incorporés dans les fichiers (pièces jointes, entrées d'archives…) ou les lignes de dossiers.</li>
+  <li><strong>Table / Miniatures</strong> : la vue « Miniatures » affiche les images, les vidéos et les documents comme des vignettes (calculées par le traitement « Générer les miniatures »), pratique pour passer en revue des milliers de photos.</li>
+</ul>
+<figure><img src="images/31-vue-recursive.png" alt="Vue récursive"><figcaption>Figure 18 — La vue récursive (①) du dossier « Camille » : une colonne « Dossier » (②) indique où se trouve chaque élément.</figcaption></figure>
+<figure><img src="images/32-recursive-fichiers-seulement.png" alt="Vue récursive, fichiers seulement"><figcaption>Figure 19 — Vue récursive (①) avec « Fichiers seulement » (②) : les lignes de dossiers disparaissent, les fichiers supprimés restent marqués « supprimé ».</figcaption></figure>
+<figure><img src="images/33-miniatures.png" alt="Vue Miniatures"><figcaption>Figure 20 — La vue « Miniatures » (①) du dossier « Images » ; « Table » (②) ramène à la liste. Les images de cet exemple sont fictives.</figcaption></figure>
+<p>Les filtres de colonnes se combinent entre eux.</p>
+
+<h3 id="panneau">6.4 Le panneau du bas : contenu, détails, métadonnées, aperçu</h3>
+<p>Quand vous sélectionnez un fichier ou un dossier, le panneau du bas offre six onglets (certains sont grisés s'ils ne s'appliquent pas) :</p>
+<table>
+  <tr><th>Onglet</th><th>Contenu</th></tr>
+  <tr><td><strong>Hexadécimal</strong></td><td>Les octets du fichier, avec le décalage, la valeur hexadécimale et la représentation en caractères (ASCII ou un autre codage, au choix). Une barre de défilement spéciale permet de naviguer dans des sources de plusieurs téraoctets avec précision.</td></tr>
+  <tr><td><strong>Texte</strong></td><td>Le contenu lu comme du texte, avec détection du codage (modifiable).</td></tr>
+  <tr><td><strong>Détails</strong></td><td>Les faits du fichier ou du dossier dans un tableau <em>Champ / Valeur</em> : chemin, tailles, dates, attributs, adresse dans le volume, type, hashs, état de récupération…</td></tr>
+  <tr><td><strong>Métadonnées</strong></td><td>Ce que le système de fichiers garde en plus (attributs étendus, flux, identifiants…).</td></tr>
+  <tr><td><strong>Aperçu</strong></td><td>Ce que la <a href="#visionneuse">visionneuse</a> fait du fichier : une image dessinée, un document mis en page, une feuille de calcul, une base de données, un courrier…</td></tr>
+  <tr><td><strong>Données brutes</strong></td><td>Les flux tels qu'ils sont stockés (par exemple un fichier compressé par le système de fichiers) : à utiliser pour les cas particuliers.</td></tr>
+</table>
+<figure><img src="images/13-contenu-hexadecimal.png" alt="Onglet Hexadécimal"><figcaption>Figure 21 — Onglet « Hexadécimal » sur un fichier texte.</figcaption></figure>
+<figure><img src="images/14-contenu-texte.png" alt="Onglet Texte"><figcaption>Figure 22 — Onglet « Texte » : le même fichier lu comme du texte.</figcaption></figure>
+<figure><img src="images/15-details-fichier.png" alt="Onglet Détails d'un fichier"><figcaption>Figure 23 — « Détails » d'un fichier.</figcaption></figure>
+<figure><img src="images/16-metadonnees-fichier.png" alt="Onglet Métadonnées"><figcaption>Figure 24 — « Métadonnées » d'un fichier.</figcaption></figure>
+<figure><img src="images/17-details-volume.png" alt="Détails d'un volume"><figcaption>Figure 25 — Les « Détails » d'un volume : nom, étiquette, type, système de fichiers, début, fin, taille, espace occupé et libre.</figcaption></figure>
+
+<p>Pour un <strong>volume</strong>, l'onglet « Détails » présente le même tableau Champ/Valeur : nom, étiquette, type, système de fichiers, identifiant, début et fin, taille, espace occupé et libre, et — selon le système de fichiers — numéro de série, taille des secteurs et des clusters, date de création et période d'usage probable (la plus ancienne date de création et la plus récente de modification trouvées sur le volume, avec le fichier qui la porte ; les dates très lointaines — 2100 et au-delà — sont écartées et signalées).</p>
+
+<h3 id="dates">6.5 Les dates et leur fuseau</h3>
+<p>Les systèmes de fichiers n'enregistrent pas tous leurs dates de la même façon :</p>
+<ul>
+  <li><strong>NTFS, ext, APFS, HFS+</strong> écrivent des dates en <strong>UTC</strong> : elles s'affichent suffixées « UTC » et se convertissent dans le fuseau d'affichage du cas.</li>
+  <li><strong>FAT et exFAT</strong> écrivent l'<strong>heure locale</strong> du poste qui a écrit le fichier, sans fuseau : elles s'affichent suffixées « LT » (<em>local time</em>) et ne sont jamais converties — l'application ne sait pas dans quel fuseau elles ont été écrites.</li>
+  <li>Une date <em>trouvée dans un texte</em> (une métadonnée de document, une ligne de journal) est signalée comme telle.</li>
+</ul>
+<div class="box warn">
+  <strong>Comparer des dates de sources différentes</strong>
+  Ne comparez jamais directement une date UTC et une date « LT » : vérifiez d'abord le fuseau du poste (un artefact système le donne, voir 9.1).
+</div>
+
+<!-- ============================================================ 7 -->
+<h2 id="visionneuse">7. La visionneuse de fichiers</h2>
+<p>Dans l'onglet <span class="btn">Aperçu</span>, l'application <strong>décode elle-même</strong> le fichier — c'est ce qui garantit qu'une pièce piégée ne peut pas attaquer la machine d'examen. Elle gère notamment :</p>
+<table>
+  <tr><th>Famille</th><th>Formats</th><th>Ce qui est montré</th></tr>
+  <tr><td>Images</td><td>JPEG, PNG, GIF, BMP, TIFF, WebP, HEIC/HEIF, AVIF, ICO, PSD…</td><td>L'image (ajustée ou zoomée : boutons ou <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + molette ; rotation), ses dimensions, les alertes (image abîmée, aperçu intégré au fichier, image réduite).</td></tr>
+  <tr><td>Documents</td><td>PDF (y compris protégés, avec les secrets du cas), Word, Excel, PowerPoint (anciens et OOXML), OpenDocument, RTF, formats StarOffice, WordPerfect, Works…</td><td>Le texte mis en page, les propriétés (auteur, dates), les feuilles (une par une), les diapositives.</td></tr>
+  <tr><td>Bases de données</td><td>SQLite (avec ses journaux <code>-wal</code> et <code>-journal</code>), Access, DBF, bases chiffrées de certaines messageries</td><td>La liste des tables (celles qui sont vides en gris), les lignes, les <strong>lignes supprimées retrouvées</strong> dans les pages libres (avec leur niveau de confiance : haute, moyenne, faible), les colonnes ajoutées par la visionneuse distinguées de celles de la table.</td></tr>
+  <tr><td>Traces Windows</td><td>Ruches du registre, journaux d'événements <code>.evtx</code>, raccourcis <code>.lnk</code>, listes de raccourcis (Jump Lists), fichiers Prefetch, éléments de la corbeille</td><td>Un navigateur de ruche (clés, valeurs, dates de dernière écriture, journaux de transactions appliqués), les événements décodés, la cible et les dates d'un raccourci…</td></tr>
+  <tr><td>Listes de propriétés</td><td>plist (XML, binaires, archives <code>NSKeyedArchiver</code>), JSON, XML</td><td>Un arbre que l'on déplie, les dates décodées, les alias et signets Apple (chemin, volume).</td></tr>
+  <tr><td>Audio et vidéo</td><td>MP3, MP4/MOV, WAV, AVI, FLAC, Ogg, Matroska, <strong>AMR / AMR-WB</strong> (messages vocaux)…</td><td>Les propriétés (durée, codecs, débit, étiquettes, lieu d'enregistrement), l'image de la vidéo ou la pochette ; pour un fichier AMR : le codec, les modes et leurs débits, les silences, la durée.</td></tr>
+    <tr><td>Divers</td><td>Archives (zip, 7z, rar, tar, gzip…), Flash (<code>.swf</code>, sans l'exécuter), clés OpenPGP, listings de dossiers…</td><td>Une fiche par fichier, ou son contenu comme un dossier.</td></tr>
+</table>
+<p>Un fichier qu'aucune visionneuse ne gère est affiché par ses <em>chaînes de texte</em> lisibles (ASCII et UTF-16, avec leur décalage).</p>
+
+<h4>Le lecteur audio et vidéo</h4>
+<p>Pour un enregistrement que le moteur de média sait lire, le bouton <span class="btn">▶ Lecteur</span> remplace l'aperçu par un lecteur : l'image est décodée par le programme auxiliaire isolé et dessinée dans l'application, le son est joué par la fenêtre. Position, ±5 secondes, volume, vitesses ×1, ×2, ×4, ×8 (toutes les images décodées) puis ×16 et ×32 (images clés seulement, pour parcourir). Un enregistrement abîmé est joué <em>jusqu'au bout</em> et les passages abîmés sont listés sous la barre.</p>
+<figure><img src="images/72-lecteur-media.png" alt="Le lecteur média"><figcaption>Figure 26 — Le lecteur : image décodée, lecture/pause, ±5 secondes, barre de position, vitesse (×1 à ×32), volume ; la ligne du bas dit l'état et le codec (« En pause · H.264 1920×1080 + AAC »). La vidéo de cet exemple est fictive.</figcaption></figure>
+
+<!-- ============================================================ 8 -->
+<h2 id="traitements">8. Les traitements</h2>
+
+<p>Un <strong>traitement</strong> est un calcul que l'application mène sur des sources entières : il lit chaque fichier une fois, écrit ses résultats dans le cas, puis les affiche dans les colonnes et les tableaux. Les résultats sont <em>conservés</em> : ouvrir un cas plusieurs jours plus tard ne refait rien.</p>
+
+<h3 id="traitements-lancer">8.1 Lancer un traitement</h3>
+<ol class="steps">
+  <li>Menu <span class="menu">Traitements ›</span> le traitement voulu. Ils sont rangés par sous-menu : contenu des fichiers, hashs et empreintes, artefacts système, web et communications.</li>
+  <li>Dans la fenêtre, <strong>cochez les sources</strong> : seules celles dont la table de fichiers a été inventoriée sont proposées, avec leur nombre de fichiers et l'état d'un éventuel traitement précédent.</li>
+  <li>Selon le traitement, la fenêtre propose d'autres réglages : pour le calcul des hashs, <em>les empreintes à calculer</em> (Hash 1, Hash 2 ou les deux) ; pour ceux qui lisent les fichiers entiers, <em>« Ignorer les fichiers de plus de… »</em> (taille et unité) ; pour l'indexation, <em>Fichiers</em>, <em>Messages Mail</em> et <em>Artefacts</em>, et la case <em>« Lire les images et les PDF scannés (OCR, plus lent) »</em>.</li>
+  <li>Cochez, si vous le voulez, <strong>« Recalculer aussi les fichiers déjà traités »</strong> : sans cette case, seuls les fichiers sans résultat sont traités — on peut donc relancer un traitement après avoir ajouté des fichiers.</li>
+  <li><span class="btn">Lancer</span>. Une fenêtre de progression apparaît.</li>
+</ol>
+<figure><img src="images/20-traitement-types.png" alt="Fenêtre de choix des sources d'un traitement"><figcaption>Figure 27 — Le choix des sources d'un traitement (ici « Identification des types de fichiers »).</figcaption></figure>
+<p>Un seul traitement à la fois par volume ; plusieurs volumes sont traités l'un après l'autre. L'application répartit le travail sur plusieurs fils (réglage « Traitements » : nombre de fils, 0 = tous les cœurs) et recouvre la lecture et le calcul.</p>
+
+<h3 id="traitements-liste">8.2 Les traitements de fichiers</h3>
+<dl class="terms">
+  <dt>Identification des types de fichiers</dt>
+  <dd>Reconnaît le <em>vrai</em> type de chaque fichier par son contenu (en-têtes et structures), pas par son extension. La colonne « Type » part d'une simple supposition d'après l'extension (<em>Non vérifié</em>) puis devient <em>Confirmé</em> (le contenu correspond à l'extension), <em>Nouvellement identifié</em> (un type reconnu là où l'extension n'en disait pas), <em>Incohérence</em> (le contenu ne correspond pas à l'extension : un exécutable renommé en <code>.pdf</code>…) ou <em>Inconnu</em>. Les types sont regroupés en catégories (images, documents, archives, courrier, base de données, exécutable…) qui servent de filtres.</dd>
+
+  <dt>Calcul des hashs des fichiers</dt>
+  <dd>Calcule les empreintes <strong>Hash 1</strong> et, si réglé, <strong>Hash 2</strong> de chaque fichier (algorithmes au choix : MD5, SHA-1, SHA-256, SHA-512, SHA3-256, BLAKE3…). Une empreinte est conservée <em>avec son algorithme</em> et ne s'affiche que sous lui. Le fichier des clusters défectueux (<code>$BadClus</code>, un flux creux de la taille du volume) n'est jamais traité. On peut aussi calculer l'empreinte d'une source entière, avant et après acquisition, pour prouver son intégrité.
+    <figure><img src="images/21-traitement-hash.png" alt="Calcul des hashs"><figcaption>Figure 28 — Le calcul des hashs.</figcaption></figure></dd>
+
+  <dt>Inclure le contenu des archives</dt>
+  <dd>Ouvre les archives (ZIP, 7z, RAR, TAR, gz…, ISO, CAB…, archives imbriquées comprises) et ajoute leur contenu à la table des fichiers du cas : elles se parcourent alors comme des dossiers, et les autres traitements (types, hashs, recherche) voient leurs éléments. <em>Sans ce traitement, une archive reste un fichier opaque</em> : l'inventaire du volume ne les ouvre jamais de lui-même. Les bombes de décompression sont détectées et bornées.
+    <figure><img src="images/53-inclure-les-archives.png" alt="Inclusion des archives"><figcaption>Figure 29 — La fenêtre « Inclure le contenu des archives » : une limite de taille facultative, puis le choix des sources.</figcaption></figure></dd>
+
+  <dt>Inclure les fichiers incorporés</dt>
+  <dd>Même principe pour ce qu'un fichier <em>contient sans être une archive</em> : les pièces jointes d'une boîte de courrier (un dossier par message), les images d'un document, etc.
+    <figure><img src="images/57-inclure-les-incorpores.png" alt="Inclusion des fichiers incorporés"><figcaption>Figure 30 — « Inclure les fichiers incorporés » : mêmes réglages que pour les archives.</figcaption></figure></dd>
+
+  <dt>Générer les miniatures</dt>
+  <dd>Calcule la vignette de chaque image, vidéo et document (pour la vue « Miniatures »).
+    <figure><img src="images/54-miniatures-traitement.png" alt="Génération des miniatures"><figcaption>Figure 31 — « Générer les miniatures » : seul le choix des sources est demandé.</figcaption></figure></dd>
+
+  <dt>Indexer le contenu</dt>
+  <dd>Extrait le <em>texte</em> des fichiers (documents, PDF, courriers, messages, artefacts) dans un index de recherche, pour la <a href="#recherche">recherche avancée</a>. Peut lancer la <strong>reconnaissance de texte (OCR)</strong> sur les images (français et anglais) : le texte lu est indexé avec le fichier.
+    <figure><img src="images/51-indexer-le-contenu.png" alt="Indexer le contenu"><figcaption>Figure 32 — « Indexer le contenu » : les familles à indexer (fichiers, messages Mail, déchiffrement OpenPGP, OCR des images et des PDF scannés — plus lent —, artefacts, FSEvents, messageries) puis les sources.</figcaption></figure>
+    <p>Chaque famille s'indexe seule si vous le voulez, et plus tard : une exécution ne remplace que ce qu'elle réindexe. On peut par exemple indexer d'abord les artefacts et les messageries, rapides, puis les fichiers. Les <strong>FSEvents</strong> (le journal du système de fichiers de macOS et d'iOS, souvent des millions de lignes) sont exclus par défaut : les indexer est long et alourdit beaucoup le cas ; ils restent lisibles dans leur table, avec ses filtres.</p></dd>
+
+  <dt>Comparaison de hash</dt>
+  <dd>Compare les empreintes des fichiers aux <a href="#hashs">bases de hashs</a> : chaque fichier est marqué avec les bases où il figure et leur catégorie (notable, non pertinent).
+    <figure><img src="images/58-comparaison-de-hashs.png" alt="Comparaison de hash"><figcaption>Figure 33 — « Comparaison de hash » : les bases à utiliser (avec les algorithmes qu'elles contiennent et leur catégorie) et les sources. Une base dont l'algorithme n'est pas calculé dans le cas est grisée.</figcaption></figure></dd>
+
+  <dt>Empreintes perceptuelles et Comparaison d'empreintes perceptuelles</dt>
+  <dd>Calcule, pour les images (et des images tirées de vidéos), des empreintes qui ressemblent quand les images se ressemblent (PDQ, pHash, dHash, aHash), puis cherche les images <em>similaires</em> à celles d'une base — même recadrées, retournées ou recompressées. Les documents (PDF, Office) ne sont pas traités.
+    <figure><img src="images/52-empreintes-perceptuelles.png" alt="Empreintes perceptuelles"><figcaption>Figure 34 — « Empreintes perceptuelles » : les algorithmes (PDQ, pHash, dHash, aHash), les fichiers à traiter (images, vidéos et nombre d'images prises par vidéo), les versions retournées et pivotées et la taille minimale des images.</figcaption></figure>
+    <figure><img src="images/59-comparaison-perceptuelle.png" alt="Comparaison perceptuelle"><figcaption>Figure 35 — « Comparaison d'empreintes perceptuelles » : les bases d'empreintes perceptuelles, les seuils de distance et la qualité minimale des empreintes.</figcaption></figure></dd>
+
+  <dt>Extraction des fichiers</dt>
+  <dd>Copie des fichiers hors du cas (voir le chapitre 17).</dd>
+</dl>
+<p>Les autres entrées du menu — Artefacts Windows, Navigateurs web, macOS, iOS, Android, Linux, mémoire, Mail, Messageries, Extractions mobiles — sont les traitements d'<em>artefacts</em> : voir les chapitres 9 et 10.</p>
+<figure><img src="images/60-artefacts-windows-traitement.png" alt="Artefacts Windows"><figcaption>Figure 36 — « Artefacts Windows » : le catalogue des artefacts à rechercher et lire, avec « Tout sélectionner ».</figcaption></figure>
+<figure><img src="images/61-artefacts-navigateurs.png" alt="Navigateurs web"><figcaption>Figure 37 — « Navigateurs web » : signets, cookies, téléchargements, extensions, saisies de formulaires, historique, identifiants enregistrés…</figcaption></figure>
+<figure><img src="images/55-traitement-mail.png" alt="Mail"><figcaption>Figure 38 — « Mail » : la lecture des profils Thunderbird, Windows Live Mail, Windows Mail et Apple Mail ; le déchiffrement OpenPGP est coché par défaut.</figcaption></figure>
+<figure><img src="images/56-traitement-messageries.png" alt="Messageries"><figcaption>Figure 39 — « Messageries » : seul le choix des sources est demandé.</figcaption></figure>
+<figure><img src="images/62-extractions-mobiles.png" alt="Extractions mobiles"><figcaption>Figure 40 — « Extractions mobiles » : les sauvegardes et extractions de téléphones (iPhone, Android).</figcaption></figure>
+<figure><img src="images/63-artefacts-macos.png" alt="Artefacts macOS"><figcaption>Figure 41 — « Artefacts macOS » : comptes, installations, applications, Dock, messages, notes, contacts, calendrier… ; les mêmes fenêtres existent pour iOS, Android et Linux.</figcaption></figure>
+<figure><img src="images/64-artefacts-memoire.png" alt="Artefacts mémoire"><figcaption>Figure 42 — « Artefacts mémoire » : processus, modules, variables d'environnement, connexions réseau, chaînes de caractères, adresses, médias…</figcaption></figure>
+
+<h3 id="traitements-progression">8.3 Progression, annulation, reprise</h3>
+<figure><img src="images/41-progression-hash.png" alt="Progression du calcul des hashs"><figcaption>Figure 43 — La fenêtre de progression d'un traitement (ici le calcul des hashs) : la barre, les fichiers et les octets traités, et — en dessous — les gros fichiers en cours avec leur avancement et leur durée. « Annuler » arrête le traitement proprement.</figcaption></figure>
+<ul>
+  <li>La fenêtre de progression montre, par source, le fichier en cours, le nombre de fichiers traités, la durée, et les résultats au fur et à mesure.</li>
+  <li><strong>Annuler</strong> arrête le traitement proprement : ce qui a été écrit est cohérent, mais le traitement n'est pas marqué comme terminé.</li>
+  <li>Les résultats sont écrits par paquets : si l'application s'arrête, ce qui était déjà écrit reste.</li>
+  <li>Si une écriture dans le cas échoue, le traitement <strong>le dit</strong> au lieu d'afficher « terminé ». Un paquet est écrit en entier ou pas du tout.</li>
+  <li>Si un fichier n'a pu être lu qu'en partie (une base SQLite abîmée, un journal ou une table au-delà d'une limite), la fin du traitement <strong>dit combien</strong> de fichiers sont dans ce cas, et le journal du cas les nomme avec ce qui manque. Ce qui était lisible est dans les résultats.</li>
+  <li>Pendant un long traitement, le cas est enregistré de temps en temps (si l'enregistrement automatique est activé dans les réglages). Vous pouvez continuer à travailler pendant ce temps.</li>
+  <li>Relancer un traitement <em>remplace</em> ses anciens résultats : les résultats d'une exécution précédente ne sont pas conservés (le journal garde seulement le fait qu'il a eu lieu). Vos marqueurs, notes et les hashs de sources, eux, sont conservés.</li>
+</ul>
+<div class="box">
+  <strong>« Réinitialiser la source »</strong>
+  Cette action (menu contextuel d'une source) supprime <em>tous</em> les résultats de la source dans le cas — traitements, artefacts, marqueurs. C'est le seul moyen de repartir de zéro ; elle demande confirmation.
+</div>
+
+<!-- ============================================================ 9 -->
+<h2 id="artefacts">9. Les artefacts</h2>
+
+<p>Un <strong>artefact</strong> est une trace qu'un système ou une application garde de ce que l'utilisateur a fait : un programme lancé, un fichier ouvert, un site visité, un appareil branché, un réseau Wi-Fi retenu… L'application sait les repérer dans les fichiers de la preuve, les lire (sans jamais s'en remettre au système d'exploitation de l'examinateur) et les présenter en tableaux. Chaque plateforme a son <em>propre</em> catalogue — rien n'est mélangé entre Windows, macOS, iOS, Android et Linux.</p>
+
+<h3 id="art-windows">9.1 Windows</h3>
+<p><span class="menu">Traitements › Artefacts système › Artefacts Windows</span> permet de choisir <em>quels</em> artefacts extraire (une arborescence à cocher) et sur quelles sources. Parmi les familles :</p>
+<table>
+  <tr><th>Famille</th><th>Artefacts du catalogue</th></tr>
+  <tr><td>Exécution de programmes</td><td>Fichiers Prefetch, AmCache, Shim Cache, Activité en arrière-plan (BAM/DAM), UserAssist, MUICache (programmes exécutés), SRUM (utilisation des applications, consommation d'énergie, connexions et utilisation du réseau, notifications push), Assistant de compatibilité des programmes (PCA), Utilisation des applications, Historique PowerShell, Abonnements WMI, DLL connues (KnownDLLs)</td></tr>
+  <tr><td>Démarrage et services</td><td>Éléments d'exécution automatique, Éléments de démarrage, Tâches planifiées, Services système, Bannière d'ouverture de session</td></tr>
+  <tr><td>Fichiers et dossiers</td><td>Raccourcis (LNK), Listes de raccourcis (Jump Lists), Corbeille, Shellbags, MRU (accès aux dossiers, fichiers ouverts/enregistrés, fichiers et dossiers récents, commandes exécutées, recherches et chemins de l'Explorateur), Microsoft Office (fichiers récents, documents approuvés), Associations de fichiers, Origine des fichiers téléchargés (Zone.Identifier), Windows Search, Journal des modifications NTFS (USN), Journal de transactions NTFS ($LogFile), Analyse des horodatages ($SI / $FN)</td></tr>
+  <tr><td>Activité de l'utilisateur</td><td>Chronologie Windows (Timeline), Cortana (recherches, enregistrements vocaux), Notifications Windows, Historique Internet Explorer (index.dat), Navigateur par défaut, Accès aux capacités (caméra, micro, position…)</td></tr>
+  <tr><td>Système et matériel</td><td>Informations sur le système d'exploitation, Fuseau horaire, Comptes utilisateurs (dont le compte Microsoft connecté), Périphériques connectés, Installations de périphériques (setupapi), Mise à jour de Windows (fichiers téléchargés, historique), Rapports d'erreurs Windows (WER), Journaux d'événements Windows</td></tr>
+  <tr><td>Réseau et accès à distance</td><td>Réseau, Profils Wi-Fi, Connexions Bureau à distance (RDP), Clés et hôtes SSH, Volumes et partages vus (MountPoints), Lecteurs réseau mappés, Transferts BITS</td></tr>
+  <tr><td>Identifiants et sécurité</td><td>Gestionnaire d'informations d'identification, Coffre Windows (Vault) — ouverts avec les secrets du cas —, Journal de Microsoft Defender</td></tr>
+  <tr><td>Courrier de Windows</td><td>Windows Mail (application Courrier : dossiers, calendrier, contacts, historique des appels, notes, tâches)</td></tr>
+</table>
+<p>Les journaux d'événements, les raccourcis, les ruches du registre et les fichiers Prefetch s'ouvrent aussi un à un dans la visionneuse (chapitre 7).</p>
+<div class="box">
+  <strong>Chaque artefact est étiquetable</strong>
+  Une ligne d'artefact se marque comme un fichier (clic droit › « Étiqueter » ; « Étiqueter les lignes du filtre » marque d'un coup tout le résultat d'un filtre), apparaît dans la vue des marqueurs avec son origine, et s'ouvre depuis cette vue sur sa ligne. Le texte des artefacts entre aussi dans l'index de recherche (« Indexer le contenu »).
+</div>
+
+<h3 id="art-nav">9.2 Navigateurs web</h3>
+<p><span class="menu">Traitements › Web et communications › Navigateurs web</span> couvre <strong>Chrome, Edge, Brave, Opera, Vivaldi, Firefox (et dérivés, dont Tor Browser), Safari</strong> sur toutes les plateformes, y compris Chrome et Firefox sur Android et iOS. Pour chaque profil :</p>
+<ul>
+  <li><strong>Historique</strong> des visites (adresse, titre, date, nombre de visites, type de transition), <strong>recherches</strong> saisies, <strong>téléchargements</strong>, <strong>favoris</strong>, <strong>cookies</strong>, <strong>formulaires</strong> enregistrés, <strong>icônes de sites</strong>, <strong>extensions</strong>, <strong>sites les plus visités</strong> ;</li>
+  <li><strong>Sessions</strong> : les onglets ouverts et — pour chaque onglet — <strong>les pages qu'il a parcourues</strong> (Chrome, Firefox, Safari ; Firefox pour iOS : fenêtres, onglets, y compris les onglets privés, et historique de navigation de chaque onglet) ;</li>
+  <li><strong>Mots de passe enregistrés</strong> : lus et <em>déchiffrés quand la clé est dans la preuve ou dans les secrets du cas</em> (mot de passe de session Windows pour DPAPI, trousseau macOS ou iOS, mot de passe principal de Firefox) ; sinon la colonne dit que le champ est chiffré et où est la clé. Les mots de passe ouverts rejoignent le trousseau du cas ;</li>
+  <li><strong>Données des sites</strong> : stockage local, bases IndexedDB, <em>Cache Storage</em> des service workers, et le <strong>cache des pages</strong> (adresse, type, date de chaque réponse gardée).</li>
+</ul>
+<p>La case <strong>« Inclure les fichiers incorporés (images des sites, contenus des caches) »</strong> fait aussi du traitement l'équivalent de <span class="menu">Inclure les fichiers incorporés</span> pour ces seuls fichiers : les images et documents des sites et le contenu des réponses en cache deviennent des éléments de leurs fichiers, consultables, hachables et extractibles. Elle est décochée par défaut (la passe est plus rapide) ; une relance avec <em>cette seule case cochée et aucun artefact choisi</em> complète la première passe sans relire les tableaux, les fichiers déjà inclus étant laissés de côté.</p>
+
+<h3 id="art-autres">9.3 macOS, iOS, Android, Linux, mémoire</h3>
+<table>
+  <tr><th>Traitement</th><th>Ce qu'il lit</th></tr>
+  <tr><td><strong>Artefacts macOS</strong></td><td><em>Système</em> : comptes, historique des installations, fenêtre de connexion, langue/région/fuseau, mises à jour, première configuration, connexions (utmpx), changements d'horloge, Time Machine, interfaces réseau, applications installées, agents et démons de lancement, éléments de connexion, trousseaux d'accès (ouverts avec les secrets du cas), permissions des applications (TCC), version du système, appareils et sauvegardes iOS, reçus d'installation. <em>Réseau</em> : Wi-Fi connus, Bluetooth, services réseau, baux DHCP, utilisation du réseau par processus. <em>Activité</em> : fichiers en quarantaine (téléchargements), historique du terminal, KnowledgeC, PowerLog, Dock, éléments récents, Finder, fenêtres reprises, fichiers récents de VLC, raccourcis Spotlight. <em>Communication</em> : Messages (iMessage, SMS), Notes, Contacts, Calendrier, historique des appels, messagerie vocale, Rappels. <em>Photos</em> : photos et vidéos, albums, personnes nommées. <em>Fichiers</em> : FSEvents, .DS_Store, vignettes Quick Look. « Tout sélectionner » laisse de côté les FSEvents, très volumineux (parfois plus de cent millions de lignes) : cochez-les à part si vous en avez besoin.</td></tr>
+  <tr><td><strong>Artefacts iOS</strong></td><td><em>Communication</em> : notes, contacts, calendrier, historique des appels, <strong>messagerie vocale</strong> (avec la transcription du téléphone quand elle existe, et un bouton qui ouvre l'enregistrement), rappels, brouillons de messages, interactions et personnes des interactions. <em>Système</em> : <strong>déverrouillages et écran allumé</strong> (quand le téléphone a été déverrouillé, combien de temps, quand l'écran s'était allumé, et les fois où il s'est allumé sans déverrouillage ; le téléphone n'en garde que quelques semaines), <strong>verrouillage, écran et démarrages</strong> (journaux Biome : chaque verrouillage et déverrouillage de l'écran et des clés de protection des données, l'écran, les démarrages du téléphone ; un événement effacé par le téléphone garde sa date, son sens n'est plus connu), <strong>niveau de batterie et périodes de charge</strong> (avec leur graphique, voir <a href="#art-batterie">9.5</a>), <strong>changements d'horloge</strong> (quand l'heure du téléphone a été perdue, remise ou changée, de combien, et jusqu'à quand ses dates sont douteuses), activité du système (KnowledgeC), permissions (TCC), services réseau, Wi-Fi connus, langue/région, trousseau (d'une sauvegarde chiffrée ou d'une extraction : mots de passe, certificats, clés cryptographiques, et ce que contiennent les secrets qui ne sont pas du texte), comptes (Apple ID, iCloud, messagerie), applications de l'écran d'accueil, données utilisées par application, lieux (Plans, Portrait de personnalisation, Météo), santé (pas, rythme cardiaque, sommeil, séances), Bluetooth, temps passé dans les applications (Meta), alarmes et minuteurs, Raccourcis, Podcasts, mémos vocaux, Wallet. <em>Photos</em> et <em>fichiers d'iCloud Drive</em>.</td></tr>
+  <tr><td><strong>Artefacts Android</strong></td><td><em>Système</em> : applications installées, comptes, Wi-Fi connus, Bluetooth, utilisateurs, permissions, niveau de batterie et périodes de charge, changements d'horloge, secrets de l'extraction (Cellebrite). <em>Activité</em> : utilisation des applications, événements des applications et du système, historique de position Google et points des trajets, mesures du réseau d'un Samsung (base ouverte avec un secret de l'extraction). <em>Google</em> : Play Store, Keep. Agenda. <em>Fichiers</em> : médias indexés, téléchargements.</td></tr>
+  <tr><td><strong>Artefacts Linux</strong></td><td><em>Système</em> : version et nom de la machine, comptes et mots de passe, paquets installés (dpkg) et leurs installations, connexions NetworkManager, tâches cron, démarrage automatique, conteneurs et images Docker, historique réseau, outils de nettoyage (BleachBit). <em>Activité</em> : clés et hôtes SSH, sortie des conteneurs, connexions (wtmp, btmp, lastlog), authentification, périphériques USB et volumes montés, historique du terminal, activité sur les fichiers (Zeitgeist, KDE), BitTorrent (Transmission). <em>Fichiers</em> : fichiers récents GNOME, corbeille, vignettes du bureau.</td></tr>
+  <tr><td><strong>Artefacts mémoire</strong></td><td>Une <em>image mémoire</em> (dump brut ou minidump Windows). <em>Description</em> : de l'image, processus (EPROCESS), modules, variables d'environnement, threads, jetons, handles, connexions réseau, callbacks du noyau, table des services système (SSDT), régions mémoire. <em>Chaînes</em> : URL, adresses e-mail, IPv4, chemins Windows, SID, secrets, adresses <code>.onion</code>. <em>Médias</em> retrouvés (images, sons, vidéos, PDF). <em>Binaires</em> : enregistrements $MFT, références de symboles (PDB), exécutables en mémoire.</td></tr>
+</table>
+<div class="box">
+  <strong>Les sauvegardes d'iPhone</strong>
+  Une sauvegarde d'iPhone trouvée dans le disque d'un ordinateur (<code>MobileSync/Backup</code>) devient <em>sa propre source</em> : l'arbre des fichiers du téléphone est reconstitué, et les traitements « Artefacts iOS », « Messageries », « Mail », « Navigateurs web » s'y appliquent comme à une extraction. Une sauvegarde <strong>chiffrée</strong> s'ouvre avec les secrets du cas ; sinon elle s'ouvre <em>verrouillée</em> et la fenêtre demande le mot de passe, comme pour un volume APFS chiffré.
+</div>
+
+<h3 id="art-lecture">9.4 Lire un tableau d'artefacts</h3>
+<figure><img src="images/43-arbre-artefacts.png" alt="L'arbre des artefacts"><figcaption>Figure 44 — L'arbre de l'onglet Artefacts : les marqueurs (« Tags »), puis une famille par plateforme (« Windows »), les messageries avec un nœud par application et par compte (« WhatsApp » : Compte, Conversations, Statuts, Contacts, Appels, Médias, Fichiers) et enfin les Notes. Les nombres sont ceux des lignes du cas.</figcaption></figure>
+<figure><img src="images/34-artefacts-prefetch.png" alt="Tableau d'un artefact"><figcaption>Figure 45 — Un tableau d'artefacts (ici « Fichiers Prefetch ») : ① l'onglet Artefacts, ② l'artefact choisi dans l'arbre, ③ le filtre du tableau, ④ l'en-tête d'une colonne (un clic trie, la flèche filtre), ⑤ le panneau « Détails » de la ligne choisie, avec ses propriétés et son origine. Les données sont fictives.</figcaption></figure>
+<ul>
+  <li>L'onglet <span class="btn">Artefacts</span> de gauche est un arbre : plateforme, famille, artefact, avec le nombre de lignes. Cliquer un artefact affiche son tableau au centre.</li>
+  <li>Le tableau est <strong>paginé depuis le cas</strong> (jamais chargé tout entier) : tri, filtre par colonne, recherche dans le tableau, export (« Exporter la liste »).</li>
+  <li>Le panneau du bas montre la <strong>ligne choisie</strong> : ses propriétés, <em>d'où elle vient</em> (la source, le fichier, l'emplacement dans le fichier : clé de registre, enregistrement, décalage) et un bouton « Afficher dans le File Browser » qui ouvre le fichier d'origine au bon endroit.</li>
+  <li>La date principale d'une ligne est celle que l'artefact porte (dernière exécution, visite, modification…) ; la colonne dit quelle base de temps elle a.</li>
+</ul>
+<figure><img src="images/35-artefacts-peripheriques.png" alt="Périphériques connectés"><figcaption>Figure 46 — Un autre artefact, « Périphériques connectés » (clés et disques USB vus par le système) : le panneau du bas détaille la ligne choisie, dates de première et de dernière connexion comprises.</figcaption></figure>
+
+<h3 id="art-batterie">9.5 La batterie d'un téléphone</h3>
+<p>« Artefacts iOS » et « Artefacts Android » lisent le <strong>niveau de batterie</strong> (un relevé à chaque point gagné ou perdu, tant que le téléphone l'a gardé) et les <strong>périodes de charge</strong> : début, fin, niveaux, et à quoi le téléphone était branché (chargeur, ordinateur…). Dans ces deux tables, l'onglet <span class="btn">Batterie</span> du panneau du bas les réunit sur un graphique, avec les déverrouillages, les arrêts et les démarrages.</p>
+<figure><img src="images/80-batterie.png" alt="Le graphique de la batterie d'un iPhone"><figcaption>Figure 47 — La batterie d'un iPhone, un jour donné (données inventées) : ① l'onglet Batterie, ② le niveau, avec le plus bas de la période affichée, ③ les recharges en fond vert (celle de la ligne choisie est encadrée), ④ quand le téléphone était déverrouillé, ⑤ ses arrêts et démarrages (un nombre quand ils sont trop proches), ⑥ la durée affichée, ⑦ la place de cette période dans l'ensemble. L'infobulle dit l'état du téléphone sous le pointeur.</figcaption></figure>
+<ul>
+  <li><strong>Se déplacer, zoomer</strong> : le graphique s'ouvre sur la journée de la ligne choisie. La molette zoome sous le pointeur ; glisser sur le graphique zoome sur la plage choisie ; un double-clic zoome ; la barre du bas, les boutons ‹ › et les flèches du clavier déplacent la période. De près, un cadenas marque chaque verrouillage et déverrouillage.</li>
+  <li><strong>En pointillés</strong> (« Sans relevé »), rien n'est connu entre deux relevés : le téléphone s'est éteint (l'heure de l'arrêt n'est souvent pas connue, il ne la note qu'au démarrage suivant), ou il n'a rien noté pendant plus d'une heure alors que le niveau changeait. L'infobulle dit lequel des deux.</li>
+  <li><strong>« Horloge douteuse »</strong> (la barre en haut du graphique) : les dates de cette période sont peut-être fausses, voir <a href="#timeline">« Les dates écrites par une horloge fausse »</a>. <strong>« Heures sautées »</strong> (en gris) : l'horloge a été remise à l'heure d'un coup ; ces heures n'ont pas existé pour le téléphone, il ne faut rien en conclure.</li>
+  <li><strong>Sur un Android</strong>, la période couverte varie : depuis l'avant-dernière pleine charge, avec précision ; un mois environ sur un Pixel ; les cycles précédents sur un Samsung ; sur un Huawei, une centaine de charges de plus, parfois bien plus anciennes, dont seuls le début et la fin sont connus ; une dizaine de jours, à un relevé par heure, avec Android 14 et plus. La colonne « Source des données » dit d'où vient chaque ligne. Un <strong>début</strong> ou une <strong>fin</strong> vide veut dire que l'enregistrement commence ou s'arrête alors que le téléphone était branché (un redémarrage, par exemple) : l'heure n'est pas connue, et l'infobulle montre « … ». Un début de charge quelques secondes après un démarrage est l'heure notée par le téléphone : il était peut-être déjà branché. L'heure d'un arrêt ou d'un démarrage n'est parfois qu'approchée, et l'infobulle le dit : « arrêt, à cette heure <strong>ou plus tard</strong> » (la dernière sauvegarde du téléphone avant de s'éteindre), « démarrage, à cette heure <strong>ou plus tôt</strong> » (l'utilisateur n'a parfois ouvert ses données que quelques minutes après).</li>
+  <li><strong>Deux colonnes à lire avec la durée et la date</strong>, sur un Android. « Horloge déplacée de » : l'horloge a été changée pendant la charge ; la durée reste la vraie, elle n'est donc pas l'écart entre le début et la fin. « Datée par » : la date ne vient pas de l'horloge du téléphone à ce moment-là, mais d'une heure locale convertie avec son fuseau actuel (fausse si le téléphone était alors dans un autre), ou de l'heure qu'il a prise ensuite.</li>
+  <li><strong>« Alimentation inconnue (effacée) »</strong> : le téléphone a effacé l'enregistrement. Les heures de la charge sont encore lisibles, pas ce à quoi il était branché.</li>
+</ul>
+
+<!-- ============================================================ 10 -->
+<h2 id="communications">10. Courrier, messageries et téléphones</h2>
+
+<h3>Mail</h3>
+<p><span class="menu">Traitements › Web et communications › Mail</span> lit les clients de courrier présents : <strong>Thunderbird</strong> (messages, agenda, tâches, éléments supprimés, index des dossiers pour les messages absents de la boîte), <strong>Apple Mail</strong> (y compris sa base d'index, dernière ouverture, messages absents), <strong>Windows Live Mail</strong> et l'application <strong>Courrier de Windows</strong>. L'onglet Artefacts montre alors un nœud Mail : un arbre de comptes et de dossiers, la liste des messages, et le message lu en bas. Les fichiers de courrier isolés (<code>.eml</code>, <code>.msg</code>…) s'ouvrent un à un dans la visionneuse (chapitre 7).</p>
+<ul>
+  <li>Les messages s'affichent <strong>sans aucun contenu distant</strong> : images externes, feuilles de style, formulaires et liens ne sont ni chargés ni suivis ; seules les images intégrées au message sont dessinées. Le message est lu dans un cadre isolé, sans script.</li>
+  <li>Les <strong>pièces jointes</strong> sont les éléments incorporés du fichier de la boîte : un dossier par message, que l'on ouvre comme n'importe quel fichier (aperçu, hexadécimal…).</li>
+  <li>Les messages <strong>OpenPGP</strong> chiffrés ou signés : l'application utilise les clés du profil de messagerie et les phrases secrètes du cas ; une signature est vérifiée, un message déchiffré est affiché.</li>
+  <li>Le mot de passe principal de Thunderbird (NSS) et les identifiants enregistrés sont lus avec les secrets du cas.</li>
+</ul>
+
+<figure><img src="images/48-mail-message.png" alt="Mail : un message"><figcaption>Figure 48 — Un compte Thunderbird fictif : le profil et ses dossiers dans l'arbre, la liste des messages (pièces jointes, état, taille ; en orange, un message supprimé que le traitement a retrouvé) et, dessous, le message lu avec ses onglets Informations, HTML, Texte, En-têtes, Source et Pièces jointes.</figcaption></figure>
+<figure><img src="images/49-mail-pieces-jointes.png" alt="Mail : pièces jointes"><figcaption>Figure 49 — L'onglet « Pièces jointes » d'un message : nom, type, taille et Content-ID de chaque pièce ; choisir une pièce l'affiche à droite, « Extraire… » la copie hors du cas et « Voir dans le navigateur » ouvre la pièce dans le navigateur de fichiers.</figcaption></figure>
+<h3>Messageries instantanées</h3>
+<p><span class="menu">Traitements › Web et communications › Messageries</span> lit les bases locales des applications de messagerie, sur ordinateur et sur téléphone, et crée pour chaque <em>compte</em> un nœud dans l'arbre des artefacts : <strong>Conversations</strong>, <strong>Statuts</strong>, <strong>Contacts</strong>, <strong>Médias</strong>, <strong>Appels</strong>, <strong>Fichiers</strong> (les fichiers propres de l'application, classés : bases de données, préférences, journaux, médias, miniatures…).</p>
+<table>
+  <tr><th>Application</th><th>Ce qui est lu</th></tr>
+  <tr><td>WhatsApp</td><td>iPhone, Android, Mac, WhatsApp Desktop pour Windows : conversations, groupes et membres, messages (textes, médias, appels, réactions, citations), messages supprimés signalés, contacts et photos de profil, médias présents sur le support.</td></tr>
+  <tr><td>Signal</td><td>Signal Desktop : la base chiffrée est ouverte avec la clé que le trousseau de l'utilisateur donne (avec son mot de passe de session) ; messages, réactions, citations, modifications, accusés, appels, pièces jointes chiffrées.</td></tr>
+  <tr><td>Telegram</td><td>La base du client macOS.</td></tr>
+  <tr><td>Skype</td><td>Skype classique, Skype pour Windows 10, Skype pour ordinateur.</td></tr>
+  <tr><td>Discord, Slack, Microsoft Teams, Zoom, Mattermost</td><td>Discord et Slack de bureau (et Slack dans Firefox), Zoom pour macOS (discussion des réunions), Mattermost sur iPhone (un cas par serveur), Teams.</td></tr>
+  <tr><td>Messenger</td><td>La boîte locale de l'application sur iPhone (et la copie de l'application Facebook), avec ses réactions, pièces jointes et les conversations chiffrées de bout en bout.</td></tr>
+  <tr><td>Airbnb</td><td>Les messages entre voyageurs et hôtes d'un iPhone.</td></tr>
+</table>
+<figure><img src="images/45-messagerie-conversations.png" alt="Liste des conversations"><figcaption>Figure 50 — Les conversations d'un compte (ici WhatsApp, données fictives) : nom, identifiant, type, nombre de messages, dernier message, création et état.</figcaption></figure>
+<figure><img src="images/44-messagerie-conversation.png" alt="Une conversation"><figcaption>Figure 51 — Une conversation dessinée comme dans l'application : messages reçus à gauche, envoyés à droite, citation, réaction (👍), accusé de réception, message modifié (« Modifié (1 version antérieure) »), pièce jointe dont le fichier n'est pas sur le support (« Photo non disponible ») et message supprimé. Toutes les heures sont en UTC.</figcaption></figure>
+<p>Dans une conversation, chaque message montre l'expéditeur, la date, le texte, le <em>type</em> (texte, image, vidéo, appel, message supprimé…), les réactions, la citation à laquelle il répond, l'historique des modifications et les accusés de lecture quand l'application les garde. Les fichiers joints sont <strong>présents</strong> (rattachés au fichier de la preuve) ou <strong>absents</strong> (la base nomme le fichier, le support ne l'a pas). Une conversation s'ouvre depuis la vue des marqueurs <em>sur le message</em>.</p>
+<div class="box warn">
+  <strong>Les applications restent indépendantes</strong>
+  L'application ne rapproche jamais deux messageries ni deux artefacts : un contact de WhatsApp et un contact de Skype ne sont pas fusionnés, même s'ils portent le même nom. Chaque lecteur ne dit que ce que sa propre base dit.
+</div>
+
+<h3>Extractions mobiles</h3>
+<p><span class="menu">Traitements › Web et communications › Extractions mobiles</span> lit les applications <em>du système</em> du téléphone — Messages (SMS, iMessage, Messages de Google), avec le carnet d'adresses pour nommer les numéros, et le journal d'appels. Ces résultats ont leur propre nœud (« Extractions mobiles ») et ne se mélangent pas à ceux des messageries.</p>
+
+<!-- ============================================================ 11 -->
+<h2 id="recherche">11. La recherche</h2>
+<p>Trois outils complémentaires. Les recherches lancées sont <strong>enregistrées</strong> dans l'onglet <span class="btn">Recherche</span> de gauche : on les rouvre sans les relancer.</p>
+
+<h3>Recherche simple : dans les octets</h3>
+<p><span class="menu">Recherche › Recherche simple</span> cherche un <em>texte</em> (dans chacun des codages cochés : UTF-8, UTF-16, Latin-1…) ou des <em>octets</em> (hexadécimal) dans les octets bruts des sources choisies — y compris l'espace non alloué, les restes de fichiers supprimés et les espaces de fichiers (<em>slack</em>). Chaque résultat se montre dans une vue hexadécimale à l'endroit exact, avec le fichier ou l'enregistrement auquel l'emplacement appartient.</p>
+<ul>
+  <li>L'onglet <em>Texte</em> ou l'onglet <em>Hexadécimal</em>, la case « Respecter la casse », les <em>encodages</em> à essayer, les <em>sources à parcourir</em> (chaque octet des sources cochées est lu, qu'il appartienne à un fichier ou non), puis <span class="btn">Rechercher</span>.</li>
+  <li>Un résultat situé dans un volume inventorié est rattaché à son fichier (« Aller au fichier », « Étiqueter le fichier ») ; un résultat hors de tout fichier (espace non alloué) n'a pas de fichier connu.</li>
+  <li>La recherche s'arrête à 100 000 résultats (elle le dit). Les volumes BitLocker restés verrouillés ne sont pas parcourus : la fenêtre les nomme (ajoutez leur clé aux secrets du cas).</li>
+</ul>
+<figure><img src="images/22-recherche-simple.png" alt="Recherche simple"><figcaption>Figure 52 — La recherche simple : texte ou octets, codages, sources.</figcaption></figure>
+
+<h3>Recherche avancée : dans le contenu indexé</h3>
+<p><span class="menu">Recherche › Recherche avancée</span> interroge l'<em>index de contenu</em> construit par « Recherche › Indexer le contenu » : le <strong>texte</strong> des documents, PDF, courriers, messages et artefacts (et le texte lu par l'OCR). Les résultats sont des <em>éléments</em> (un fichier, un message, une ligne d'artefact) avec leur nombre de correspondances ; l'onglet « Correspondances » montre les passages trouvés dans l'élément choisi (on passe de l'un à l'autre, et on charge les suivants s'il y en a beaucoup). Avec l'index, la fenêtre ne propose que les familles qu'il contient, et seuls les éléments où il trouve un terme sont relus ; en décochant « Utiliser l'index », tout est proposé et lu. Le résultat indique si l'index a servi (« avec l'index » / « sans index ») et si des FSEvents du cas n'ont pas été lus. Un résultat s'ouvre là où il se trouve (« Ouvrir là où il se trouve ») et s'étiquette (« Étiqueter l'élément »).</p>
+<figure><img src="images/23-recherche-avancee.png" alt="Recherche avancée"><figcaption>Figure 53 — La recherche avancée, fondée sur l'index de contenu (vide tant que « Indexer le contenu » n'a pas été lancé).</figcaption></figure>
+<div class="box">
+  <strong>L'index indique ce qui lui manque</strong>
+  La barre d'état affiche « Index : rien à indexer » ou ce qu'il reste à indexer par source. Quand un traitement ajoute des résultats (des messages, un nouveau courrier), l'index est complété par une nouvelle exécution de « Indexer le contenu ».
+</div>
+
+<h3>Filtres de colonnes</h3>
+<p>Dans les listes de fichiers, le filtre de l'en-tête de colonne est le moyen le plus rapide de réduire un affichage (par type, par taille, par date, par base de hashs…). Un filtre actif est signalé dans l'en-tête de sa colonne.</p>
+<figure><img src="images/36-filtre-de-colonne.png" alt="Filtre de colonne"><figcaption>Figure 54 — Le filtre d'une colonne : ① la flèche de l'en-tête l'ouvre, ② la fenêtre propose, selon le type de la colonne, un intervalle (ici « Taille » : min., max., unité), une liste de valeurs à cocher ou un texte ; « NON » inverse le filtre, « Effacer » le retire.</figcaption></figure>
+<figure><img src="images/37-menu-contextuel.png" alt="Menu contextuel"><figcaption>Figure 55 — Le menu du clic droit sur un fichier : Marqueurs, Exporter la liste, Notes, puis les traitements applicables à la sélection.</figcaption></figure>
+
+<!-- ============================================================ 12 -->
+<h2 id="timeline">12. La Timeline</h2>
+<p>L'onglet <strong>Timeline</strong>, à côté de Sources, Artefacts et Recherche, réunit <strong>toutes les dates du cas</strong> — fichiers, artefacts, courriers, messages — sur un même axe. Un élément y figure <em>une fois par date</em> : un fichier a jusqu'à trois événements (création, modification, accès).</p>
+<p>La première fois, l'onglet propose de <strong>préparer</strong> la Timeline : les dates déjà dans le cas sont réunies dans un index à côté de lui (<code>.timeline</code>), aucune source n'est relue. Elle se met ensuite à jour d'elle-même après un parcours de volume ou un traitement. Ce fichier peut être supprimé ou oublié dans une copie du cas : il se prépare de nouveau.</p>
+<figure><img src="images/76-timeline.png" alt="L'onglet Timeline"><figcaption>Figure 56 — La Timeline (données inventées) : ① ce qui est affiché (sources, catégories, utilisateurs, étiquettes) avec le nombre d'événements de chacun, ② la période, ③ les trois formes du graphique, ④ le graphique, ⑤ les événements de la période, ⑥ l'événement choisi : sa date telle qu'enregistrée, puis l'élément dont il vient.</figcaption></figure>
+<h3>Se déplacer dans le temps</h3>
+<ul>
+  <li><strong>Glisser</strong> sur le graphique choisit une période : le tableau se limite à elle, et ses poignées l'ajustent. « Zoomer » en fait la période affichée ; un double-clic sur une barre y entre directement. Au clavier, les flèches choisissent, <kbd>Entrée</kbd> entre.</li>
+  <li>« 24 h », « 7 jours » et « 30 jours » comptent <em>jusqu'à la fin de la période affichée</em>, pas jusqu'à aujourd'hui.</li>
+  <li>« Regrouper » règle la durée d'une barre (« Auto » suit le zoom), et « Fuseau » celui de l'axe et des dates. Changer de fuseau ne change aucune date du cas.</li>
+</ul>
+<h3>Trois formes du graphique</h3>
+<p>L'<strong>histogramme global</strong> compte tous les événements ; l'<strong>histogramme empilé</strong> les partage par catégorie (un clic sur la légende en masque une, dans le graphique et dans le tableau) ; les <strong>pistes</strong> donnent une ligne à chaque catégorie, ou à chaque source, et montrent les événements un par un quand la période en compte peu. Le total est le même dans les trois.</p>
+<figure><img src="images/77-timeline-pistes.png" alt="La Timeline en pistes"><figcaption>Figure 57 — Les pistes : ① une ligne par catégorie, ② l'onglet « Contexte » du bas, tout ce que le cas a autour de l'événement choisi, quels que soient les filtres.</figcaption></figure>
+<h3>De la Timeline à la preuve, et retour</h3>
+<ul>
+  <li>Un double-clic (ou <span class="btn">Accéder à l'élément source</span>) ouvre l'élément <em>à sa place</em> : le fichier dans son dossier, la ligne dans son tableau, le message dans sa conversation. Revenir à l'onglet retrouve la Timeline telle qu'elle était.</li>
+  <li>Dans les autres onglets, le clic droit › <strong>« Afficher dans la Timeline »</strong> demande autour de quelle date de l'élément, et sur combien de temps.</li>
+  <li>« Étiqueter » pose le marqueur sur <em>l'élément</em> : il se voit partout où l'élément apparaît.</li>
+</ul>
+<figure><img src="images/78-timeline-autour.png" alt="Afficher dans la Timeline"><figcaption>Figure 58 — « Afficher dans la Timeline » sur un fichier : la date choisie, la durée de part et d'autre, toutes les sources ou la sienne ; « Créer une chronologie » l'enregistre au passage.</figcaption></figure>
+<h3>Chronologies enregistrées</h3>
+<p>« Nouvelle » garde sous un nom la période, les filtres, le fuseau et le graphique affichés. Les événements ne sont pas copiés : rouvrir une chronologie repose la même question au cas. Une chronologie ouverte puis changée est dite « modifiée », et l'application demande avant de l'abandonner pour une autre. Si une de ses sources n'est plus dans le cas, ou si la Timeline a été mise à jour depuis, c'est dit sous la liste.</p>
+<h3>Ce que valent les dates</h3>
+<div class="box">
+  <strong>Heures locales, dates à vérifier, éléments sans date</strong>
+  Une heure écrite <em>sans fuseau</em> (volumes FAT, certains artefacts) porte la mention <code>LT</code> : elle est placée comme si elle était dans le fuseau affiché, c'est une hypothèse. Une date nulle, illisible, antérieure à 1980 ou de plus d'un an dans le futur n'entre pas dans le graphique : elle est dans <strong>« Dates à vérifier »</strong>, avec sa raison. Les dates qui ne sont pas des faits passés (une expiration, un rappel à venir) et celles qu'un artefact ne fait que recopier d'un fichier n'y sont pas. Enfin, <strong>« État des sources »</strong> dit ce que la Timeline a de chaque source : une période vide ne prouve rien si le volume n'a pas été parcouru.
+</div>
+<h4>Les dates écrites par une horloge fausse</h4>
+<p>Un téléphone dont la batterie s'est vidée peut redémarrer à une fausse heure et la garder des jours : tout ce qu'il écrit alors est mal daté. Un téléphone et un Mac gardent la trace de leur horloge ; « Artefacts iOS », « Artefacts Android » et « Artefacts macOS » la lisent (<strong>« Changements d'horloge »</strong>). Pour un Android, la table dit aussi si l'horloge a été réglée, probablement, à la main ou par le réseau. Partout dans l'application — fichiers, artefacts, messages envoyés, Timeline —, une date que l'appareil a écrite pendant que son horloge était douteuse est <span style="color:#8a5c00">⚠ dans une autre couleur</span>. <strong>La date elle-même n'est jamais changée.</strong></p>
+<figure><img src="images/79-timeline-horloge.png" alt="Des dates peut-être fausses dans la Timeline"><figcaption>Figure 59 — Un téléphone dont l'horloge retardait de quatre jours (données inventées) : ① la période douteuse sur le graphique (le vide qui la suit ne veut pas dire que le téléphone était éteint : son horloge a sauté ces quatre jours), ② une date peut-être fausse, ③ la raison, et l'heure réelle probable quand elle peut être calculée.</figcaption></figure>
+<ul>
+  <li>Le pointeur sur la date donne la raison ; elle est écrite en entier dans les détails de l'élément.</li>
+  <li>Une horloge remise en arrière donne <strong>deux fois les mêmes heures</strong>, une fois juste et une fois fausse. Rien ne dit alors laquelle des deux a daté l'élément : l'application donne les deux possibilités.</li>
+  <li>Un message <strong>reçu</strong> et un courrier ne sont pas marqués : leur heure est celle de l'expéditeur ou du serveur, pas celle de l'appareil. Un message envoyé au téléphone pendant qu'il était éteint porte donc la bonne heure, même s'il est arrivé des jours plus tard.</li>
+  <li>À l'inverse, une date marquée peut être juste quand elle vient d'ailleurs : une photo prise avec un autre appareil, un fichier copié avec ses dates.</li>
+  <li>L'absence de marque n'est pas une preuve : ces journaux ne remontent qu'à quelques mois ou quelques années (quelques jours ou quelques semaines sur un Android), et les autres systèmes (Windows, Linux) ne sont pas couverts.</li>
+</ul>
+<p>« Exporter » écrit les événements de la liste (ou, par le clic droit, la sélection) avec leur date affichée, leur date UTC, leur date telle qu'enregistrée et leur précision. Un fichier <code>.manifest.json</code> note à côté la période, les filtres et le fuseau.</p>
+
+<!-- ============================================================ 13 -->
+<h2 id="marqueurs">13. Marqueurs et notes</h2>
+
+<h3>Les marqueurs (étiquettes)</h3>
+<p><span class="menu">Source › Gérer les marqueurs</span> définit les étiquettes du cas : un nom et une couleur (« À examiner », « Pertinent », « Confidentiel »…).</p>
+<figure><img src="images/07-marqueurs.png" alt="Gérer les marqueurs"><figcaption>Figure 60 — La gestion des marqueurs.</figcaption></figure>
+<figure><img src="images/38-etiqueter.png" alt="Poser un marqueur sur un fichier"><figcaption>Figure 61 — Poser des marqueurs sur un fichier : le clic droit › « Marqueurs » ouvre la liste des marqueurs du cas, à cocher ; on peut en créer un (nom et couleur) et l'appliquer d'un coup.</figcaption></figure>
+<ul>
+  <li>On pose un marqueur par le clic droit : <em>Marqueurs</em> sur un <strong>fichier</strong> ou une <strong>source</strong> (« Marquer N éléments » sur une sélection), <em>Étiqueter</em> sur une <strong>ligne d'artefact</strong>, <em>Étiqueter le message</em> sur un <strong>message</strong> de courrier ou de messagerie, <em>Étiqueter le fichier</em> ou <em>Étiqueter l'élément</em> sur un résultat de recherche. Une pastille colorée apparaît dans le tableau.</li>
+  <li>Un marqueur est attaché à <em>ce qui identifie</em> l'élément — son adresse dans le volume, son fichier et sa ligne dans la base — jamais à un numéro interne : <strong>il suit l'élément</strong> quand un traitement est relancé.</li>
+  <li>Supprimer un marqueur le retire de tout ce qu'il marquait ; recréé plus tard sous le même nom, il ne marque plus rien.</li>
+  <li>Dans l'onglet Artefacts, les entrées de marqueurs ouvrent la <strong>vue des marqueurs</strong> : tout ce qui porte l'étiquette, avec son <em>origine</em> (fichier, courrier, message, artefact), et — en bas — le même panneau que dans sa propre vue : le message tel qu'il est dessiné dans le fil, la ligne et son origine. Un double-clic ouvre l'élément <em>à sa place</em> dans son volume ou sa conversation.</li>
+</ul>
+<figure><img src="images/46-vue-des-marqueurs.png" alt="Vue des marqueurs"><figcaption>Figure 62 — La vue des marqueurs (ici « Pertinent ») : un fichier, une ligne d'artefact et un message de messagerie portent la même étiquette ; la colonne « Origine » dit d'où chaque élément vient et le panneau du bas montre l'élément choisi comme dans sa propre vue.</figcaption></figure>
+
+<h3>Les notes</h3>
+<p>Sur une source, un fichier ou un dossier, on peut ajouter des <strong>notes</strong> libres (clic droit › « Notes »). La vue « Notes » de l'onglet Artefacts les rassemble ; elles accompagnent le cas.</p>
+<figure><img src="images/40-notes.png" alt="Notes sur un fichier"><figcaption>Figure 63 — Les notes d'un fichier : une zone de saisie et « Ajouter » ; les notes déjà écrites sont listées au-dessus.</figcaption></figure>
+
+<!-- ============================================================ 14 -->
+<h2 id="hashs">14. Les bases de hashs</h2>
+<p>Une <strong>base de hashs</strong> est une liste d'empreintes de fichiers connus : fichiers du système et des logiciels courants (<em>non pertinents</em>), ou fichiers déjà identifiés comme <em>notables</em>. <span class="menu">Outils › Bases de hashs</span> gère les bases de l'application ; les comparer aux fichiers d'un cas se fait avec le traitement « Comparaison de hash ».</p>
+<figure><img src="images/06-bases-de-hashs.png" alt="Bases de hashs"><figcaption>Figure 64 — Les bases de hashs (exemples fictifs) : nom, catégorie, algorithmes, nombre d'entrées, dates.</figcaption></figure>
+<figure><img src="images/68-nouvelle-base-de-hashs.png" alt="Nouvelle base de hashs"><figcaption>Figure 65 — « Nouvelle base » : un nom, une catégorie (notable, non pertinent…), l'algorithme de la base et, au choix, un second algorithme.</figcaption></figure>
+<ul>
+  <li><strong>Importer</strong> une base : CSV, listes d'empreintes, bases d'autres outils ; l'application analyse le fichier (colonnes, algorithmes) et vous laisse choisir les colonnes à importer. Une base porte <em>un ou deux</em> algorithmes, jamais mélangés avec d'autres.</li>
+  <li><strong>Catégories</strong> : <em>Notable</em>, <em>Non pertinent</em>, <em>Sans catégorie</em>. La comparaison marque chaque fichier avec les bases où il figure et leur catégorie (colonnes « Set de hash » et « Catégorie de hash »), ce qui permet de filtrer les fichiers connus et sans intérêt, ou de mettre en avant les notables.</li>
+  <li><strong>Nouvelle base</strong>, <strong>Modifier</strong>, <strong>Importer</strong>, <strong>Exporter</strong>, <strong>Supprimer</strong> (définitif : exportez d'abord pour garder une copie), et <strong>Ajouter une empreinte</strong> à la main. Depuis la liste des fichiers, « Ajouter les hashs à une base de hashs » verse les empreintes de la sélection dans une base.</li>
+  <li>Les <strong>bases d'empreintes perceptuelles</strong> (menu Outils) fonctionnent de même, mais une comparaison trouve les images <em>proches</em> (même recadrées ou retournées), pas seulement identiques.</li>
+</ul>
+
+<!-- ============================================================ 15 -->
+<h2 id="carving">15. Récupérer des fichiers (carving)</h2>
+<p>Quand le système de fichiers est détruit, formaté ou illisible, on peut tout de même retrouver des fichiers en cherchant dans les octets bruts <em>leur propre structure</em>. <span class="menu">Source › Récupérer des fichiers (carving)</span> lance cette recherche.</p>
+<figure><img src="images/11-carving.png" alt="Récupérer des fichiers (carving)"><figcaption>Figure 66 — Le carving : les types de fichiers à chercher, par catégorie, et les volumes à traiter.</figcaption></figure>
+<figure><img src="images/73-carving-progression.png" alt="Carving en cours"><figcaption>Figure 67 — Le carving en cours : phase (recherche des en-têtes puis validation), pourcentage, fichiers récupérés et volume en cours.</figcaption></figure>
+<ol class="steps">
+  <li>Cochez les <strong>types de fichiers à chercher</strong> (par catégorie comme dans les filtres du navigateur de fichiers : images, documents, archives, audio, vidéo, courrier, base de données, exécutables, éléments internes de Windows, registre…). Moins de types = plus rapide.</li>
+  <li>Cochez les <strong>disques, partitions et volumes</strong> à traiter (même ceux dont le système de fichiers est illisible).</li>
+  <li><span class="btn">Lancer</span>. Une fenêtre montre la progression et le nombre de fichiers récupérés.</li>
+</ol>
+<p>Rien n'est écrit : le volume apparaît ensuite avec un dossier <code>[carving]</code>, un sous-dossier par type, chaque fichier nommé par sa <em>position</em> dans la source. Il se parcourt, s'affiche et se traite comme n'importe quel autre. Un nouveau passage remplace le précédent du même volume.</p>
+<div class="box">
+  <strong>Ce qui est retrouvé — et ce qui ne l'est pas</strong>
+  Un fichier n'est retenu que si sa <em>structure s'étend jusqu'à sa fin</em> (les segments d'un JPEG jusqu'à son marqueur de fin, les blocs d'un PNG, le répertoire central d'un ZIP…) : une simple signature ne suffit pas. Seuls les fichiers <strong>contigus</strong> sont retrouvés : un fichier dont les morceaux sont dispersés sur le disque (ce que font les systèmes de fichiers quand il y en a beaucoup) n'est retrouvé en entier que s'il tient dans un seul morceau. Le <em>carving</em> donne peu de fichiers sur un disque très fragmenté, c'est normal.
+</div>
+<p>Les types gérés comprennent notamment : JPEG, PNG, GIF, BMP, TIFF/RAW (CR2…), PSD, ICO, HEIC ; PDF, documents Word/Excel/PowerPoint (anciens et OOXML), OpenDocument, RTF, PostScript, HTML, EPUB ; ZIP (y compris Zip64), JAR, APK, gzip, tar, 7-Zip, RAR, bzip2, xz ; WAV, MP3, Ogg, M4A, AU ; AVI, MP4, MOV, 3GP, Matroska, WebM ; courriers Outlook (MSG) ; SQLite ; ELF, exécutables et bibliothèques Windows (PE) ; <strong>journaux d'événements Windows (.evtx), raccourcis (.lnk) et ruches du registre</strong>.</p>
+
+<!-- ============================================================ 16 -->
+<h2 id="acquisition">16. Créer une image disque</h2>
+<p><span class="menu">Fichier › Créer une image disque</span> copie un disque ou un volume <em>physique</em> dans un fichier d'image, pour pouvoir l'examiner ensuite sans toucher au support (et le rendre).</p>
+<figure><img src="images/25-creer-une-image.png" alt="Créer une image disque"><figcaption>Figure 68 — « Créer une image disque » : une fois le support choisi (ici une clé USB fictive), le formulaire de copie. Le choix du support montre d'abord la liste des disques et volumes ; un élément grisé n'a pas pu être lu en brut.</figcaption></figure>
+<ol class="steps">
+  <li><strong>Source</strong> : choisissez le disque physique ou la partition à copier (modèle et numéro de série sont affichés). Un élément grisé n'a pas pu être lu en brut (disque occupé, ou « accès complet au disque » non accordé : voir 2.3).</li>
+  <li><strong>Destination</strong> (bouton « Parcourir… ») et <strong>Format</strong> : <em>DD/RAW</em> (copie brute) ou <em>E01</em> ; la <strong>compression</strong> (Aucune, Rapide, Optimale) ne se choisit que pour E01. Si le fichier de destination existe déjà, l'application en crée un nouveau (<code> (2)</code>) ; une destination qui désignerait la source (ou un lien vers elle) est refusée <em>avant</em> d'écrire un octet.</li>
+  <li><strong>Calcul des hash</strong> pendant la copie (cases <em>SHA-1</em> et <em>MD5</em>) et case <strong>Vérification</strong> : relecture complète de l'image à la fin, comparée à l'empreinte de la copie.</li>
+  <li><strong>Informations</strong> : opérateur, n° d'affaire, identifiant de la pièce, description, notes — elles accompagnent l'image et figurent au rapport.</li>
+  <li><span class="btn">Démarrer la copie</span>. La progression distingue la phase de copie et celle de vérification, donne le temps restant et compte les secteurs <em>illisibles</em> (remplacés par des zéros).</li>
+</ol>
+<p>À la fin, un <strong>rapport d'acquisition</strong> est écrit à côté de l'image (support, dates, empreintes, secteurs illisibles) ; il peut être joint au dossier. On peut ensuite ajouter l'image au cas d'un clic. Une source peut aussi être <em>exportée en image disque</em> par le clic droit « Exporter en image disque » (même fenêtre). Quand la vérification d'une image E01 signale une différence, recoupez-la avec l'outil de vérification d'EWF avant de conclure à une corruption : l'image elle-même peut être saine.</p>
+
+<!-- ============================================================ 17 -->
+<h2 id="extraction">17. Extraire et exporter</h2>
+
+<h3>Exporter une liste</h3>
+<p>Les listes de fichiers et la table des partitions ont <strong>« Exporter la liste »</strong>. La fenêtre propose : le <em>format</em> (TSV, CSV, HTML, XML ou JSON) et la <em>notation</em> propre à l'export, les <em>dates</em> (comme dans le navigateur, ou ISO 8601 avec « Z » pour l'UTC), les <em>tailles</em> (comme dans le navigateur, ou en octets), les <em>colonnes</em> à écrire, la ligne d'en-têtes, l'indentation des noms selon la profondeur (dans la vue récursive) et le découpage en plusieurs fichiers numérotés (nombre de lignes par fichier). En TSV et en CSV, un texte de plusieurs lignes reste entier dans sa cellule, et une valeur qu'un tableur prendrait pour une formule (elle commence par <code>=</code>, <code>+</code>, <code>-</code> ou <code>@</code>) est précédée d'une apostrophe. On peut <strong>copier</strong> la liste dans le presse-papiers (dans la limite d'un nombre de lignes et d'une quantité de texte) ou l'<strong>enregistrer</strong> dans un <em>nouveau</em> fichier. L'export reflète le <em>filtre et le tri</em> courants. Si la liste change pendant l'export (un traitement y écrit) ou si l'écriture échoue (disque plein), la fenêtre le dit et nomme le fichier resté incomplet.</p>
+<figure><img src="images/39-exporter-la-liste.png" alt="Exporter la liste"><figcaption>Figure 69 — La fenêtre « Exporter la liste » : format (TSV, CSV, page HTML, XML, JSON), notation des dates et des tailles, colonnes à écrire, ligne d'en-têtes, découpage en fichiers ; « Copier » ou « Enregistrer… ».</figcaption></figure>
+
+<h3>Extraire des fichiers</h3>
+<p><span class="menu">Traitements › Extraction des fichiers</span> copie des fichiers hors du cas (le bouton « Extraire » de la liste de fichiers y mène aussi). Comme les autres traitements, elle se lance sur des sources cochées. La fenêtre propose :</p>
+<ul>
+  <li><strong>Exporter vers</strong> : <em>un dossier</em>, <em>une archive ZIP</em> ou <em>une archive 7z</em> (une seule archive pour toute l'extraction) ;</li>
+  <li>le <strong>dossier de destination</strong> (bouton « Choisir ») ;</li>
+  <li>l'<strong>arborescence</strong> : <em>chemin complet depuis la racine du volume</em>, ou <em>aucune</em> (tous les fichiers à plat dans le dossier de destination) ;</li>
+  <li><strong>Inclure les fichiers supprimés</strong> et <strong>inclure les éléments des fichiers</strong> (flux de données alternatifs, forks, contenu des archives incluses au cas) — cochés par défaut ;</li>
+  <li>les <strong>hash calculés pendant la copie</strong> : Hash 1, Hash 2 ou les deux.</li>
+</ul>
+<figure><img src="images/24-extraction.png" alt="Extraction des fichiers"><figcaption>Figure 70 — L'extraction des fichiers : destination et format, arborescence, fichiers supprimés et éléments inclus, hash calculés pendant la copie, sources.</figcaption></figure>
+<ul>
+  <li>L'arborescence d'origine est reproduite ; avec plusieurs sources, chacune va dans un dossier à son nom.</li>
+  <li>Les noms sont <strong>rendus valides sur tout système</strong> (le nom d'origine figure dans le rapport) ; <strong>un fichier n'en écrase jamais un autre</strong>.</li>
+  <li>Les <strong>zones illisibles</strong> sont remplies de zéros <em>et signalées</em>.</li>
+  <li>Les dates de création, de modification et d'accès sont <strong>restaurées</strong> quand le système de destination le permet (dans une archive, elles sont gardées dans les entrées).</li>
+  <li>Un <strong>rapport CSV</strong> est écrit dans le dossier de destination (à côté de l'archive pour un ZIP ou un 7z) : chemin d'origine, adresse, dates, attributs, hash et statut de chaque fichier. Ses empreintes permettent de prouver que la copie est identique à l'original.</li>
+</ul>
+
+<h3>Autres écritures</h3>
+<p>Le rapport d'une acquisition, les bases de hashs exportées, la liste des mots de passe du trousseau, les listes exportées : tous sont des <em>fichiers neufs</em>, hors des sources. Une destination qui se trouve sur la preuve est refusée : dans un dossier ajouté au cas, dans celui d'une extraction de téléphone (Cellebrite, GrayKey) ou sur un disque examiné.</p>
+
+<!-- ============================================================ 18 -->
+<h2 id="depannage">18. Questions fréquentes et dépannage</h2>
+
+<h4>« Système de fichiers non reconnu » sur le disque de mon Mac</h4>
+<p>Voir l'encadré du chapitre 2.3 : le disque de démarrage ne peut pas être lu en brut (protection SIP). Ce n'est pas une erreur de l'application. Examinez un autre disque, ou acquérez d'abord une image.</p>
+
+<h4>Le volume dit qu'il est verrouillé</h4>
+<p>Il est chiffré (BitLocker, APFS, LUKS, sauvegarde d'iPhone) et aucun secret du cas ne l'ouvre. Ajoutez le mot de passe ou la clé de récupération dans <span class="menu">Source › Secrets du cas</span> : l'application réessaie sans que vous ayez à rouvrir quoi que ce soit.</p>
+
+<h4>Les vidéos n'ont pas d'image / l'OCR est grisé</h4>
+<p>Le programme auxiliaire ou son moteur manque. Vérifiez que <code>forensics-media-helper</code> et <code>media/</code> (vidéo), <code>forensics-ocr-helper</code> et <code>ocr/</code> (OCR) sont à côté du programme (2.2). Sous Linux, lancez l'application avec <code>forensics.sh</code>.</p>
+
+<h4>« La reconnaissance de texte (OCR) ne démarre pas »</h4>
+<p>« Indexer le contenu » essaie le moteur avant de commencer et n'indexe rien s'il ne démarre pas : la raison est dans le message (fichier de langue manquant, programme bloqué par un antivirus…). Décochez la case OCR pour indexer le reste, ou corrigez la cause et relancez : les images seront alors lues.</p>
+
+<h4>Un artefact attendu n'apparaît pas</h4>
+<ul>
+  <li>Le traitement a-t-il été lancé <em>sur la bonne source</em> ? Les artefacts d'une sauvegarde d'iPhone se lancent depuis le nœud de la sauvegarde.</li>
+  <li>Le fichier est-il présent sur le support ? Un fichier absent de la preuve est signalé comme absent — l'application n'invente rien, et n'ira jamais le chercher en ligne.</li>
+  <li>Le fichier est-il chiffré ? Ajoutez le secret correspondant et relancez.</li>
+  <li>Des lignes absentes d'un tableau peuvent venir d'un <em>filtre</em> encore actif : effacez-le.</li>
+</ul>
+
+<h4>Une date me semble décalée de une ou deux heures</h4>
+<p>Vérifiez la base de la date (« UTC » ou « LT »), le fuseau d'affichage du cas, et le fuseau du poste examiné (6.5).</p>
+
+<h4>Le cas est « verrouillé » à l'ouverture</h4>
+<p>Il n'a pas été fermé proprement (une autre fenêtre, ou un arrêt brutal précédent). Réessayez d'abord : cela peut se résoudre tout seul après quelques instants. Sinon, « Forcer le déverrouillage » applique le journal d'écriture (WAL) du cas, qui contient les enregistrements déjà acceptés ; il est refusé tant qu'un autre programme utilise le cas (fermez d'abord l'autre instance). Le journal n'est supprimé que s'il est réellement abîmé, après copie des fichiers du cas à part.</p>
+
+<h4>Je n'arrive pas à ouvrir un cas créé avec une version plus récente</h4>
+<p>Le cas a été mis à jour par une version plus récente de l'application : il ne s'ouvre plus avec une plus ancienne. Utilisez la version qui l'a mis à jour, ou une plus récente. À l'inverse, un cas plus ancien s'ouvre après « Mettre à jour et ouvrir » (cette mise à jour est à sens unique : gardez une copie du dossier du cas si vous devez encore l'ouvrir avec l'ancienne version).</p>
+
+<h4>La liste d'un dossier énorme est lente</h4>
+<p>Au-delà de 2 000 lignes, la liste est fenêtrée et reste fluide ; pour des dossiers de plusieurs centaines de milliers d'entrées, laissez la première lecture se terminer (elle s'affiche par pages). Les vues récursives s'appuient sur la table du cas : l'inventaire du volume doit être terminé.</p>
+
+<h4>Où sont les fichiers du cas ?</h4>
+<p>Dans le <em>dossier des cas</em> des réglages, un dossier par cas : la base du cas (<code>.sqlite</code>), son journal, et les éléments propres au cas. Copiez ce dossier <em>entier</em> (application fermée) pour archiver ou transmettre un cas.</p>
+
+<!-- ============================================================ Annexes -->
+<h2 id="annexes">Annexes</h2>
+
+<h3>A. Formats d'images disque et de conteneurs</h3>
+<table>
+  <tr><th>Famille</th><th>Formats</th></tr>
+  <tr><td>Images d'acquisition</td><td>E01 / EWF (segmentées, compressées), AFF4, dd / raw (y compris segmentées)</td></tr>
+  <tr><td>Disques virtuels</td><td>VMDK (VMware), VHD, VHDX, VDI (VirtualBox), QCOW2 (QEMU) ; instantanés de machine virtuelle</td></tr>
+  <tr><td>Images Apple</td><td>DMG</td></tr>
+  <tr><td>Tables de partitions</td><td>GPT, MBR (dont partitions étendues), étiquettes de disque BSD, APFS (conteneur), LVM2</td></tr>
+  <tr><td>Chiffrement de volume</td><td>BitLocker, LUKS, APFS chiffré, sauvegarde d'iPhone chiffrée</td></tr>
+</table>
+
+<h3>B. Raccourcis et gestes</h3>
+<table>
+  <tr><th>Geste</th><th>Effet</th></tr>
+  <tr><td>Double-clic sur un dossier</td><td>L'ouvre</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Début</kbd> <kbd>Fin</kbd> <kbd>Page ↑/↓</kbd></td><td>Naviguer dans une liste</td></tr>
+  <tr><td><kbd>⇧</kbd>-clic · <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-clic</td><td>Sélection de plusieurs lignes</td></tr>
+  <tr><td>Clic droit</td><td>Menu contextuel de l'élément (étiqueter, noter, exporter, ajouter comme source, extraire…)</td></tr>
+  <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + molette (aperçu d'image)</td><td>Zoom</td></tr>
+  <tr><td><kbd>Espace</kbd> (lecteur)</td><td>Pause / reprise</td></tr>
+  <tr><td>Double-clic (liste de fichiers)</td><td>Ouvre un dossier ; sur un fichier qui en contient d'autres (archive…), affiche ses éléments</td></tr>
+  <tr><td>Glisser un séparateur</td><td>Régler la largeur de l'arbre ou la hauteur du panneau du bas</td></tr>
+  <tr><td>Glisser le bord d'une colonne</td><td>Régler sa largeur</td></tr>
+</table>
+
+<h3>C. Glossaire</h3>
+<dl class="terms">
+  <dt>Acquisition</dt><dd>La copie d'un support dans un fichier d'image, avec ses empreintes.</dd>
+  <dt>Artefact</dt><dd>Voir 1.2.</dd>
+  <dt>Carving</dt><dd>La récupération de fichiers par leur structure interne, sans système de fichiers.</dd>
+  <dt>Hash / empreinte</dt><dd>Un nombre calculé sur le contenu d'un fichier : deux fichiers identiques ont la même empreinte, deux fichiers différents en ont (presque toujours) une différente.</dd>
+  <dt>Image disque</dt><dd>Un fichier qui contient, octet par octet, le contenu d'un disque.</dd>
+  <dt>Inventaire</dt><dd>La première lecture d'un volume, qui range tous ses fichiers dans la table de fichiers du cas.</dd>
+  <dt>LT / UTC</dt><dd>Heure locale du poste examiné / temps universel coordonné.</dd>
+  <dt>Orphelin</dt><dd>Un fichier supprimé ou perdu dont le dossier parent n'existe plus.</dd>
+  <dt>Slack</dt><dd>L'espace situé entre la fin d'un fichier et la fin du dernier bloc qui lui est réservé.</dd>
+  <dt>SIP</dt><dd>La protection d'intégrité du système de macOS, qui interdit la lecture brute du disque de démarrage.</dd>
+  <dt>Trousseau (du cas)</dt><dd>La liste des mots de passe et clés que le cas retient pour ouvrir les supports protégés.</dd>
+  <dt>Volume</dt><dd>Un système de fichiers que l'on peut parcourir.</dd>
+</dl>
+
+<h3>D. À propos de l'application</h3>
+<p>Le menu « À propos de Forensics » donne le numéro de version et le commit de la construction. Le code est sous licence GPL-3.0 ou ultérieure ; les illustrations sont sous CC BY-SA 4.0 ; les licences des composants tiers sont dans <code>THIRD-PARTY-LICENSES.md</code>.</p>
+<figure><img src="images/10-a-propos.png" alt="À propos"><figcaption>Figure 71 — La fenêtre « À propos ».</figcaption></figure>
+
+</body>
+</html>

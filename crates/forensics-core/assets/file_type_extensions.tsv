@@ -1,0 +1,327 @@
+# Forensics' own file-type extension catalog (not X-Ways' -- see
+# typeid/mod.rs's module doc). One row per extension (or `=exact-filename`
+# for a file identified by name rather than extension, e.g. a registry
+# hive). Columns: extension, label, category. `category` is a short code,
+# translated in the UI (`fileTypeCategory.<code>`); `label` is a plain
+# technical name, shown verbatim like this project's other technical
+# strings (attribute names, resource types, ...). Comments start with `#`;
+# blank lines ignored. Extend freely -- this is not meant to be exhaustive.
+jpg	JPEG image	images
+jpeg	JPEG image	images
+jpe	JPEG image	images
+jfif	JPEG image	images
+png	PNG image	images
+gif	GIF image	images
+bmp	Windows Bitmap	images
+dib	Windows Bitmap	images
+tif	TIFF image	images
+tiff	TIFF image	images
+ico	Windows Icon	images
+cur	Windows Cursor	images
+webp	WebP image	images
+heic	HEIC image	images
+heif	HEIF image	images
+avif	AVIF image	images
+psd	Adobe Photoshop image	images
+psb	Adobe Photoshop large image	images
+pfi	PhotoFiltre image	images
+ai	Adobe Illustrator artwork	images
+svg	Scalable Vector Graphics	images
+eps	Encapsulated PostScript	images
+raw	Camera RAW image	images
+cr2	Canon RAW image	images
+cr3	Canon RAW image	images
+nef	Nikon RAW image	images
+arw	Sony RAW image	images
+dng	Digital Negative RAW image	images
+rw2	Panasonic RAW image	images
+orf	Olympus RAW image	images
+pdf	PDF document	documents
+doc	Word document (legacy)	documents
+docx	Word document	documents
+docm	Word document (macro-enabled)	documents
+dot	Word template (legacy)	documents
+dotx	Word template	documents
+rtf	Rich Text Format document	documents
+odt	OpenDocument text	documents
+ott	OpenDocument text template	documents
+wpd	WordPerfect document	documents
+pages	Apple Pages document	documents
+xls	Excel spreadsheet (legacy)	spreadsheets
+xlsx	Excel spreadsheet	spreadsheets
+xlsm	Excel spreadsheet (macro-enabled)	spreadsheets
+xlt	Excel template (legacy)	spreadsheets
+xltx	Excel template	spreadsheets
+ods	OpenDocument spreadsheet	spreadsheets
+ots	OpenDocument spreadsheet template	spreadsheets
+csv	Comma-separated values	spreadsheets
+numbers	Apple Numbers spreadsheet	spreadsheets
+ppt	PowerPoint presentation (legacy)	presentations
+pptx	PowerPoint presentation	presentations
+pptm	PowerPoint presentation (macro-enabled)	presentations
+pps	PowerPoint slideshow (legacy)	presentations
+ppsx	PowerPoint slideshow	presentations
+odp	OpenDocument presentation	presentations
+dotm	Word template (macro-enabled)	documents
+odm	OpenDocument master document	documents
+odg	OpenDocument drawing	documents
+otg	OpenDocument drawing template	documents
+odf	OpenDocument formula	documents
+odc	OpenDocument chart	documents
+sxw	OpenOffice.org 1.x text	documents
+stw	OpenOffice.org 1.x text template	documents
+sxd	OpenOffice.org 1.x drawing	documents
+pub	Publisher document	documents
+xps	XPS document	documents
+oxps	OpenXPS document	documents
+vsdx	Visio drawing	documents
+xlsb	Excel spreadsheet (binary)	spreadsheets
+xltm	Excel template (macro-enabled)	spreadsheets
+xlam	Excel add-in	spreadsheets
+sxc	OpenOffice.org 1.x spreadsheet	spreadsheets
+stc	OpenOffice.org 1.x spreadsheet template	spreadsheets
+pot	PowerPoint template (legacy)	presentations
+potx	PowerPoint template	presentations
+potm	PowerPoint template (macro-enabled)	presentations
+ppsm	PowerPoint slideshow (macro-enabled)	presentations
+otp	OpenDocument presentation template	presentations
+sxi	OpenOffice.org 1.x presentation	presentations
+sti	OpenOffice.org 1.x presentation template	presentations
+odb	OpenDocument database	database
+txt	Plain text	text
+log	Log file	text
+ini	INI configuration file	text
+cfg	Configuration file	text
+conf	Configuration file	text
+md	Markdown document	text
+rst	reStructuredText document	text
+xml	XML document	text
+json	JSON document	text
+yaml	YAML document	text
+yml	YAML document	text
+toml	TOML document	text
+html	HTML document	web
+htm	HTML document	web
+mht	MHTML web archive	web
+mhtml	MHTML web archive	web
+xhtml	XHTML document	web
+css	Cascading Style Sheet	web
+js	JavaScript source	source_code
+ts	TypeScript source	source_code
+mjs	JavaScript module source	source_code
+py	Python source	source_code
+rb	Ruby source	source_code
+php	PHP source	source_code
+java	Java source	source_code
+c	C source	source_code
+h	C/C++ header	source_code
+cpp	C++ source	source_code
+cs	C# source	source_code
+go	Go source	source_code
+rs	Rust source	source_code
+sh	Shell script	source_code
+bat	Windows batch script	source_code
+ps1	PowerShell script	source_code
+sql	SQL script	source_code
+zip	ZIP archive	archives
+jar	Java archive	archives
+war	Java web archive	archives
+apk	Android package	archives
+7z	7-Zip archive	archives
+rar	RAR archive	archives
+tar	TAR archive	archives
+gz	GZip-compressed file	archives
+tgz	GZip-compressed TAR archive	archives
+bz2	BZip2-compressed file	archives
+tbz2	BZip2-compressed TAR archive	archives
+xz	XZ-compressed file	archives
+txz	XZ-compressed TAR archive	archives
+lz4	LZ4-compressed file	archives
+zst	Zstandard-compressed file	archives
+cab	Windows Cabinet archive	archives
+ace	ACE archive	archives
+arj	ARJ archive	archives
+lha	LHA archive	archives
+mp3	MP3 audio	audio
+wav	WAVE audio	audio
+flac	FLAC audio	audio
+ogg	Ogg Vorbis audio	audio
+oga	Ogg audio	audio
+m4a	MPEG-4 audio	audio
+wma	Windows Media Audio	audio
+aac	Advanced Audio Coding	audio
+aiff	AIFF audio	audio
+mid	MIDI file	audio
+midi	MIDI file	audio
+opus	Opus audio	audio
+amr	Adaptive Multi-Rate audio	audio
+ra	RealAudio	audio
+mp4	MPEG-4 video	video
+m4v	MPEG-4 video	video
+mov	QuickTime video	video
+avi	AVI video	video
+mkv	Matroska video	video
+webm	WebM video	video
+wmv	Windows Media Video	video
+flv	Flash video	video
+3gp	3GPP video	video
+mpg	MPEG video	video
+mpeg	MPEG video	video
+mts	MPEG transport stream (AVCHD)	video
+m2ts	MPEG transport stream (AVCHD)	video
+vob	DVD Video Object	video
+swf	Adobe Flash movie	video
+eml	Email message	email
+msg	Outlook message	email
+pst	Outlook data file	email
+ost	Outlook offline data file	email
+mbox	Unix mailbox	email
+emlx	Apple Mail message	email
+vcf	vCard contact	email
+ics	iCalendar file	email
+db	Generic database file	database
+sqlite	SQLite database	database
+sqlite3	SQLite database	database
+db3	SQLite database	database
+mdb	Access database (legacy)	database
+accdb	Access database	database
+dbf	dBase database	database
+exe	Windows executable	executable
+dll	Windows dynamic library	executable
+sys	Windows driver	executable
+scr	Windows screensaver executable	executable
+com	DOS executable	executable
+msi	Windows installer package	executable
+elf	Linux/ELF executable	executable
+app	macOS application bundle	executable
+fon	Windows bitmap font (NE executable)	font
+mui	Windows MUI language resource	executable
+mun	Windows MUI resource (system)	executable
+winmd	Windows Runtime metadata	executable
+ocx	ActiveX control	executable
+cpl	Control Panel applet	executable
+drv	Windows driver (legacy)	executable
+efi	EFI executable	executable
+ax	DirectShow filter	executable
+dmg	Apple Disk Image	disk_image
+iso	ISO 9660 disk image	disk_image
+vhd	Virtual Hard Disk image	disk_image
+vhdx	Virtual Hard Disk image (v2)	disk_image
+vmdk	VMware disk image	disk_image
+img	Raw disk/media image	disk_image
+bin	Raw disk/media image	disk_image
+toast	Roxio disk image	disk_image
+wim	Windows Imaging (WIM) image	disk_image
+esd	Windows Electronic Software Download image (WIM)	disk_image
+swm	Split Windows Imaging (WIM) image	disk_image
+e01	EnCase / Expert Witness (EWF) image	disk_image
+vdi	VirtualBox disk image	disk_image
+qcow	QEMU disk image (QCOW)	disk_image
+qcow2	QEMU disk image (QCOW2)	disk_image
+nrg	Nero disk image	disk_image
+lnk	Windows shortcut	windows_system
+pf	Windows Prefetch file	windows_system
+evtx	Windows Event Log	windows_system
+evt	Windows Event Log (legacy)	windows_system
+job	Windows scheduled task (legacy)	windows_system
+url	Internet shortcut	windows_system
+cat	Windows security catalog	windows_system
+inf	Windows setup information	windows_system
+etl	Windows event trace log	windows_system
+cdf-ms	Windows component store data	windows_system
+reg	Registry export	registry
+hbin	Registry hive fragment	registry
+=ntuser.dat	Registry hive (user)	registry
+=usrclass.dat	Registry hive (user classes)	registry
+=sam	Registry hive (SAM)	registry
+=system	Registry hive (SYSTEM)	registry
+=software	Registry hive (SOFTWARE)	registry
+=security	Registry hive (SECURITY)	registry
+=default	Registry hive (DEFAULT)	registry
+=amcache.hve	Registry hive (Amcache)	registry
+=$upcase	NTFS upcase table ($UpCase)	windows_system
+=desktop.ini	Folder customization (desktop.ini)	windows_system
+=thumbs.db	Windows thumbnail cache (Thumbs.db)	windows_system
+=thumbcache_16.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_32.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_48.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_96.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_256.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_768.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_1024.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_1280.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_1920.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_2560.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_sr.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_wide.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_exif.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_wide_alternate.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_custom_stream.db	Windows Explorer thumbnail cache	windows_system
+=thumbcache_idx.db	Windows Explorer thumbnail cache index	windows_system
+=iconcache_16.db	Windows Explorer icon cache	windows_system
+=iconcache_32.db	Windows Explorer icon cache	windows_system
+=iconcache_48.db	Windows Explorer icon cache	windows_system
+=iconcache_96.db	Windows Explorer icon cache	windows_system
+=iconcache_256.db	Windows Explorer icon cache	windows_system
+=iconcache_768.db	Windows Explorer icon cache	windows_system
+=iconcache_1024.db	Windows Explorer icon cache	windows_system
+=iconcache_1280.db	Windows Explorer icon cache	windows_system
+=iconcache_1920.db	Windows Explorer icon cache	windows_system
+=iconcache_2560.db	Windows Explorer icon cache	windows_system
+=iconcache_sr.db	Windows Explorer icon cache	windows_system
+=iconcache_wide.db	Windows Explorer icon cache	windows_system
+=iconcache_exif.db	Windows Explorer icon cache	windows_system
+=iconcache_wide_alternate.db	Windows Explorer icon cache	windows_system
+=iconcache_custom_stream.db	Windows Explorer icon cache	windows_system
+=iconcache_idx.db	Windows Explorer icon cache index	windows_system
+epub	EPUB e-book	ebook
+mobi	Mobipocket e-book	ebook
+azw	Kindle e-book	ebook
+azw3	Kindle e-book (KF8)	ebook
+fb2	FictionBook e-book	ebook
+ttf	TrueType font	font
+otf	OpenType font	font
+woff	Web Open Font Format	font
+woff2	Web Open Font Format 2	font
+pgp	PGP-encrypted/signed data	crypto
+gpg	GPG-encrypted data	crypto
+asc	ASCII-armored PGP data	crypto
+p7s	PKCS#7 signature	crypto
+p7b	PKCS#7 certificates	crypto
+p7x	PKCS#7 signature (Windows app package)	crypto
+p12	PKCS#12 certificate store	crypto
+pfx	PKCS#12 certificate store	crypto
+crt	X.509 certificate	crypto
+cer	X.509 certificate	crypto
+pem	PEM-encoded certificate/key	crypto
+key	Cryptographic key file	crypto
+kdbx	KeePass database	crypto
+torrent	BitTorrent metainfo file	other
+dwg	AutoCAD drawing	other
+dxf	AutoCAD drawing exchange	other
+skp	SketchUp model	other
+blend	Blender project	other
+obj	3D object (Wavefront)	other
+stl	3D printable model	other
+plist	Property list	macos_system
+mobileconfig	Apple configuration profile	macos_system
+=.ds_store	Finder folder metadata (.DS_Store)	macos_system
+wps	Microsoft Works word processor document	documents
+wp	WordPerfect document (legacy)	documents
+wp5	WordPerfect document (5.x)	documents
+wp6	WordPerfect document (6+)	documents
+cwk	ClarisWorks / AppleWorks document	documents
+wks	Lotus 1-2-3 / Works spreadsheet (legacy)	spreadsheets
+wk1	Lotus 1-2-3 spreadsheet (release 2)	spreadsheets
+wk3	Lotus 1-2-3 spreadsheet (release 3)	spreadsheets
+wk4	Lotus 1-2-3 spreadsheet (release 4)	spreadsheets
+123	Lotus 1-2-3 spreadsheet (97/98)	spreadsheets
+xlr	Microsoft Works spreadsheet	spreadsheets
+wdb	Microsoft Works database	database
+sdw	StarWriter 5.x document	documents
+sgl	StarWriter 5.x glossary	documents
+sdc	StarCalc 5.x spreadsheet	spreadsheets
+sdd	StarImpress 5.x presentation	presentations
+sda	StarDraw 5.x drawing	documents
+sds	StarChart 5.x chart	documents
+smf	StarMath 5.x formula	documents

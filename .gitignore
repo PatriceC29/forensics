@@ -1,0 +1,44 @@
+/target
+/node_modules
+/ui/node_modules
+/ui/dist
+/src-tauri/target
+/src-tauri/gen
+
+# Tauri externalBin staging for `forensics-device-helper` (build-device-
+# helper-macos.sh) -- a per-machine/per-arch build artifact, not source.
+/src-tauri/binaries
+
+# The OCR engine staged for the bundle (prepare-ocr-*.sh/.cmd): Tesseract's
+# libraries and language data, build artefacts.
+/src-tauri/ocr/lib
+/src-tauri/ocr/tessdata
+
+# The video engine staged for the bundle (scripts/media/build-ffmpeg-unix.sh):
+# FFmpeg's build, its licence text and version, and the build's work folder.
+/src-tauri/media/lib
+/src-tauri/media/COPYING.LGPLv2.1
+/src-tauri/media/COPYING.dav1d
+/src-tauri/media/FFMPEG-VERSION.txt
+.DS_Store
+*.log
+.claude/
+
+# Reference material: local use only, never committed.
+/Examples
+
+# Test case files (case create/open manual testing) -- local use only,
+# never committed. Covers the SQLite main file plus its WAL sidecars
+# (case/schema.rs sets journal_mode=WAL).
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# A vendored crate built on its own (it is excluded from the workspace).
+/vendor/*/target
+/vendor/*/Cargo.lock
+
+# graphify knowledge graph (rebuilt on demand)
+graphify-out/
+/tools/symbol-tables/target/
+/docs/manuel/capture/node_modules

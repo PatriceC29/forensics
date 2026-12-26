@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Device I/O (hash/search/hex-view over a physical device) runs on a
+       background OS thread and keeps blocking on the privileged helper's
+       IPC responses for its whole duration -- observed to cost roughly an
+       extra 2 extra seconds per blocking read once the app loses focus,
+       consistent with App Nap coalescing/deferring the process's timers
+       and I/O completions while it isn't the frontmost app. None of that
+       work is idle or interactive-latency-insensitive, so App Nap's
+       assumptions don't apply here. -->
+  <key>LSAppNapIsDisabled</key>
+  <true/>
+</dict>
+</plist>

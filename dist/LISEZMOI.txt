@@ -1,0 +1,288 @@
+Forensics -- version de test (Windows x86_64, Linux x86_64, macOS arm64)
+
+Le numéro de version et le commit de la construction s'affichent dans « À propos ».
+Versions publiées : 0.2.0 (2026-12-26), 0.1.0 (2026-12-22).
+
+LANCER
+  Windows : forensics-desktop.exe
+  Linux   : ./forensics.sh (il indique à l'application ses dossiers ocr/ et media/)
+  macOS   : Forensics.app
+
+GARDER ENSEMBLE, dans le même dossier (ils sont déjà dans l'application sur macOS) :
+- forensics-device-helper : lit un disque physique, avec élévation (UAC sous Windows, pkexec sous Linux,
+  mot de passe administrateur sous macOS). Il n'est lancé que pour cela ;
+- forensics-ocr-helper et le dossier ocr : l'OCR de « Indexer le contenu » (Tesseract, français et anglais),
+  isolé dans un bac à sable sans accès aux fichiers ni au réseau. D'autres langues : déposer leur
+  .traineddata (tessdata_fast) dans ocr/tessdata ;
+- forensics-media-helper et le dossier media : images des vidéos et miniatures (FFmpeg, licence LGPL,
+  décodage seul, isolé dans un bac à sable ; il ne reçoit jamais le fichier, il demande à l'application
+  les plages d'octets dont il a besoin). Sans lui, les vidéos n'ont pas d'image
+  (media/COPYING.LGPLv2.1 : licence du moteur).
+
+PRÉREQUIS
+  Windows : Microsoft Edge WebView2 Runtime (présent sur Windows 11 et la plupart des Windows 10).
+            SmartScreen peut avertir (binaire non signé) : « Informations complémentaires » puis
+            « Exécuter quand même ».
+  Linux   : GTK 3 et WebKitGTK 4.1 (Ubuntu 22.04 ou plus récent : libgtk-3-0, libwebkit2gtk-4.1-0).
+            Construit pour x86_64 avec glibc 2.35 au plus ; pas encore confirmé sur une machine x86_64 réelle.
+  macOS   : l'application est signée ad hoc, sans notarisation. Au premier lancement, macOS la
+            bloque : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même » (macOS 14 et
+            avant : clic droit > Ouvrir), ou « xattr -dr com.apple.quarantine Forensics.app ».
+            Pour lire un disque physique, donner l'« Accès complet au disque » (Réglages Système >
+            Confidentialité et sécurité) à forensics-device-helper ; à redonner après chaque nouvelle version.
+
+DONNÉES
+  Un cas créé ou ouvert avec cette version passe en schéma v71 : les versions précédentes ne pourront
+  plus l'ouvrir.
+
+NOUVEAUTÉS depuis la version du 2026-12-25 (après-midi)
+- gros cas : filtrer, trier, chercher, lancer un traitement, réinitialiser une source ou ajouter un dossier ne bloque
+  plus l'affichage ; réinitialiser une source ne relit plus toute la table des messages pour chaque fichier ;
+- un traitement lancé juste après la fin d'un inventaire ou d'un autre traitement n'est plus refusé, et fermer le cas à
+  ce moment-là attend la fin de l'enregistrement ;
+- la première ouverture d'un gros cas d'une ancienne version peut demander plusieurs minutes : la fenêtre le dit, ne
+  pas fermer l'application ;
+- sécurité : un fichier JSON fabriqué exprès fermait l'application dès son affichage ; SQLite et les autres
+  bibliothèques sont à jour, celles qui n'étaient plus maintenues sont remplacées ;
+- messages S/MIME chiffrés en AES-GCM : déchiffrés avec les certificats du cas ;
+- ce qu'une lecture laisse de côté (limite de lignes atteinte, page abîmée) est dit pour davantage d'artefacts ;
+- étiquettes : recréer une étiquette supprimée ne lui rend plus ses anciennes marques ; dans la Timeline, une sélection
+  faite avant une mise à jour n'étiquette plus d'autres éléments (elle est refusée, avec un message) ;
+- le dossier d'une extraction Cellebrite UFED est refusé comme destination d'un export, comme les autres preuves ;
+- nombres et tailles écrits selon la langue choisie ; le rapport d'une acquisition donne sa durée en heures, minutes et
+  secondes.
+
+NOUVEAUTÉS depuis la version du 2026-12-25
+- blocage corrigé : dans un cas de plus de mille fichiers, la version du 2026-12-25 pouvait attendre sans fin
+  (arborescence, journal, fenêtre de comparaison de hash), le processeur occupé. Le cas n'est pas abîmé : l'ouvrir
+  avec cette version suffit ;
+- extractions Cellebrite UFED : un .ufd choisi par « Ajouter un fichier » ajoute son extraction, comme le .ufdx (il
+  était ajouté comme un simple fichier : le retirer du cas s'il y est resté) ; ce qu'il dit de l'appareil et de
+  l'extraction est dans les propriétés du volume, et le code du téléphone, quand il le donne, rejoint les secrets du cas.
+
+NOUVEAUTÉS depuis la version du 2026-12-23
+- OCR sous Windows : le moteur des versions portables précédentes ne démarrait pas ; relancer « Indexer le contenu »
+  avec l'OCR (les images n'avaient pas été lues). S'il ne démarre pas, l'indexation le dit avant de commencer, et
+  pourquoi ;
+- l'enregistrement du cas ne bloque plus l'affichage pendant un traitement (il le tenait 10 à 25 secondes toutes les
+  quelques minutes) ; dans un gros cas, la fin d'un inventaire et l'ouverture d'un volume prennent moins de temps ;
+- artefacts Android : niveau de batterie et périodes de charge, avec le même graphique que pour un iPhone (historique
+  du système, base de Google sur les Pixel, journaux et base de Samsung, bases de Huawei, Réglages d'Android 14 et
+  plus) ;
+- artefacts Android : changements d'horloge ; les dates que le téléphone a pu écrire avec une heure fausse sont
+  signalées, sans être modifiées (vérifié sur des téléphones virtuels, pas encore sur un vrai dont l'heure a changé) ;
+- extractions Cellebrite : le trousseau de l'iPhone est lu en entier (mots de passe, certificats, clés, contenu des
+  secrets binaires), et ses mots de passe rejoignent les secrets du cas ; les secrets d'un Android sont listés ;
+- extractions Cellebrite complètes (EXTRACTION_FFS.zip) : dates de création, de modification et d'accès du téléphone,
+  propriétaire, droits, classe de protection et attributs étendus lus dans metadata ; jusque-là la date
+  « Modifié » d'un iPhone était celle du dernier accès (le volume d'un cas existant est inventorié de nouveau,
+  une fois) ; les fichiers vus par l'outil et non copiés sont listés ;
+- un fichier lu en partie seulement (base SQLite abîmée, limite atteinte) est signalé à la fin du traitement, et nommé
+  dans le journal du cas avec ce qui manque ; la partie lisible est dans les résultats ;
+- tables d'artefacts : filtrer ou trier une colonne « Source », « Utilisateur » ou « Origine » propre à un artefact
+  porte bien sur elle, et non plus sur la colonne commune du même nom ; la ligne des filtres est toujours affichée
+  (le premier filtre ne fait plus descendre la table) ;
+- messageries : la liste des appels a sa partie « Détails » ;
+- export TSV et copie : les textes de plusieurs lignes restent entiers, les formules sont neutralisées comme en CSV ;
+- « Artefacts macOS » : « Tout sélectionner » laisse de côté les FSEvents, très volumineux (à cocher à part) ;
+- images PNG des applications d'un iPhone (format propre à Apple) : aperçu et miniatures.
+
+NOUVEAUTÉS depuis la version du 2026-12-16
+- nouvel onglet « Timeline » : toutes les dates du cas (fichiers, artefacts, courriers, messages) sur un même axe,
+  en histogramme, par catégorie ou en pistes ; retour à l'élément source, « Afficher dans la Timeline » depuis les
+  autres onglets, chronologies enregistrées, dates à vérifier à part ;
+- export des listes en CSV et en JSON, en plus de TSV, HTML et XML ;
+- « Indexer le contenu » et recherche avancée : les artefacts et les messages sont lus par l'index ; fichiers,
+  messages et artefacts se choisissent séparément (les fichiers peuvent être indexés plus tard) ; les journaux
+  volumineux (FSEvents de macOS) sont exclus par défaut ; la recherche avancée ne montre que ce que
+  l'index contient ; la progression est dite jusqu'au bout ;
+- menu « Traitements » rangé en sous-menus ;
+- gros cas : les tables d'artefacts de plusieurs millions de lignes s'ouvrent et se filtrent bien plus vite,
+  le fichier du cas est plus léger, et « Compacter le cas » rend au disque la place libérée ;
+- certificats du cas : import de .pfx, .p12 et .cer ; leurs clés ouvrent les fichiers EFS, les PDF chiffrés pour
+  un certificat et les messages S/MIME ;
+- extractions Cellebrite : le trousseau de l'iPhone est lu, et ses mots de passe rejoignent les secrets du cas ;
+- extractions GrayKey d'un iPhone : « Ajouter un dossier » reconnaît le ZIP et son trousseau (_keychain.plist), dont
+  les mots de passe rejoignent les secrets du cas dès l'ouverture ; dates de création, classe de protection, attributs étendus et empreintes du ZIP affichés ;
+- artefacts iOS : verrouillages et déverrouillages, écran allumé, arrêts et démarrages de l'iPhone, événements effacés
+  compris ; niveau de batterie et périodes de charge, avec leur graphique (onglet « Batterie » sous la table) ;
+- iPhone et Mac : les changements d'horloge sont lus, et les dates que l'appareil a pu écrire avec une heure fausse
+  sont signalées, sans être modifiées ;
+- stockage étendu USB de PlayStation 4 et 5 : lu déchiffré, sans clé à fournir ;
+- Messages (iPhone) : un message sorti de sa conversation est marqué supprimé et rangé avec son numéro ;
+  Messenger (iPhone) : un compte dont la boîte est chiffrée est signalé, avec la raison ;
+- listes des messageries et des fichiers du courrier : la ligne choisie au clavier reste visible.
+
+NOUVEAUTÉS depuis la version du 2026-12-05
+- archives protégées par un mot de passe (ZIP, y compris l'AES de WinZip, 7z, RAR) et documents Office
+  protégés (Word, Excel, PowerPoint 2007 et suivants ; Word et Excel 97-2003) : ouverts avec les mots de passe des secrets du cas,
+  y compris une archive dont même la liste des fichiers est chiffrée ; la visionneuse dit qu'un document
+  a été ouvert avec un mot de passe du cas, ou qu'aucun ne l'ouvre ;
+- images disque DMG chiffrées (AES-128, AES-256, compressées ou non) : ouvertes avec les mots de passe des
+  secrets du cas ; à l'ajout d'une image dont aucun ne convient, l'application demande le mot de passe ;
+- LUKS ouvert par fichier-clé : les artefacts Linux lisent /etc/crypttab, et les fichiers-clés qu'il nomme,
+  trouvés sur le volume, rejoignent les secrets du cas (onglet « BitLocker, LUKS », où l'on peut aussi en
+  ajouter un à la main) ;
+- volume BitLocker ou LUKS verrouillé : le mot de passe (ou la clé de récupération BitLocker) se saisit
+  directement dans la vue du volume, comme pour APFS, ajouté aux secrets du cas ou gardé pour la session ;
+- fichiers chiffrés par EFS (NTFS) : lus déchiffrés dès qu'un mot de passe des secrets du cas ouvre la
+  clé de leur utilisateur (trouvée dans son profil sur le même volume) ; visualisation, empreintes et
+  extraction portent alors sur le fichier en clair ;
+- artefacts Windows : « Détections de Microsoft Defender » (l'historique de protection : menace, état, fichier,
+  utilisateur, processus, empreintes, lien avec l'entrée de quarantaine) ;
+- artefacts Windows : « Quarantaine de Microsoft Defender » (date, menace, chemin d'origine, dates du
+  fichier) ; le fichier mis en quarantaine lui-même est déchiffré, élément incorporé de son fichier
+  ResourceData (à manipuler avec précaution : c'est ce que l'antivirus a jugé malveillant) ;
+- journaux d'événements : colonne « Message », le texte que montre l'Observateur d'événements, tiré des fichiers
+  du Windows analysé (manifestes, DLL et leurs traductions .mui, dans la langue de ce Windows), .evtx comme .evt
+  de Windows XP ; les chaînes d'une source classique sont un champ chacune (comme dans l'Observateur) ;
+- registre : nouvel artefact « Registre : clés et valeurs supprimées », relues dans l'espace libre de chaque
+  ruche (chemin retrouvé par la clé parente, valeur dont les données ont été réutilisées signalée) ;
+- navigateurs : « Stockage local des sites » (localStorage de Chrome/Edge, Firefox, Internet Explorer et Edge
+  Legacy, une ligne par clé) ; téléchargements et cookies d'Edge Legacy (WebCacheV01.dat) ; les images qu'il
+  contient (data: ou base64) sont des éléments incorporés de son fichier, consultables et traitables ;
+- navigateurs : « Bases IndexedDB des sites » (une ligne par enregistrement, valeur en JSON, y compris les
+  grosses valeurs rangées à part et compressées) et « Cache Storage des sites » (les réponses gardées par les
+  service workers ; leur contenu est un élément incorporé de l'entrée, consultable) ; Chrome/Edge et Firefox ;
+- navigateurs : « Cache des pages » (une ligne par réponse gardée : adresse, statut, type, dates) ; le contenu
+  de chaque réponse est un élément incorporé, décompressé (gzip, Brotli, zstd) ; Chrome/Edge, Firefox,
+  Internet Explorer et Edge Legacy (par le WebCache) ;
+- « Navigateurs web… » : case « Inclure les fichiers incorporés » (images des sites, contenus des caches),
+  sans attendre le traitement d'inclusion sur tout le volume ; cochée seule, sans artefact, elle complète
+  une première passe ;
+- navigateurs : « Appareils synchronisés » et les onglets des appareils du compte Chrome (Sync Data) ; onglets
+  épinglés, groupes d'onglets, pages retirées de l'historique d'un onglet (gardées, marquées) ; saisies des
+  formulaires des sessions Firefox ; l'historique d'Internet Explorer (index.dat) aussi dans « Navigateurs
+  web » ; une base LevelDB dont le MANIFEST est en retard est lue en entier (stockage local, IndexedDB) ;
+- navigateurs des téléphones : onglets de Firefox et d'Opera sur Android, Huawei Browser (historique),
+  Samsung Internet ; Brave, Edge, DuckDuckGo et Firefox sur iPhone nommés ; stockage local de WebKit
+  (Safari, applications iOS) ; « Adresses enregistrées » et « Cartes de paiement » de Chrome/Edge (numéro
+  d'une carte enregistrée sur l'appareil déchiffré comme les mots de passe) ; onglets de Chrome pour Android ;
+- artefacts : onglet « Aperçu » sous la table, à côté de « Détails » : les valeurs d'une ligne qui se lisent
+  mieux en entier (JSON mis en forme, XML, texte long) et les fichiers qu'elles contiennent, décodés dans la
+  visionneuse ;
+- recherches simple et avancée : les résultats défilent (plus de pages Précédente/Suivante) ;
+- [root], [orphans] et [carving] sont trois branches indépendantes ; un vrai dossier ou fichier qui porte le
+  nom d'un dossier ou fichier virtuel garde son chemin (le virtuel prend « (2) ») ;
+- revue de code complète (Codex) : nombreuses corrections de robustesse sur des fichiers piégés (allocations
+  et récursions bornées), rien n'est jamais écrit sur la preuve, Teams (un compte par utilisateur, sens des
+  messages), LevelDB (une valeur supprimée ne ressuscite plus), une relance du carving retire les fichiers
+  qu'elle ne trouve plus ;
+- miniatures : un échec est retenté à la relance (disque lent).
+
+NOUVEAUTÉS depuis la version du 2026-12-03
+- enregistreurs vidéo Dahua (disque DHFS4.1 : DVR, XVR, NVR) : le disque se monte comme un volume, un dossier
+  par voie (CH01...), un fichier .dav par enregistrement (heure de l'enregistreur), coupé à sa dernière trame ; la
+  visionneuse le décrit (HEVC/H.264, taille, cadence, son, durée) et le lecteur le lit ; miniatures ;
+- nouveau traitement « Enregistreur vidéo » : le journal de l'enregistreur (événements -- perte ou masquage de
+  l'image, coupure réseau --, connexions, réglages modifiés avant -> après, passages d'une zone du disque à l'autre,
+  état du disque), sur près d'un an ; il parcourt plusieurs gigaoctets (refaire l'inventaire d'un volume Dahua
+  ajouté avant cette version) ;
+- extractions Cellebrite UFED : « Ajouter un fichier… » sur le .ufdx ajoute chaque extraction sous un hôte nommé
+  d'après l'appareil ; la sauvegarde d'un iPhone s'ouvre avec le mot de passe du .ufd (ajouté aux secrets du cas) et
+  le téléphone est reconstruit (dossier Media lu par AFC remis à sa place, informations de l'appareil) ;
+- messageries : qTox (historique, profil .tox : Tox ID, amis et leur dernière connexion ; son journal sous la
+  messagerie) ; les contacts de toutes les messageries ont « Vu en ligne le (UTC) » ; dans une sauvegarde
+  d'iPhone, une application installée dont les messages n'y sont pas (Snapchat, Signal, X, TikTok, Discord...) est
+  signalée, avec la raison ;
+- recherche avancée et indexation : les fichiers sans texte ne sont plus relus à chaque recherche (sur un cas déjà
+  indexé, relancer une fois « Indexer le contenu » sans « Recalculer ») ; une indexation avec OCR relit ce qu'une
+  indexation sans OCR avait trouvé sans texte ;
+- corrections de la revue de code : onglets du Bloc-notes lus en partie signalés, pense-bêtes étiquetés chacun.
+
+NOUVEAUTÉS depuis la version du 2026-11-27
+- recherche avancée : les fichiers dans lesquels l'indexation n'a trouvé aucun texte ne sont plus relus à
+  chaque recherche (ni à chaque nouvelle indexation). Sur un cas déjà indexé, relancer une fois « Indexer
+  le contenu » sans « Recalculer » : seuls ces fichiers sont relus, pour être retenus ;
+- messageries : qTox (historique en clair d'un profil sans mot de passe : conversations, fichiers
+  transférés reliés au volume avec leur SHA-256 ; profil .tox : Tox ID, amis, leur dernière connexion ; journal qtox.log sous la messagerie,
+  ses dates déduites de l'historique et dites telles) ;
+  les contacts de toutes les messageries ont une colonne « Vu en ligne le (UTC) » ;
+- artefacts Windows, nouveau nœud « Applications » : Pense-bêtes (notes, y compris supprimées ; aussi
+  ceux de Windows 7), Bloc-notes de Windows 11 (texte de chaque onglet, enregistré ou non), Photos
+  (Windows 10 et 11 : dossiers, appareil, visages, photos supprimées ; heure de prise de vue locale ou UTC
+  selon la base), fichiers récents de Paint, WordPad et du Lecteur Windows Media, Éditeur du Registre
+  (dernière clé affichée, favoris) ; Copilot est nommé parmi les navigateurs ;
+- messageries d'iPhone : Signal, Session, Threema, Kik, X, GroupMe, Snapchat (y compris les Souvenirs),
+  Viber, Wire, Wickr, Silent Phone, Google Voice, GETTR, TikTok, MeWe, Truth Social, Mastodon, MEGA,
+  Clubhouse (messages vocaux), Life360, BeReal, Discord ; Telegram : réactions, appels, transferts ;
+- messageries d'Android : Telegram, Kik, X, Discord, Threema, Wickr, Google Voice, GroupMe, Snapchat,
+  Messenger, Skype, Viber, LINE, Wire, Instagram, Google Chat, TextNow, Skout, Venmo, imo, TikTok, Teams,
+  Slack, MeWe ;
+- images et médias des messageries reliés à leurs fichiers chaque fois que la base dit lesquels (cache de
+  l'application, cache HTTP, clé de la pièce jointe) ; ceux qui sont chiffrés sont déchiffrés avec les
+  clés trouvées dans l'extraction ;
+- coffres : Private Photo Vault et KeepSafe d'un iPhone (albums, codes, photos déchiffrées),
+  GalleryVault et Calculator Lock d'Android ;
+- Proton Mail : iPhone (base ouverte, corps des messages déchiffrés), Android (messages, pièces jointes
+  citées) ;
+- artefacts iOS : applications installées (aussi d'une sauvegarde) ; Photos (iOS, macOS) : l'application
+  qui a importé chaque photo (téléchargements d'Imgur, MEGA, Telegram...) ;
+- sauvegarde d'iPhone chiffrée : le mot de passe déjà enregistré est essayé seul d'abord, et le
+  déverrouillage est plus rapide.
+
+NOUVEAUTÉS depuis la version du 2026-11-22
+- messageries : Slack (application de bureau et Firefox : conversations, personnes, réactions, fichiers
+  téléchargés, avatars, aperçus), Zoom pour macOS (discussion des réunions), Mattermost d'un iPhone (une
+  base par serveur), Messenger d'un iPhone (la boîte récente, ses réactions), Microsoft Teams (lu sur des
+  bases fabriquées, pas encore vu sur une vraie) ;
+- messagerie vocale : iPhone (voicemail.db, avec la transcription du téléphone quand elle existe) et Mac ;
+  le détail d'une ligne ouvre l'enregistrement, que le Lecteur joue ;
+- visionneuse : les fichiers AMR / AMR-WB donnent leur codec, leurs modes et débits, leurs silences et leur
+  durée ; les journaux -wal et -journal de SQLite ont leur visionneuse, avec les lignes supprimées
+  retrouvées et leur niveau de confiance ; les colonnes ajoutées par la visionneuse se distinguent de celles
+  de la table, les tables vides sont grisées ;
+- navigateurs : Firefox pour iOS -- onglets ouverts, pages parcourues par chaque onglet, identifiants (mots
+  de passe ouverts avec la clé du trousseau de la sauvegarde) ;
+- récupération de fichiers (carving) : types choisis par catégories, journaux d'événements Windows (evtx),
+  raccourcis (lnk), ruches du registre, archives Zip64, treize formats de plus ;
+- table de partitions : sélection de plusieurs lignes et « Exporter la liste… » ; détails d'un fichier ou
+  d'un dossier au même format que ceux d'un volume ; le dossier des orphelins s'appelle [orphans].
+
+NOUVEAUTÉS depuis la version du 2026-11-16
+- Artefacts iOS : comptes, applications installées, utilisation des données par processus, interactions
+  et contacts fréquents, langues et claviers ;
+- sauvegardes d'iPhone : un sous-nœud par sauvegarde dans « Artefacts iOS » (artefacts, messageries, courrier) ;
+  celles qui sont chiffrées s'ouvrent avec les secrets du cas, et leur trousseau est lu (mots de passe
+  Wi-Fi, comptes, certificats) : les mots de passe en clair rejoignent les secrets du cas ;
+- artefacts iOS : les rappels d'iOS 26 (leur base a changé de structure) sont lus ;
+- secrets du cas : « Exporter la liste de mots de passe… » (un par ligne, en clair, jamais par-dessus un
+  fichier existant) ; les propriétés d'une sauvegarde iPhone chiffrée disent quel mot de passe l'a ouverte ;
+- propriétés d'un volume : le tableau de la période d'usage ne laisse plus sa barre de défilement recouvrir
+  la ligne suivante ;
+- visionneuse : l'aperçu d'une vidéo (ou la pochette d'un son) vient avant les détails du format ;
+- visionneuse : les fichiers Flash (.swf) ont une fiche (version, compression, scène, scripts, contenu,
+  empreinte du mot de passe du débogueur) ; ils ne sont pas exécutés, le lecteur ne lit que la vidéo et le
+  son qu'un SWF contient ;
+- HFS+ compressé (decmpfs type 5, creux) : lu comme des zéros de sa taille déclarée ;
+- période d'usage : les dates très lointaines (2100 et au-delà) sont écartées du calcul et signalées ;
+- artefacts iOS : lieux (historique de Plans, Portrait de personnalisation, villes de la Météo, positions et
+  lieux d'Uber), santé (pas, rythme cardiaque, sommeil, séances), appareils Bluetooth, mémos vocaux,
+  brouillons de messages, cartes du Wallet, Podcasts, alarmes et minuteurs, Raccourcis, fichiers d'iCloud
+  Drive, temps passé dans Facebook et Instagram ; Photos : consultations, appareil, objectif, exposition
+  (ces lecteurs suivent les formats qu'iLEAPP documente et n'ont pas encore été vérifiés sur de vrais fichiers) ;
+- messageries : Messenger (boîte « msys ») et Airbnb d'un iPhone ; navigateurs : Firefox pour iOS ;
+- Windows : l'assistant vidéo ne plante plus quand deux assistants démarrent ensemble (non vérifié).
+
+NOUVEAUTÉS depuis la version du 2026-11-16 (suite)
+- messageries : Discord de bureau (salons, messages, pièces jointes -- y compris celles rangées dans les
+  blocs du cache plutôt qu'en fichiers séparés) ;
+- messageries : WhatsApp Desktop -- les textes se lisent avec les versions récentes de l'application ;
+  les médias du cache de téléchargement sont déchiffrés ; les documents montrent leur vignette au lieu
+  du texte brut qui la portait ;
+- navigateurs : les éléments trouvés dans une sauvegarde d'iPhone sont rattachés à cette sauvegarde,
+  comme les messageries ;
+- BitLocker : un volume protégé par une clé en clair (« suspendu ») s'ouvre directement ;
+- comptes utilisateurs Windows : le compte Microsoft connecté à une session est affiché (SAM, en clair) ;
+- systèmes de fichiers : UFS1 et UFS2 (FreeBSD, NetBSD, OpenBSD, Solaris ; petit et gros-boutiste ; les noms effacés encore
+  présents dans les répertoires sont listés) et étiquettes de disque BSD (tranches MBR 0xA5/0xA6/0xA9, disques nus) ;
+- récupération de fichiers (carving) : menu Source > « Récupérer des fichiers (carving)… » sur n'importe quel volume (système de
+  fichiers lisible ou non) ; les fichiers reconnus à leur structure (images, PDF, documents Office, archives, PostScript,
+  HTML, exécutables…) apparaissent dans un dossier [carving], un sous-dossier par type, à côté de l'arbre du volume ;
+  la fenêtre liste les disques, partitions et volumes à traiter et, par catégorie comme dans les filtres du File Browser, les
+  types de fichiers à chercher (JPEG, PNG, TIFF/RAW, PDF, Office, archives dont 7z/RAR, MP3, MP4/MOV, MKV, SQLite, exécutables PE…) ;
+- File Browser : la vue récursive peut n'afficher que les fichiers, sans les lignes de dossiers (bouton
+  à côté de « Sans incorporés ») ; les boutons de sa barre sont des icônes, avec l'info-bulle au survol.
+
+LICENCE
+  GPL-3.0-or-later. Composants tiers : THIRD-PARTY-LICENSES.md du dépôt.

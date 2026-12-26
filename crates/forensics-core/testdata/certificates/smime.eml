@@ -1,0 +1,18 @@
+To: alice@example.org
+From: alice@example.org
+Subject: chiffré
+MIME-Version: 1.0
+Content-Disposition: attachment; filename="smime.p7m"
+Content-Type: application/x-pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"
+Content-Transfer-Encoding: base64
+
+MIIBlQYJKoZIhvcNAQcDoIIBhjCCAYICAQAxge0wgeoCAQAwUzBLMRUwEwYDVQQD
+DAxBbGljZSBNYXJ0aW4xEDAOBgNVBAoMB0V4ZW1wbGUxIDAeBgkqhkiG9w0BCQEW
+EWFsaWNlQGV4YW1wbGUub3JnAgQSNKvNMA0GCSqGSIb3DQEBAQUABIGAMvhbKQR6
+z8JxEBz+CRCd8izBgW6RaUMFVsVTiT7rJW+YIhCiIS98U0/WWavXz0YSg2fiw3/0
+U+2clCBr1FfcNJV54UNWRrXbymQPIvdjroDRcPymVy49WO6AqKx5fSBJUUXpsp9b
+k9Er3WzYhYcC/xeZFbcyGImHWmxOqQLLoKcwgYwGCSqGSIb3DQEHATAdBglghkgB
+ZQMEASoEEMcG9XmWG4T5WhAdCeGiBKCAYDBg/Hzw+UWFq1SH979LnsUJnbWQOI+D
+kzw6ELQlncQuLO1mj7aVyfFcAKEeU7atc+U5OYMvP2SXKtkOUB8vnsdBX5QEBQV9
+LlT/eD05z1DT0vxPm2WS6VP5ujqxEYVp1w==
+

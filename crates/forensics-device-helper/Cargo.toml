@@ -1,0 +1,33 @@
+[package]
+name = "forensics-device-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+forensics-device-protocol = { path = "../forensics-device-protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(unix)'.dependencies]
+# getsockopt for the connected client's pid (LOCAL_PEERPID / SO_PEERCRED),
+# not in stable std. Already in the macOS build through objc2-io-kit.
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-disk-arbitration = { version = "0.3", default-features = false, features = ["std", "DADisk", "DADissenter", "DASession"] }
+objc2-io-kit = { version = "0.3", default-features = false, features = ["std", "libc"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFDictionary", "CFString", "CFNumber", "CFBase", "CFUUID", "CFRunLoop", "CFDate"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Pipes",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Properties",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+] }

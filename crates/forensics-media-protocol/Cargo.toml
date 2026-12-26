@@ -1,0 +1,11 @@
+[package]
+name = "forensics-media-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "What the application and forensics-media-helper (FFmpeg, sandboxed) say to each other."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+postcard = { version = "1", default-features = false, features = ["use-std"] }

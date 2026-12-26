@@ -20,7 +20,9 @@ git commit -s -m "Message"
 
 Un commit déjà fait : `git commit --amend -s` (le dernier) ou `git rebase --signoff <base>` (plusieurs). Le nom et l'adresse sont ceux de `git config user.name` / `user.email`.
 
-Une vérification automatique (`.github/workflows/dco.yml`) refuse les pull requests dont un commit n'est pas signé.
+Une pull request dont un commit n'est pas signé n'est pas acceptée.
+
+Ce dépôt reçoit les fichiers de chaque version en un seul commit : une contribution acceptée y paraît avec la version suivante.
 
 ## Règles de référence du projet
 

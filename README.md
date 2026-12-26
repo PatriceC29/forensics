@@ -92,6 +92,6 @@ Voir [CONTRIBUTING.md](CONTRIBUTING.md). **N'envoyez jamais de données d'une af
 
 ## Licence
 
-Code : **GPL-3.0-or-later** ([`LICENSE`](LICENSE)). Logo et icônes : **CC BY-SA 4.0** ([`LICENSE-ARTWORK.md`](LICENSE-ARTWORK.md)). Composants tiers : [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md).
+Code : **GPL-3.0-or-later** ([`LICENSE`](LICENSE)). Logo et icônes : **CC BY-SA 4.0** ([`LICENSE-ARTWORK.md`](LICENSE-ARTWORK.md)). Composants tiers : [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md) ; le texte de leurs licences accompagne chaque version (dossier `LICENCES` du zip).
 
 Copyright © 2026 PatriceC29.

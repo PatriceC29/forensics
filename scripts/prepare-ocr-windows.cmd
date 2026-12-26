@@ -27,6 +27,10 @@ if not exist src-tauri\ocr\lib mkdir src-tauri\ocr\lib
 if not exist src-tauri\ocr\tessdata mkdir src-tauri\ocr\tessdata
 del /q src-tauri\ocr\lib\*.dll 2>nul
 copy /y "%BIN%\*.dll" src-tauri\ocr\lib >nul
+rem The licence of each library linked in it (vcpkg-*: its own build scripts).
+del /q src-tauri\ocr\COPYING.* 2>nul
+for /d %%p in (target\vcpkg-ocr\x64-windows-ocr\share\*) do if exist "%%p\copyright" copy /y "%%p\copyright" "src-tauri\ocr\COPYING.%%~nxp" >nul
+del /q src-tauri\ocr\COPYING.vcpkg-* 2>nul
 
 set LANGS=eng osd fra
 shift

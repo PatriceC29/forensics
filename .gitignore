@@ -13,12 +13,12 @@
 # libraries and language data, build artefacts.
 /src-tauri/ocr/lib
 /src-tauri/ocr/tessdata
+/src-tauri/ocr/COPYING.*
 
 # The video engine staged for the bundle (scripts/media/build-ffmpeg-unix.sh):
 # FFmpeg's build, its licence text and version, and the build's work folder.
 /src-tauri/media/lib
-/src-tauri/media/COPYING.LGPLv2.1
-/src-tauri/media/COPYING.dav1d
+/src-tauri/media/COPYING.*
 /src-tauri/media/FFMPEG-VERSION.txt
 .DS_Store
 *.log

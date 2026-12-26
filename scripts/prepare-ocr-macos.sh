@@ -18,7 +18,7 @@ dest="${1:-$here/src-tauri/ocr}"
 [ $# -gt 0 ] && shift
 prefix="$(brew --prefix tesseract)"
 mkdir -p "$dest/lib" "$dest/tessdata"
-rm -f "$dest"/lib/*.dylib
+rm -f "$dest"/lib/*.dylib "$dest"/COPYING.*
 
 # The file a dependency name stands for, when it is one to copy (Homebrew's,
 # by path or through an `@rpath` the library resolves beside itself).
@@ -34,6 +34,18 @@ resolve() {
   esac
 }
 
+# The licence of a Homebrew package, which goes with its library. Leptonica's
+# and LZ4's texts are only at the top of their headers.
+licence() (
+  cd "$1"
+  set -- LICENSE*
+  [ -f "$1" ] || set -- COPYING COPYING.0BSD
+  cat "$@" 2>/dev/null || true
+  for header in include/leptonica/allheaders.h include/lz4.h; do
+    if [ -f "$header" ]; then sed '/\*\//q' "$header"; fi
+  done
+)
+
 # The closure of the library's non-system dependencies.
 queue="$(realpath "$prefix/lib/libtesseract.dylib")"
 done_list=""
@@ -48,6 +60,8 @@ while [ -n "$queue" ]; do
   done_list="$done_list $name"
   cp -L "$lib" "$dest/lib/$name"
   chmod u+w "$dest/lib/$name"
+  home="${lib%/lib/*}"
+  licence "$home" > "$dest/COPYING.$(basename "$(dirname "$home")")"
   for dep in $(otool -L "$lib" | tail -n +2 | awk '{print $1}'); do
     real="$(resolve "$lib" "$dep")" || continue
     queue="${queue:+$queue

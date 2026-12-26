@@ -3,10 +3,18 @@
 application is built from (`cargo metadata`) and of the JavaScript packages
 the interface ships (ui/package.json's dependencies), plus what is bundled
 as data. Run from the repository root: python3 scripts/third-party-licenses.py
+
+With a folder, also writes there what a built copy must be handed over with:
+the application's own licences, that list, and the text of every licence. The
+engines' texts are staged beside them (`ocr/COPYING.*`, `media/COPYING.*`).
 """
+import collections
 import json
 import pathlib
+import re
+import shutil
 import subprocess
+import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 
@@ -53,9 +61,10 @@ out = ["# Third-party licenses", "",
        "| `rav1d` (AV1 decoder, patched) | `vendor/rav1d` | BSD-2-Clause (`COPYING`) |",
        "| Forensics logo and icons (PatriceC29) | `ui/src/assets/`, `src-tauri/icons*/` | CC BY-SA 4.0 (`LICENSE-ARTWORK.md`) |",
        "| `lzxd` (LZX decoder, adapted) | `crates/forensics-core/src/filesystem/lzx/` | MIT OR Apache-2.0 |",
+       "| Microsoft's WebView2 loader (static, inside the `webview2-com-sys` crate) | the Windows application | BSD-3-Clause (`dist/LICENSE-WebView2Loader.txt`) |",
        "| libarchive sample archives | `crates/forensics-core/testdata/archives/` | BSD-2-Clause (`LICENSE-libarchive`) |",
        "| Tesseract OCR 5.5 (the OCR helper's engine, loaded at run time, never linked into the app) | app resource `ocr/lib` (staged by `scripts/prepare-ocr-*`; Linux: the distribution's package) | Apache-2.0 |",
-       "| Its libraries: Leptonica, libpng, libjpeg-turbo, LibTIFF, libwebp, OpenJPEG, giflib, zlib, xz; on macOS also libarchive, lz4, zstd, libb2 | same (Windows: linked into `tesseract55.dll`) | BSD-2-Clause, libpng, IJG + BSD-3-Clause + zlib, libtiff, BSD-3-Clause, BSD-2-Clause, MIT, zlib, 0BSD; BSD-2-Clause, BSD-2-Clause, BSD-3-Clause, CC0 |",
+       "| Its libraries: Leptonica, libpng, libjpeg-turbo, LibTIFF, libwebp, OpenJPEG, giflib, zlib, xz; on Windows also libspng; on macOS also libarchive, lz4, zstd, libb2 | same (Windows: linked into `tesseract55.dll`) | BSD-2-Clause, libpng, IJG + BSD-3-Clause + zlib, libtiff, BSD-3-Clause, BSD-2-Clause, MIT, zlib, 0BSD; BSD-2-Clause; BSD-2-Clause, BSD-2-Clause, BSD-3-Clause, CC0; each text in `ocr/COPYING.*`. This software is based in part on the work of the Independent JPEG Group |",
        "| tessdata_fast language data (eng, fra, osd) | app resource `ocr/tessdata` | Apache-2.0 |",
        "| vcpkg's Tesseract port (adapted) | `scripts/vcpkg/ports/tesseract` | MIT |",
        "| FFmpeg 9.0.1 (the media helper's engine: a decode-only build without GPL or non-free parts, static inside `libforensics_media`, loaded at run time, never linked into the app; its source is the upstream tarball `scripts/media/build-ffmpeg-unix.sh` fetches) | app resource `media/lib` (licence text `media/COPYING.LGPLv2.1`) | LGPL-2.1-or-later |",
@@ -70,3 +79,85 @@ out += ["", f"## JavaScript packages of the interface ({len(npm)})", "",
 out += [f"| {n} | {v} | {l} |" for n, v, l in npm]
 (root / "THIRD-PARTY-LICENSES.md").write_text("\n".join(out) + "\n")
 print(f"{len(crates)} crates, {len(npm)} packages")
+
+
+# --- the texts, for a folder that goes with a build
+
+NAMED = re.compile(r"(licen[cs]e|copying|copyright|notice|unlicense)", re.I)
+CODE = {".rs", ".c", ".h", ".py", ".js", ".html", ".json", ".toml"}
+MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE."""
+
+
+def texts(package):
+    """The licence texts a package brings, wherever it keeps them."""
+    return [f.read_text(errors="replace").strip() for f in sorted(package.rglob("*"))
+            if f.is_file() and f.suffix not in CODE
+            and (NAMED.match(f.name) or re.fullmatch("licen[cs]es", f.parent.name, re.I))
+            and not {"tests", "resources", "node_modules"} & set(f.relative_to(package).parts)]
+
+
+def write_texts(folder):
+    used = collections.OrderedDict()  # text, without its line breaks -> (text, who it covers)
+
+    def add(name, found):
+        for text in found:
+            used.setdefault(" ".join(text.split()), (text, []))[1].append(name)
+
+    repository = lambda p: re.sub(r"(/tree/.*|\.git|/)$", "", (p.get("repository") or p["name"]).lower())
+    packages = [p for p in meta["packages"] if p["id"] not in workspace]
+    found = {p["id"]: texts(pathlib.Path(p["manifest_path"]).parent) for p in packages}
+    of_repository = {repository(p): found[p["id"]] for p in packages if found[p["id"]]}
+    bare = []
+    for p in sorted(packages, key=lambda p: (p["name"], p["version"])):
+        name = f"{p['name']} {p['version']}"
+        own = found[p["id"]] or of_repository.get(repository(p))
+        if own:
+            add(name, own)
+        else:
+            authors = ", ".join(re.sub(r"\s*<.*?>", "", a) for a in p["authors"]) or f"the authors of {p['repository'] or p['name']}"
+            bare.append(f"{name}: {p['license']}. Copyright (c) {authors}")
+    shipped = list(ui["dependencies"])
+    for name in shipped:  # grows with what each package needs
+        for package in (root / "ui/node_modules" / name, root / "node_modules" / name):
+            if package.exists():
+                j = json.loads((package / "package.json").read_text())
+                add(f"{name} {j['version']} (npm)", texts(package))
+                shipped += [d for d in j.get("dependencies", {}) if d not in shipped]
+                break
+    add("webview2-com-sys, for Microsoft's WebView2 loader inside it", [(root / "dist/LICENSE-WebView2Loader.txt").read_text().strip()])
+    for f in sorted((root / "crates/forensics-core/assets/fonts").glob("LICENSE-*")):
+        add(f"fonts: {f.stem[8:]}", [f.read_text(errors="replace").strip()])
+
+    rule = "=" * 80
+    out = ["The texts of the licences of the components Forensics is built from; their list is",
+           "THIRD-PARTY-LICENSES.md. The source of a crate is at https://crates.io/crates/<name>/<version>.", ""]
+    for text, who in used.values():
+        out += [rule, ", ".join(dict.fromkeys(who)), rule, "", text, ""]
+    out += [rule, "Components whose package holds no text, with the licence they declare. Where it is a",
+            "choice, Apache-2.0 or GPL-3.0 is taken (texts above and in LICENSE); where it is MIT, the", "text is below.",
+            rule, "", *bare, "", MIT]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "THIRD-PARTY-TEXTS.txt").write_text("\n".join(out) + "\n")
+    for name in ("LICENSE", "LICENSE-ARTWORK.md", "LICENSE-CC-BY-SA-4.0.txt", "THIRD-PARTY-LICENSES.md"):
+        shutil.copyfile(root / name, folder / name)
+    print(f"{len(used)} texts, {len(bare)} packages without one, in {folder}")
+
+
+if len(sys.argv) > 1:
+    write_texts(pathlib.Path(sys.argv[1]))

@@ -33,8 +33,9 @@ cl /nologo /O2 /MT /LD /W3 /I "%ROOT%\include" scripts\media\forensics_media.c s
 if errorlevel 1 exit /b 1
 
 copy /y "%ROOT%\share\ffmpeg\copyright" src-tauri\media\COPYING.LGPLv2.1 >nul
+copy /y "%ROOT%\share\dav1d\copyright" src-tauri\media\COPYING.dav1d >nul
 for /f %%v in ('powershell -nop -c "(Get-Content '%VCPKG%\ports\ffmpeg\vcpkg.json' | ConvertFrom-Json).version"') do set FFV=%%v
-echo FFmpeg %FFV%, LGPL 2.1 or later, decoding only (vcpkg port: avcodec avformat swscale swresample zlib dav1d)> src-tauri\media\FFMPEG-VERSION.txt
+>src-tauri\media\FFMPEG-VERSION.txt echo FFmpeg %FFV%, LGPL 2.1 or later, decoding only (vcpkg port: avcodec avformat swscale swresample zlib dav1d). Source: https://github.com/FFmpeg/FFmpeg/tree/n%FFV%
 echo video engine staged in src-tauri\media
 dumpbin /dependents src-tauri\media\lib\forensics_media.dll | findstr /i "\.dll"
 dir /b src-tauri\media\lib

@@ -1,7 +1,7 @@
 Forensics -- version de test (Windows x86_64, Linux x86_64, macOS arm64)
 
 Le numéro de version et le commit de la construction s'affichent dans « À propos ».
-Versions publiées : 0.2.0 (2026-12-26), 0.1.0 (2026-12-22).
+Versions publiées : 0.2.1 (2026-12-27, la première publique), 0.2.0 (2026-12-26), 0.1.0 (2026-12-22).
 
 LANCER
   Windows : forensics-desktop.exe
@@ -32,8 +32,16 @@ PRÉREQUIS
             Confidentialité et sécurité) à forensics-device-helper ; à redonner après chaque nouvelle version.
 
 DONNÉES
-  Un cas créé ou ouvert avec cette version passe en schéma v71 : les versions précédentes ne pourront
-  plus l'ouvrir.
+  Un cas créé ou ouvert avec cette version passe en schéma v71, celui de la 0.2.0 : les versions plus
+  anciennes ne pourront plus l'ouvrir.
+
+NOUVEAUTÉS de la 0.2.1, depuis la 0.2.0
+- archives 7z, fichiers de plus de 64 Mo dans un ZIP, images disque DMG, protégés par un mot de passe : un mauvais
+  mot de passe pouvait être pris pour le bon (une fois sur 256), et le contenu restait illisible alors que le bon était
+  dans les secrets du cas. D'autant plus probable que ces secrets sont nombreux ; corrigé. Relancer le traitement sur
+  les fichiers restés illisibles ;
+- le dossier LICENCES donne la licence de l'application et celle de chaque composant ;
+- « À propos » montre le commit du dépôt public.
 
 NOUVEAUTÉS depuis la version du 2026-12-25 (après-midi)
 - gros cas : filtrer, trier, chercher, lancer un traitement, réinitialiser une source ou ajouter un dossier ne bloque
@@ -285,4 +293,8 @@ NOUVEAUTÉS depuis la version du 2026-11-16 (suite)
   à côté de « Sans incorporés ») ; les boutons de sa barre sont des icônes, avec l'info-bulle au survol.
 
 LICENCE
-  GPL-3.0-or-later. Composants tiers : THIRD-PARTY-LICENSES.md du dépôt.
+  Forensics est un logiciel libre, sous licence GPL-3.0-or-later : LICENCES/LICENSE. Logo et icônes : CC BY-SA 4.0.
+  Code source de cette version : https://github.com/PatriceC29/forensics (étiquette v0.2.1).
+  Composants tiers : leur liste est dans LICENCES/THIRD-PARTY-LICENSES.md, le texte de leurs licences dans
+  LICENCES/THIRD-PARTY-TEXTS.txt ; ceux des moteurs de l'OCR et des vidéos sont les fichiers COPYING de ocr et media
+  (dans l'application sur macOS). Ce logiciel utilise en partie le travail de l'Independent JPEG Group.

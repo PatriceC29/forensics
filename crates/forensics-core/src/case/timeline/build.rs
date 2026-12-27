@@ -729,12 +729,16 @@ impl Builder {
         }
         self.conn.execute_batch("BEGIN IMMEDIATE")?;
         let done = self.forget(&gone, None).and_then(|()| {
+            // And the users only they had.
+            let orphans = "DELETE FROM who WHERE id NOT IN (SELECT who FROM slot)";
+            self.conn.execute(orphans, [])?;
+            self.who.clear();
             bump(&self.conn)?;
             Ok(self.conn.execute_batch("COMMIT")?)
         });
-        if done.is_err() {
-            let _ = self.conn.execute_batch("ROLLBACK");
-        }
+        // The file itself keeps nothing of them -- or, someone writing to it, only until
+        // its pages are used again.
+        let _ = (self.conn).execute_batch(if done.is_ok() { "VACUUM" } else { "ROLLBACK" });
         done
     }
 

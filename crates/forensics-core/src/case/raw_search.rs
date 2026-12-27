@@ -6,7 +6,7 @@ use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
 
 use super::artifact_query::{self, Cell, Query};
 use super::item_tags::{search_hit_ids, SearchHitKind};
-use super::parts::{once, Parts};
+use super::parts::{listed, once, Parts, LISTED};
 use super::CaseError;
 
 /// What a search is, at its start.
@@ -399,12 +399,9 @@ pub fn purge_sources(conn: &Connection, source_ids: &[i64]) -> Result<(), CaseEr
     if source_ids.is_empty() {
         return Ok(());
     }
-    let marks = vec!["?"; source_ids.len()].join(",");
     conn.execute(
-        &format!(
-            "DELETE FROM raw_search_hit WHERE source_id IN ({marks}) OR volume_id IN ({marks})"
-        ),
-        params_from_iter(source_ids.iter().chain(source_ids)),
+        &format!("DELETE FROM raw_search_hit WHERE source_id IN {LISTED} OR volume_id IN {LISTED}"),
+        [listed(source_ids)],
     )?;
     conn.execute(
         "UPDATE raw_search SET hits = (SELECT COUNT(*) FROM raw_search_hit WHERE search_id = raw_search.id)",

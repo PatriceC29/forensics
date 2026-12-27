@@ -66,6 +66,15 @@ pub struct TreatmentPhasePayload {
     pub files: Option<u64>,
 }
 
+/// How far the erasing of what sources left in the case is
+/// (`purge://progress`): their artefacts, files and indexed texts, about.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PurgeProgressPayload {
+    pub done: u64,
+    pub total: u64,
+}
+
 /// A treatment's progress ("Traitements", `treatment://progress`): files
 /// and, for a treatment weighed by size (hashing), bytes -- across every
 /// selected source; `source_index` of `source_count` is the one running.

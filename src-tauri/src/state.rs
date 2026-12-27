@@ -339,11 +339,12 @@ struct AppStateInner {
     mail_ids: Kept<Vec<i64>>,
     /// The status bar's last figures and the case's change count they were
     /// read at (`Connection::total_changes`: every write goes through the
-    /// case's one connection) and when -- read again only after a write, and
+    /// case's one connection), `None` when they are those of the last save and
+    /// more was written since, and when -- read again only after a write, and
     /// while a job writes, at most every [`CASE_STATUS_WHILE_BUSY`].
     case_status: Mutex<
         Option<(
-            u64,
+            Option<u64>,
             std::time::Instant,
             crate::commands::status_commands::CaseStatusDto,
         )>,
@@ -489,14 +490,18 @@ impl AppState {
     /// connection rolls that back, silently discarding every edit since the
     /// last save. "Nouveau cas"/"Ouvrir un cas" stay available with a case
     /// already open, so this path is ordinary use, not an edge case.
-    pub fn replace_current_case(&self, case: Case) -> Option<Case> {
+    fn replace_held(&self, current: &mut Option<Case>, case: Case) -> Option<Case> {
         self.close_all_sources();
         forensics_core::case::secrets::publish_passwords(case.connection());
         forensics_core::case::certificates::publish(case.connection());
         forensics_core::case::messenger::publish_attachment_keys(case.connection());
-        let mut current = self.lock_case();
         self.0.case_no.fetch_add(1, Ordering::Relaxed);
         current.replace(case)
+    }
+
+    #[cfg(test)]
+    pub fn replace_current_case(&self, case: Case) -> Option<Case> {
+        self.replace_held(&mut self.lock_case(), case)
     }
 
     /// Whether the currently open case (if any) lives at `path` -- compared
@@ -512,17 +517,22 @@ impl AppState {
             .is_some_and(|case| canon(case.path()) == target)
     }
 
-    /// [`Self::replace_current_case`], refused (`Err` with `case` back) while
+    /// [`Self::replace_held`], refused (`Err` with `case` back) while
     /// a job that uses the current case runs: its results would otherwise be
     /// written into `case` (audit 2026-10-30, A01). Checked under the jobs'
     /// lock, which `start_job` takes too: none can start in between.
+    ///
+    /// **The case first, then the jobs**: whoever has the case may ask about the jobs
+    /// (the status bar does). The other way round, the two waited for each other for
+    /// ever, and everything on screen behind them (2026-12-27).
     pub fn replace_current_case_if_idle(&self, case: Case) -> Result<Option<Case>, Box<Case>> {
         let _saving = self.0.saving.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut current = self.lock_case();
         let jobs = self.0.jobs.lock().unwrap_or_else(PoisonError::into_inner);
         if jobs.values().any(|(_, uses_case)| *uses_case) {
             return Err(Box::new(case));
         }
-        Ok(self.replace_current_case(case))
+        Ok(self.replace_held(&mut current, case))
     }
 
     /// Whether a job uses the current case right now: asked before creating
@@ -537,30 +547,35 @@ impl AppState {
             .any(|(_, uses_case)| *uses_case)
     }
 
-    /// [`Self::take_current_case`], refused (`Err`) like
+    /// The current case taken away, refused (`Err`) like
     /// [`Self::replace_current_case_if_idle`].
     pub fn take_current_case_if_idle(&self) -> Result<Option<Case>, ()> {
         let _saving = self.0.saving.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut current = self.lock_case();
         let jobs = self.0.jobs.lock().unwrap_or_else(PoisonError::into_inner);
         if jobs.values().any(|(_, uses_case)| *uses_case) {
             return Err(());
         }
-        Ok(self.take_current_case())
+        Ok(self.take_held(&mut current))
     }
 
-    pub fn take_current_case(&self) -> Option<Case> {
+    fn take_held(&self, current: &mut Option<Case>) -> Option<Case> {
         self.close_all_sources();
         forensics_core::crypto::document_passwords::set(Vec::new());
         forensics_core::crypto::case_keys::set(Vec::new());
         forensics_core::crypto::attachment_keys::clear();
-        let mut current = self.lock_case();
         self.0.case_no.fetch_add(1, Ordering::Relaxed);
         current.take()
     }
 
+    #[cfg(test)]
+    pub fn take_current_case(&self) -> Option<Case> {
+        self.take_held(&mut self.lock_case())
+    }
+
     /// Releases every open `DataSource` handle, unconditionally -- called on
     /// every case-lifecycle transition (`create_case`/`open_case` via
-    /// `replace_current_case`, `close_case` via `take_current_case`), not just
+    /// `replace_held`, `close_case` via `take_held`), not just
     /// when the frontend happens to ask nicely. Previously a source stayed
     /// reachable (readable through `read_at`/the hex viewer) for as long as
     /// the process ran, regardless of how many cases opened and closed
@@ -972,7 +987,7 @@ impl AppState {
         cached
             .as_ref()
             .filter(|(at, when, _)| {
-                *at == changes || (busy && when.elapsed() < CASE_STATUS_WHILE_BUSY)
+                *at == Some(changes) || (busy && when.elapsed() < CASE_STATUS_WHILE_BUSY)
             })
             .map(|(_, _, s)| s.clone())
     }
@@ -989,7 +1004,7 @@ impl AppState {
 
     pub fn set_case_status(
         &self,
-        changes: u64,
+        changes: Option<u64>,
         status: crate::commands::status_commands::CaseStatusDto,
     ) {
         *self
@@ -1666,11 +1681,17 @@ impl AppState {
 
     /// [`Self::end_inventory`], for a treatment's volumes.
     pub fn free_volumes(&self, keys: &[VolumeKey], job_id: JobId) {
-        self.0
+        let mut running = self
+            .0
             .treatment_jobs
             .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .retain(|key, job| *job != job_id || !keys.contains(key));
+            .unwrap_or_else(PoisonError::into_inner);
+        // One look-up each: a folder being removed has a source for each of its files.
+        for key in keys {
+            if running.get(key) == Some(&job_id) {
+                running.remove(key);
+            }
+        }
     }
 
     pub fn end_treatment(&self, keys: &[VolumeKey], job_id: JobId) {
@@ -1829,6 +1850,34 @@ mod tests {
         assert!(state.with_case(|_| ()).is_ok());
         drop(saving);
         assert!(closing.join().unwrap().is_some());
+    }
+
+    /// The status bar asks about the jobs with the case in hand: whoever waits for the
+    /// case to close or replace it must not hold them, or both wait for ever.
+    #[test]
+    fn the_jobs_are_free_while_the_case_to_close_is_waited_for() {
+        let (dir, other) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let state = state_with_a_case(dir.path());
+        let next = Case::create(other.path(), "NEXT", &Default::default(), None).unwrap();
+        type End = Box<dyn FnOnce(&AppState) -> bool + Send>;
+        let ends: [End; 2] = [
+            Box::new(|s| matches!(s.replace_current_case_if_idle(next), Ok(Some(_)))),
+            Box::new(|s| matches!(s.take_current_case_if_idle(), Ok(Some(_)))),
+        ];
+        for end in ends {
+            let theirs = state.clone();
+            let ending = state
+                .with_case(|_| {
+                    let ending = std::thread::spawn(move || end(&theirs));
+                    while state.0.waiting.load(Ordering::Relaxed) == 0 {
+                        std::thread::yield_now();
+                    }
+                    assert!(state.0.jobs.try_lock().is_ok());
+                    ending
+                })
+                .unwrap();
+            assert!(ending.join().unwrap());
+        }
     }
 
     /// A treatment that takes the case again and again never keeps a command

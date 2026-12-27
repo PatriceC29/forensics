@@ -931,7 +931,7 @@ pub fn chats(conn: &Connection) -> Result<Vec<ChatRow>, CaseError> {
                         WHERE p.account_id = c.account_id AND p.data IS NOT NULL
                           AND p.owner IN ('chat', 'contact') AND p.key = c.key)
          FROM messenger_chat c JOIN messenger_account a ON a.id = c.account_id
-         JOIN source s ON s.id = a.source_id
+         JOIN source s ON s.id = a.source_id AND s.deleted_on IS NULL
          WHERE c.deleted_on IS NULL AND a.deleted_on IS NULL
          ORDER BY c.last_message IS NULL, c.last_message DESC, c.id",
     )?;
@@ -1215,6 +1215,7 @@ pub fn contacts(conn: &Connection) -> Result<Vec<ContactRow>, CaseError> {
                           AND p.key = c.identifier AND p.data IS NOT NULL),
                 c.last_seen
          FROM messenger_contact c JOIN messenger_account a ON a.id = c.account_id
+         JOIN source s ON s.id = a.source_id AND s.deleted_on IS NULL
          WHERE c.deleted_on IS NULL AND a.deleted_on IS NULL
          ORDER BY c.address_book DESC, COALESCE(c.name, c.push_name) IS NULL,
                   COALESCE(c.name, c.push_name) COLLATE NOCASE, c.id
@@ -1468,7 +1469,7 @@ pub fn summaries(conn: &Connection) -> Result<Vec<AccountSummary>, CaseError> {
     let accounts: Vec<(i64, String, i64, String, Option<i64>)> = {
         let mut stmt = conn.prepare(
             "SELECT a.id, a.app, a.source_id, s.display_name, a.file_id FROM messenger_account a
-             JOIN source s ON s.id = a.source_id
+             JOIN source s ON s.id = a.source_id AND s.deleted_on IS NULL
              WHERE a.deleted_on IS NULL ORDER BY a.app, a.id",
         )?;
         let rows = stmt.query_map([], |r| {
@@ -1807,7 +1808,8 @@ pub fn app_files(
     }
     let sources: Vec<i64> = {
         let mut stmt = conn.prepare(
-            "SELECT DISTINCT source_id FROM messenger_account WHERE app = ?1 AND deleted_on IS NULL",
+            "SELECT DISTINCT source_id FROM messenger_account WHERE app = ?1 AND deleted_on IS NULL
+               AND source_id IN (SELECT id FROM source WHERE deleted_on IS NULL)",
         )?;
         let rows = stmt.query_map([app], |r| r.get(0))?;
         rows.collect::<Result<_, _>>()?

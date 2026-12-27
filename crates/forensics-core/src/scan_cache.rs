@@ -46,6 +46,12 @@ pub fn fingerprint(source: &dyn DataSource, fs_type: &str, volume_state: &str) -
     hasher.finalize().into()
 }
 
+/// The folder of the scan cache of the source `row_id` of a case.
+pub fn folder_of(case_file: &Path, row_id: i64) -> PathBuf {
+    let caches = case_file.with_file_name("cache");
+    caches.join(format!("source-{row_id}"))
+}
+
 pub struct DiskScanStore {
     path: PathBuf,
     fingerprint: [u8; 32],

@@ -30,6 +30,8 @@ interface FileViewerProps {
   // The file is a cloud placeholder (NTFS "offline" attribute: OneDrive and the
   // like): its content is not on the disk, what is read is zeros.
   offline?: boolean
+  // A recording is shown in the player from the start, ready to be played.
+  player?: boolean
 }
 
 // "Aperçu" of a file: what the application's own viewer makes of it (a
@@ -38,7 +40,7 @@ interface FileViewerProps {
 // (damaged, a preview
 // stored in the file, reduced...). Nothing shown for content no viewer
 // handles yet.
-export function FileViewer({ sourceId, name, volume, offline }: FileViewerProps) {
+export function FileViewer({ sourceId, name, volume, offline, player = false }: FileViewerProps) {
   const { t, i18n } = useTranslation()
   // A document's page (from 0); back to the first for another file.
   const [page, setPage] = useState(0)
@@ -81,8 +83,8 @@ export function FileViewer({ sourceId, name, volume, offline }: FileViewerProps)
     setOpened(null)
     setPassphrase('')
     setDecryptFailure(null)
-    setPlayerOpen(false)
-  }, [sourceId, name])
+    setPlayerOpen(player)
+  }, [sourceId, name, player])
   // Runs a job of the OpenPGP viewer (`start` gets the token its events carry):
   // the file's progress while it runs, what it came to at its end.
   async function runPgpJob(start: (token: string) => Promise<number>) {

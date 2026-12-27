@@ -342,6 +342,18 @@ export function isNodeUnavailable(
   return false
 }
 
+// Whether `node` is read from a disk of this computer: it, or a source it's
+// read through, is a device.
+export function isOnDevice(node: AddedSourceNode, roots: AddedSourceNode[]): boolean {
+  let current: AddedSourceNode | null = node
+  for (let hops = 0; current && hops < 64; hops++) {
+    if (deviceOf(current)) return true
+    const parentId: number | null = current.kind === 'persisted' ? current.source.parentId : null
+    current = parentId != null ? findNodeByCaseRowId(roots, parentId) : null
+  }
+  return false
+}
+
 // Every tree node that can't be read (see `isNodeUnavailable`), in one pass:
 // a node is nested under the source it's read through, so unavailability
 // just propagates down -- rather than one whole-tree ancestor search per
@@ -741,6 +753,9 @@ export function findNodeByCaseRowId(
   return findNode(roots, (n) => nodeRowId(n) === rowId)
 }
 
+// The openings under way (`ensureSourceOpen`), by case and node.
+const opening = new Map<string, Promise<SourceInfo>>()
+
 // Opens `node`, first recursively opening whichever not-yet-open ancestors
 // it needs -- currently only a partition child (§5.3) has such a
 // dependency, since `openPartition` wraps its parent image's already-open
@@ -758,13 +773,28 @@ export async function ensureSourceOpen(
 ): Promise<SourceInfo> {
   // Already open: nothing to wait for, nothing to say.
   if (node.sourceInfo && !node.sourceInfo.locked) return node.sourceInfo
+  // Being opened (the tree's restored selection, a conversation's pictures): that
+  // one is waited for, a second handle would never be closed.
+  const key = `${useAppStore.getState().currentCase?.path}|${node.id}`
+  const underWay = opening.get(key)
+  if (underWay) {
+    const info = await underWay
+    markOpened(node.id, info)
+    return info
+  }
   // The first reading of a source on a slow disk lasts: the window says which
   // one is being opened (`ActivityModal`).
-  return withActivity(
+  const run = withActivity(
     i18n.t('activity.openSource', { name: node.source.displayName }),
     null,
     () => openSourceNode(node, roots, markOpened),
   )
+  opening.set(key, run)
+  try {
+    return await run
+  } finally {
+    opening.delete(key)
+  }
 }
 
 async function openSourceNode(

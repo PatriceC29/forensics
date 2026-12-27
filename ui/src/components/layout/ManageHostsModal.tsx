@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createHost, listHosts, mergeHosts, renameHost } from '../../api/tauri'
 import { useAppStore } from '../../store/useAppStore'
+import { withPurge } from '../../utils/activity'
 import { nodeDisplayName } from '../../utils/addedSources'
 import { ConfirmDeleteModal } from './ConfirmDeleteModal'
 
@@ -117,7 +118,9 @@ export function ManageHostsModal({ onClose }: ManageHostsModalProps) {
         confirmLabel={t('manageHostsModal.delete')}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={async () => {
-          await removeHost(deleteHostObj.id)
+          await withPurge(t('activity.delete', { name: deleteHostObj.name }), () =>
+            removeHost(deleteHostObj.id),
+          )
           setDeleteId(null)
           setConfirmingDelete(false)
         }}

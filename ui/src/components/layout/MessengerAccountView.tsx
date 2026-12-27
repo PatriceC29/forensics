@@ -8,6 +8,7 @@ import { formatBytes } from '../../utils/format'
 import { useCaseDate } from '../../utils/fsTime'
 import { avatarKey, useAvatars } from '../../utils/messengerAvatars'
 import { toArtifactFile } from '../../utils/messengerScope'
+import { useCaseVolume } from '../../utils/openCaseFile'
 import { useClock } from './useClock'
 
 // An account's page: who the store belongs to (what it says of its owner), the
@@ -26,13 +27,15 @@ export function AccountView({
     queryKey: ['messenger', 'account', account],
     queryFn: () => getMessengerAccount(account),
   })
-  const pictureId = data?.picture?.fileId
-  const { data: pictures, isLoading: pictureLoading } = useQuery({
-    queryKey: ['messenger', 'accountPicture', pictureId],
-    queryFn: () => getMessengerPictures([pictureId as number]),
-    enabled: pictureId !== undefined,
+  const pictureFile = data?.picture
+  const volume = useCaseVolume(pictureFile)
+  const { data: pictures, isPending } = useQuery({
+    queryKey: ['messenger', 'accountPicture', pictureFile?.fileId, volume],
+    queryFn: () => getMessengerPictures([pictureFile!.fileId]),
+    enabled: pictureFile != null && volume !== undefined,
     staleTime: Infinity,
   })
+  const pictureLoading = pictureFile != null && isPending
   // The picture the store itself keeps of its owner (a miniature): asked for
   // only when the volume gives no file of it to draw.
   const ownRef = { accountId: account, owner: 'account', key: '' }

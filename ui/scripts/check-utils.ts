@@ -58,7 +58,7 @@ import {
   isStatusChat,
   messengerChatIcon,
   sameMessengerScope,
-  pictureFileId,
+  pictureFile,
 } from '../src/utils/messengerScope.ts'
 import { isDigest } from '../src/utils/hashDb.ts'
 import { Told } from '../src/utils/told.ts'
@@ -576,8 +576,8 @@ assert.equal(differentSources([{ sourceId: 1 }, { sourceId: 2 }]), true)
 // A message whose miniature the case kept asks for no decode of its file.
 {
   const m = { kind: 'image', file: { fileId: 7 }, thumb: null, thumbDataUrl: null }
-  assert.equal(pictureFileId(m as never), 7)
-  assert.equal(pictureFileId({ ...m, thumbDataUrl: 'data:image/jpeg;base64,' } as never), null)
+  assert.equal(pictureFile(m as never)?.fileId, 7)
+  assert.equal(pictureFile({ ...m, thumbDataUrl: 'data:image/jpeg;base64,' } as never), null)
 }
 
 // "Exporter la liste…": escaping, indentation, splitting, dates.

@@ -483,6 +483,15 @@ fn a_part_is_stale_once_the_case_changed_and_the_same_once_rebuilt() {
     assert_eq!(list(&index).0, after.0);
     builder.keep_only(&[]).unwrap();
     assert_eq!(list(&index).0, 0);
+    // Nor its users, nor anything of it in the file's free pages.
+    let conn = super::connect(&index.path).unwrap();
+    for left in [
+        "SELECT COUNT(*) FROM who",
+        "SELECT * FROM pragma_freelist_count",
+    ] {
+        let n: i64 = conn.query_row(left, [], |r| r.get(0)).unwrap();
+        assert_eq!(n, 0, "{left}");
+    }
 }
 
 #[test]

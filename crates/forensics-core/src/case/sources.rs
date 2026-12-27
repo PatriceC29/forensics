@@ -377,6 +377,8 @@ pub fn evidence_totals(conn: &Connection) -> Result<(i64, u64), CaseError> {
     Ok((count, bytes.max(0) as u64))
 }
 
+/// Marks `source_id` and every source below it removed from the case: out of
+/// every view at once. What came from them is erased next (`reset::purge`).
 pub fn soft_delete(conn: &Connection, source_id: i64) -> Result<(), CaseError> {
     let now = crate::dates::now();
     conn.execute(
@@ -385,7 +387,8 @@ pub fn soft_delete(conn: &Connection, source_id: i64) -> Result<(), CaseError> {
             UNION ALL
             SELECT source.id FROM source JOIN subtree ON source.parent_source_id = subtree.id
          )
-         UPDATE source SET deleted_on = ?2 WHERE id IN (SELECT id FROM subtree)",
+         UPDATE source SET deleted_on = ?2
+         WHERE id IN (SELECT id FROM subtree) AND deleted_on IS NULL",
         rusqlite::params![source_id, now],
     )?;
     Ok(())

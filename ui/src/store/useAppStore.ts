@@ -776,10 +776,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
 
   removeSourceNode: async (nodeId) => {
-    const { addedSources, activeSourceInfo } = get()
-    const node = findNodeById(addedSources, nodeId)
-    if (!node) return
-    await removeSubtree(node, addedSources, activeSourceInfo, set)
+    const node = findNodeById(get().addedSources, nodeId)
+    if (node) await removeSubtree(node, get, set)
   },
 
   removeHost: async (hostId) => {
@@ -795,6 +793,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
       hosts: hosts.filter((h) => h.id !== hostId),
       lastUsedHostId: lastUsedHostId === hostId ? null : lastUsedHostId,
     })
+    // What was found in its sources leaves the views with them.
+    void queryClient.invalidateQueries()
   },
 
   reassignHost: (fromId, intoId) => {
@@ -830,19 +830,23 @@ function dropPreview(): Partial<AppStore> {
 // subtree was what it pointed to.
 async function removeSubtree(
   node: AddedSourceNode,
-  addedSources: AddedSourceNode[],
-  activeSourceInfo: SourceInfo | null,
+  get: () => AppStore,
   set: (partial: Partial<AppStore>) => void,
 ) {
   const rowId = nodeRowId(node)
   if (rowId != null) {
     await deleteSource(rowId)
   }
-  const removedSourceIds = collectSourceIds(node)
+  // Read now: erasing what came from it can take minutes, and other sources (or
+  // volumes of this one) may have been opened meanwhile.
+  const { addedSources, activeSourceInfo } = get()
+  const removedSourceIds = collectSourceIds(findNodeById(addedSources, node.id) ?? node)
   removedSourceIds.forEach((sourceId) => void closeSource(sourceId))
   const wasActive = activeSourceInfo && removedSourceIds.includes(activeSourceInfo.sourceId)
   set({
     addedSources: removeNode(addedSources, node.id),
     ...(wasActive ? { activeSourceInfo: null, ...dropPreview() } : {}),
   })
+  // What was found in it leaves the views with it.
+  void queryClient.invalidateQueries()
 }

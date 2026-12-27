@@ -108,13 +108,18 @@
     "heading": "Compacter le cas",
     "explanation": "Ce cas contient {{free}} d'espace inutilisé, sur {{file}} ({{share}} %) : ce que des suppressions ont libéré (un traitement relancé, une source retirée), que la base ne rend jamais d'elle-même. Le compacter rend cet espace au disque et range ses tables dans l'ordre, pour des lectures plus rapides.",
     "needs": "Une copie compactée (environ {{needed}}) est écrite à côté du cas, vérifiée, puis mise à sa place : jusque-là le cas reste tel quel, et une interruption le laisse intact. Espace libre sur le disque : {{disk}}.",
+    "removed": "Ce cas ({{file}}) contient encore ce qui vient de sources déjà retirées : environ {{rows}} artefacts, fichiers et textes indexés. Le compacter efface d'abord tout cela, définitivement : cela peut durer plusieurs minutes, et ce qui est effacé le reste si vous arrêtez.",
+    "needsLess": "Une copie compactée de ce qui reste ({{needed}} au plus) est ensuite écrite à côté du cas, vérifiée, puis mise à sa place : l'espace inutilisé est rendu au disque, et une interruption laisse le cas utilisable. Espace libre sur le disque : {{disk}}.",
     "unknown": "inconnu",
     "noRoom": "Pas assez d'espace libre sur le disque du cas pour la copie compactée.",
     "compact": "Compacter",
     "stop": "Arrêter",
     "continue": "Continuer",
     "stage": {
+      "closing": "Enregistrement et fermeture du cas…",
+      "erase": "Effacement : {{done}} sur environ {{total}}",
       "checkpoint": "Report des derniers enregistrements dans le cas…",
+      "indexes": "Nettoyage des index (contenu, Timeline)…",
       "copy": "Copie compactée : {{done}} sur environ {{total}}",
       "check": "Vérification de la copie…",
       "stopping": "Arrêt en cours…"
@@ -140,7 +145,7 @@
   "deleteSourceModal": {
     "heading": "Supprimer cette source ?",
     "message": "« {{name}} » va être retirée du cas.",
-    "cascadeWarning": "Cela supprime aussi, dans le cas, tous les éléments issus de cette source (sous-arborescence, données traitées, résultats d'analyse).",
+    "cascadeWarning": "Tout ce qui en est issu est effacé du cas, définitivement : partitions et volumes, liste des fichiers, artefacts, courriers, messages, contenu indexé, résultats de recherche, avec leurs marqueurs et leurs notes. L'original (image, dossier, disque) n'est pas touché.",
     "confirm": "Supprimer"
   },
   "journalModal": {
@@ -184,8 +189,8 @@
     "delete": "Supprimer",
     "deleteConfirmHeading": "Supprimer cet hôte ?",
     "deleteConfirmMessage": "L'hôte « {{name}} » va être retiré du cas.",
-    "deleteSourcesWarning_one": "Sa source sera aussi supprimée du cas, avec tout ce qui en est issu (sous-arborescence, données traitées, résultats d'analyse) :",
-    "deleteSourcesWarning_other": "Ses {{count}} sources seront aussi supprimées du cas, avec tout ce qui en est issu (sous-arborescences, données traitées, résultats d'analyse) :"
+    "deleteSourcesWarning_one": "Sa source est supprimée avec lui. Tout ce qui en est issu est effacé du cas, définitivement : partitions et volumes, liste des fichiers, artefacts, courriers, messages, contenu indexé, résultats de recherche, avec leurs marqueurs et leurs notes. L'original n'est pas touché. Source supprimée :",
+    "deleteSourcesWarning_other": "Ses {{count}} sources sont supprimées avec lui. Tout ce qui en est issu est effacé du cas, définitivement : partitions et volumes, liste des fichiers, artefacts, courriers, messages, contenu indexé, résultats de recherche, avec leurs marqueurs et leurs notes. Les originaux ne sont pas touchés. Sources supprimées :"
   },
   "appShell": {
     "noCaseOpenError": "Aucun cas ouvert — créez ou ouvrez un cas avant d'ajouter une source.",
@@ -211,7 +216,8 @@
     "openSource": "Ouverture de « {{name}} »",
     "saveCase": "Enregistrement du cas",
     "closeCase": "Fermeture du cas",
-    "resetSource": "Réinitialisation de « {{name}} »"
+    "resetSource": "Réinitialisation de « {{name}} »",
+    "delete": "Suppression de « {{name}} »"
   },
   "folderProgressModal": {
     "heading": "Ajout du dossier…",
@@ -3505,6 +3511,7 @@
     "starred": "message favori",
     "statusCode": "code d'état de l'application : {{code}}",
     "openFile": "Ouvrir le fichier",
+    "showInBrowser": "Afficher dans le File Browser",
     "nodes": {
       "chats": "Conversations",
       "statuses": "Statuts",

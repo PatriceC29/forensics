@@ -1,7 +1,8 @@
 use forensics_core::case::hosts;
 use serde::{Deserialize, Serialize};
-use tauri::State;
+use tauri::{AppHandle, State};
 
+use super::treatment_commands::{purge, Purge};
 use crate::state::AppState;
 
 #[derive(Debug, Clone, Serialize)]
@@ -91,15 +92,16 @@ pub fn rename_host(state: State<'_, AppState>, host_id: i64, name: String) -> Re
     Ok(())
 }
 
-/// Deletes `host_id` and every source attached to it (soft deletion, see
-/// `hosts::delete_host`). The frontend confirms first, naming the sources
-/// that go with it, and closes whatever of them is open.
+/// Deletes `host_id` and every source attached to it, with everything that came
+/// from them (`treatment_commands::purge`). The frontend confirms first, naming
+/// the sources that go with it, and closes whatever of them is open.
 #[tauri::command]
-pub fn delete_host(state: State<'_, AppState>, host_id: i64) -> Result<(), String> {
-    let sources_deleted = state
-        .with_case_retrying(|case| hosts::delete_host(case.connection(), host_id))
-        .map_err(|e| e.to_string())?;
-    crate::journal::host_deleted(&state, host_id, sources_deleted);
+pub async fn delete_host(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    host_id: i64,
+) -> Result<(), String> {
+    purge(app, &state, Purge::Host(host_id)).await?;
     Ok(())
 }
 

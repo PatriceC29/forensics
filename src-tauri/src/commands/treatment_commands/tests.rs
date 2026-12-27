@@ -864,7 +864,7 @@ fn a_search_index_gives_the_originals_of_thumbnails() {
         .unwrap()
         .contains(&index));
     // A purge of the volume removes the rows with the index.
-    forensics_core::case::reset::reset_source(&parts::in_hand(conn), volume).unwrap();
+    forensics_core::case::reset::purge(&parts::in_hand(conn), &[volume]).unwrap();
     assert!(thumbnail_origins::lookup(conn, "fedcba9876543210")
         .unwrap()
         .is_empty());
@@ -1270,7 +1270,7 @@ fn perceptual_hashing_and_comparison_find_copies_of_a_picture() {
     assert_eq!(names_of(&found, "a.png"), ["NSRL"]);
 
     // A purge of the volume takes the hashes with it.
-    forensics_core::case::reset::reset_source(&parts::in_hand(conn), volume).unwrap();
+    forensics_core::case::reset::purge(&parts::in_hand(conn), &[volume]).unwrap();
     assert!(stored::counts(&parts::in_hand(conn)).unwrap().is_empty());
 }
 
@@ -3625,8 +3625,7 @@ fn the_index_is_up_to_date_after_a_whole_run_and_stale_when_rows_arrive() {
     // A reset forgets what was covered.
     state
         .with_case(|c| {
-            forensics_core::case::reset::reset_source(&parts::in_hand(c.connection()), source)
-                .unwrap()
+            forensics_core::case::reset::purge(&parts::in_hand(c.connection()), &[source]).unwrap()
         })
         .unwrap();
     let runs: i64 = state
@@ -7634,4 +7633,67 @@ fn real_case_rows() {
         found.push((term.items, term.matches));
     }
     assert_eq!(found[0], found[1]);
+}
+
+/// Removed from the case, a source or a host goes with all that came from it;
+/// not while something runs on it, and then nothing of it is touched.
+#[test]
+fn a_removal_erases_what_came_from_the_source_unless_it_is_in_use() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = Case::create(dir.path(), "REMOVAL", &BTreeMap::new(), None).unwrap();
+    let conn = case.connection();
+    let add = |host_id, display_name, parent_source_id| {
+        let source = sources::NewSource {
+            host_id,
+            display_name,
+            backend_kind: "partition",
+            parent_source_id,
+            ..Default::default()
+        };
+        let id = sources::add_source(conn, &source).unwrap();
+        let file = file_refs::NewFile {
+            address: "a".into(),
+            name: "a.txt".into(),
+            path: "/a.txt".into(),
+            ..Default::default()
+        };
+        file_refs::upsert_files(conn, id, None, &[file]).unwrap();
+        id
+    };
+    let [pc, phone] = ["PC", "Phone"].map(|name| hosts::create_host(conn, name).unwrap());
+    let image = add(pc, "disk.dd", None);
+    let volume = add(pc, "C:", Some(image));
+    add(pc, "usb.dd", None);
+    add(phone, "phone.zip", None);
+    let state = AppState::new();
+    state.replace_current_case(case);
+    let left = || {
+        state.with_case(|c| {
+            [
+                "file_ref",
+                "source WHERE deleted_on IS NULL",
+                "host WHERE deleted_on IS NULL",
+            ]
+            .map(|what| {
+                let sql = format!("SELECT COUNT(*) FROM {what}");
+                let n = c.connection().query_row(&sql, [], |r| r.get::<_, i64>(0));
+                n.unwrap()
+            })
+        })
+    };
+
+    let busy = [VolumeKey::Case(volume)];
+    let (job, _) = state.begin_treatment(&busy).unwrap();
+    for what in [Purge::Source(image), Purge::Host(pc)] {
+        purge_blocking(None, &state, what).unwrap_err();
+    }
+    assert_eq!(left().unwrap(), [4, 4, 2]);
+    state.end_treatment(&busy, job);
+
+    purge_blocking(None, &state, Purge::Source(image)).unwrap();
+    assert_eq!(left().unwrap(), [2, 2, 2]);
+    purge_blocking(None, &state, Purge::Host(phone)).unwrap();
+    assert_eq!(left().unwrap(), [1, 1, 1]);
+    // Free again.
+    assert!(state.begin_treatment(&busy).is_ok());
 }

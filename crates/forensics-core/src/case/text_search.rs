@@ -10,7 +10,7 @@ use rusqlite::{params, params_from_iter, Connection};
 use super::artifact_query::{self, Cell, Query};
 use super::fulltext::{self, Hit, Kind};
 use super::item_tags::{search_hit_ids, SearchHitKind};
-use super::parts::{once, Parts};
+use super::parts::{listed, once, Parts, LISTED};
 use super::CaseError;
 
 /// A search, as listed: its terms with what each found.
@@ -436,17 +436,17 @@ pub fn purge_sources(conn: &Connection, source_ids: &[i64]) -> Result<(), CaseEr
     if source_ids.is_empty() {
         return Ok(());
     }
-    let marks = vec!["?"; source_ids.len()].join(",");
+    let list = listed(source_ids);
     conn.execute(
         &format!(
             "DELETE FROM text_search_match WHERE hit_id IN
-             (SELECT id FROM text_search_hit WHERE source_id IN ({marks}))"
+             (SELECT id FROM text_search_hit WHERE source_id IN {LISTED})"
         ),
-        params_from_iter(source_ids),
+        [&list],
     )?;
     conn.execute(
-        &format!("DELETE FROM text_search_hit WHERE source_id IN ({marks})"),
-        params_from_iter(source_ids),
+        &format!("DELETE FROM text_search_hit WHERE source_id IN {LISTED}"),
+        [&list],
     )?;
     conn.execute(
         "UPDATE text_search_term SET

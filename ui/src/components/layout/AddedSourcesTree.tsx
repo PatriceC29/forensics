@@ -33,7 +33,7 @@ import {
   type AddedSourceNode,
   type HostGroup,
 } from '../../utils/addedSources'
-import { withActivity } from '../../utils/activity'
+import { withPurge } from '../../utils/activity'
 import { formatBytes } from '../../utils/format'
 import {
   groupIdsContaining,
@@ -469,13 +469,13 @@ export function AddedSourcesTree({
   }
 
   // "Réinitialiser" -- the source (and everything read through it) back to
-  // how it was when added: the backend sets its treatment results and file
-  // table aside, then this reloads it like "Recharger" (a volume) -- its
+  // how it was when added: the backend erases its treatment results and file
+  // table, then this reloads it like "Recharger" (a volume) -- its
   // partitions and volumes inventory again when next displayed.
   async function handleReset(node: AddedSourceNode) {
     const rowId = nodeRowId(node)
     if (rowId == null) return
-    await withActivity(t('activity.resetSource', { name: nodeDisplayName(node) }), null, () =>
+    await withPurge(t('activity.resetSource', { name: nodeDisplayName(node) }), () =>
       resetSource(rowId),
     )
     // Listings, counts, types, hashes, treatable sources: all stale now.
@@ -1155,7 +1155,9 @@ export function AddedSourcesTree({
             const group = pendingHostDelete
             setPendingHostDelete(null)
             try {
-              await removeHost(group.hostId)
+              await withPurge(t('activity.delete', { name: group.hostName }), () =>
+                removeHost(group.hostId),
+              )
             } catch (e) {
               onError(String(e))
             }
@@ -1214,8 +1216,15 @@ export function AddedSourcesTree({
           confirmLabel={t('deleteSourceModal.confirm')}
           onCancel={() => setPendingDelete(null)}
           onConfirm={async () => {
-            await removeSourceNode(pendingDelete.id)
+            const node = pendingDelete
             setPendingDelete(null)
+            try {
+              await withPurge(t('activity.delete', { name: nodeDisplayName(node) }), () =>
+                removeSourceNode(node.id),
+              )
+            } catch (e) {
+              onError(String(e))
+            }
           }}
         />
       )}

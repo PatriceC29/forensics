@@ -10,6 +10,7 @@ import {
   getMessengerPictures,
 } from '../../api/tauri'
 import { useAppStore } from '../../store/useAppStore'
+import { AttachmentModal } from './AttachmentModal'
 import { ContextMenu } from './ContextMenu'
 import { TagChips } from './TagChips'
 import { TagPickerModal } from './TagPickerModal'
@@ -22,7 +23,8 @@ import type {
   MessengerScope,
 } from '../../types/bindings'
 import { formatBytes, formatDuration } from '../../utils/format'
-import { chatNumber, pictureFileId, toArtifactFile, VISUAL } from '../../utils/messengerScope'
+import { chatNumber, pictureFile, VISUAL } from '../../utils/messengerScope'
+import { useCaseVolume } from '../../utils/openCaseFile'
 import { AccountView } from './MessengerAccountView'
 import {
   AppFilesList,
@@ -125,6 +127,8 @@ function Conversation({
   // The message the context menu is on, and the one being tagged.
   const [menu, setMenu] = useState<{ x: number; y: number; message: MessengerMessage } | null>(null)
   const [tagging, setTagging] = useState<MessengerMessage | null>(null)
+  // The message whose attachment is shown.
+  const [shown, setShown] = useState<MessengerMessage | null>(null)
   // A message to land on (opened from the tags view): the page that holds it
   // is loaded, the view goes to it, and it is marked for a moment.
   const pending = useAppStore((s) => s.pendingMessengerSelection)
@@ -157,13 +161,14 @@ function Conversation({
     }),
   })
   // The pictures of each page's messages, a few calls a page (a page's
-  // messages never change, so neither do these calls' keys).
-  const pictureCalls = pages.flatMap((p, k) => {
-    const ids = [
-      ...new Set(
-        (p.data?.messages ?? []).map(pictureFileId).filter((id): id is number => id !== null),
-      ),
-    ]
+  // messages never change, so neither do these calls' keys), once their volume is
+  // open: asked before, they would come back as "nothing to draw", and stay so.
+  const drawn = pages.map((p) =>
+    (p.data?.messages ?? []).map(pictureFile).filter((f) => f !== null),
+  )
+  const volume = useCaseVolume(drawn.flat()[0])
+  const pictureCalls = drawn.flatMap((files, k) => {
+    const ids = [...new Set(files.map((f) => f.fileId))]
     return Array.from({ length: Math.ceil(ids.length / PICTURES_PER_CALL) }, (_, c) => ({
       start: pageOf(k).start,
       part: c,
@@ -172,8 +177,9 @@ function Conversation({
   })
   const pictureResults = useQueries({
     queries: pictureCalls.map((call) => ({
-      queryKey: ['messenger', 'pictures', chat.id, call.start, call.part],
+      queryKey: ['messenger', 'pictures', chat.id, call.start, call.part, volume],
       queryFn: () => getMessengerPictures(call.ids),
+      enabled: volume !== undefined,
       staleTime: Infinity,
     })),
   })
@@ -279,7 +285,7 @@ function Conversation({
           const day = m.sent?.slice(0, 10) ?? ''
           const newDay = day !== lastDay
           lastDay = day
-          const pictureId = pictureFileId(m)
+          const pictureId = pictureFile(m)?.fileId ?? null
           return (
             <Fragment key={m.id}>
               {newDay && day && <div className="messenger-day">{day}</div>}
@@ -288,7 +294,7 @@ function Conversation({
                 sourceId={chat.sourceId}
                 group={chat.kind === 'group'}
                 picture={pictureId !== null ? pictures.get(pictureId) : undefined}
-                onOpen={onArtifactFileOpen}
+                onOpen={setShown}
                 highlight={highlight === m.id}
                 onContextMenu={(e) => {
                   e.preventDefault()
@@ -326,6 +332,13 @@ function Conversation({
           onClose={() => setTagging(null)}
         />
       )}
+      {shown && (
+        <AttachmentModal
+          message={shown}
+          onClose={() => setShown(null)}
+          onShowInBrowser={onArtifactFileOpen}
+        />
+      )}
     </div>
   )
 }
@@ -351,7 +364,7 @@ export function Bubble({
   sourceId: number
   group: boolean
   picture: MessengerPicture | undefined
-  onOpen: (f: ArtifactFile) => void
+  onOpen: (m: MessengerMessage) => void
   highlight?: boolean
   onContextMenu?: (e: MouseEvent<HTMLDivElement>) => void
 }) {
@@ -448,7 +461,7 @@ function hasMedia(m: MessengerMessage): boolean {
 function Attachment(props: {
   message: MessengerMessage
   picture: MessengerPicture | undefined
-  onOpen: (f: ArtifactFile) => void
+  onOpen: (m: MessengerMessage) => void
 }) {
   const { t } = useTranslation()
   const m = props.message
@@ -478,13 +491,13 @@ function AttachmentBody({
 }: {
   message: MessengerMessage
   picture: MessengerPicture | undefined
-  onOpen: (f: ArtifactFile) => void
+  onOpen: (m: MessengerMessage) => void
   // The kept miniature is drawn above: no picture of the file here (a deleted
   // entry's), and a missing file is said as WhatsApp says it of a preview.
   preview?: boolean
 }) {
   const { t } = useTranslation()
-  const open = m.file ? () => onOpen(toArtifactFile(m.file!)) : undefined
+  const open = m.file ? () => onOpen(m) : undefined
   const details: string[] = []
   const size = m.file?.size ?? m.attSize
   if (m.attDuration != null) details.push(formatDuration(m.attDuration))

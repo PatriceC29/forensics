@@ -924,6 +924,8 @@ export interface CaseRoom {
   freeBytes: number
   neededBytes: number
   diskFreeBytes: number | null
+  // Artefacts, files and indexed texts that removed sources left, erased first.
+  removedRows: number
   // Worth proposing when the case opens.
   proposed: boolean
 }
@@ -934,7 +936,8 @@ export interface CompactedCase {
 }
 
 export interface CompactionProgress {
-  stage: 'checkpoint' | 'copy' | 'check'
+  // `erase` counts rows, `copy` bytes.
+  stage: 'erase' | 'checkpoint' | 'indexes' | 'copy' | 'check'
   done: number
   total: number
 }

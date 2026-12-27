@@ -1,23 +1,30 @@
-//! "Réinitialiser" a source: the case **purged** of everything the source
-//! and every source read through it (its partitions, volumes, snapshots)
-//! accumulated since they were added -- the file table (archive contents
-//! included) and everything attached to its files (types, digests, hash
-//! base matches, tags, notes, hits), treatment runs, the usage period, the inventory record. The
-//! sources themselves stay, with their own tags, notes and "Propriétés"
-//! hashes; the next display inventories them again from scratch.
+//! The case **purged** of everything a source and every source read through it
+//! (its partitions, volumes, snapshots) accumulated since they were added --
+//! the file table (archive contents included) and everything attached to its
+//! files (types, digests, hash base matches, tags, notes, hits), artefacts,
+//! mail, messages, what the content index holds of them, treatment runs, the
+//! usage period, the inventory record. The sources' own rows stay, with their
+//! own tags, notes and "Propriétés" hashes.
+//!
+//! Asked for in two ways: "Réinitialiser" a source, which the next display
+//! inventories again from scratch, and its removal from the case (or its
+//! host's), whose row is then the case's record that it was there. Until
+//! 0.2.2 a removal only hid it all: a case kept 139 million artefacts of a
+//! source it no longer had. "Compacter le cas" (`compact`) finishes those, and
+//! the removals cut short.
 //!
 //! A deliberate exception to the case's "nothing is destroyed" rule (§4),
-//! asked for explicitly (2026-10-02): rows are **deleted**, not soft-deleted
-//! -- earlier soft-deleted ones included. The journal is never touched: the
-//! purge is recorded there (`source_reset`) like everything else.
+//! asked for explicitly (2026-10-02, 2026-12-27): rows are **deleted**, not
+//! soft-deleted -- earlier soft-deleted ones included. The journal is never
+//! touched: the purge is recorded there like everything else.
 
-use rusqlite::{params_from_iter, Connection};
+use rusqlite::Connection;
 
 use super::item_tags::in_savepoint;
-use super::parts::{once, steps, Parts};
+use super::parts::{listed, once, steps, Parts, LISTED};
 use super::{fulltext, mail, messenger, windows_artifacts, CaseError};
 
-/// What a reset removed.
+/// What a purge removed.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct ResetCounts {
     pub sources: u64,
@@ -25,6 +32,19 @@ pub struct ResetCounts {
     pub file_types: u64,
     pub file_hashes: u64,
     pub file_marks: u64,
+}
+
+impl ResetCounts {
+    /// As the journal keeps them.
+    pub fn fields(&self) -> serde_json::Value {
+        serde_json::json!({
+            "sources": self.sources,
+            "files": self.files,
+            "file_types": self.file_types,
+            "file_hashes": self.file_hashes,
+            "file_tags_and_notes": self.file_marks,
+        })
+    }
 }
 
 /// `source_id` and every source below it (`parent_source_id` chain).
@@ -42,60 +62,99 @@ pub fn with_descendants(conn: &Connection, source_id: i64) -> Result<Vec<i64>, C
         .map_err(CaseError::from)
 }
 
-/// Purges `source_id` and its descendants (see the module doc). Returns the
-/// purged source ids with the counts.
+/// The sources removed from the case, what a removal purges: all of them, not
+/// only the last one -- a purge cut short, or a removal by a version that kept
+/// everything, is finished by the next, or by a compaction.
+pub fn removed(conn: &Connection) -> Result<Vec<i64>, CaseError> {
+    let mut stmt = conn.prepare("SELECT id FROM source WHERE deleted_on IS NOT NULL")?;
+    let ids = stmt.query_map([], |r| r.get(0))?;
+    Ok(ids.collect::<Result<_, _>>()?)
+}
+
+/// What [`purge`] has yet to remove of `ids`, about: their artefacts, files and
+/// indexed texts, from the counts the case keeps. In one query, asked again and
+/// again: a case may have thousands of removed sources.
+pub fn rows_left(conn: &Connection, ids: &[i64]) -> Result<u64, CaseError> {
+    let left: i64 = conn
+        .prepare_cached(
+            "WITH ids AS (SELECT value FROM json_each(?1))
+             SELECT (SELECT COALESCE(SUM(live), 0) FROM artifact_count WHERE source_id IN ids)
+                  + (SELECT COALESCE(SUM(n), 0) FROM row_count
+                     WHERE name IN ('file', 'doc') AND source_id IN ids)",
+        )?
+        .query_row([listed(ids)], |r| r.get(0))?;
+    Ok(left.max(0) as u64)
+}
+
+/// Purges the sources `ids` (see the module doc).
 ///
 /// A part at a time ([`super::parts`]): what a volume of a million files holds
 /// took the case for as long as its removal. The inventories' records go first and
 /// the files last, each with all it holds: one cut short (a full disk) leaves
 /// volumes to list again and a reset to ask again, never a file half there.
-pub fn reset_source(case: Parts, source_id: i64) -> Result<(Vec<i64>, ResetCounts), CaseError> {
-    let ids = once(case, |conn| {
-        let ids = with_descendants(conn, source_id)?;
-        for id in &ids {
-            conn.execute("DELETE FROM volume_inventory WHERE source_id = ?1", [id])?;
-        }
-        Ok(ids)
+pub fn purge(case: Parts, ids: &[i64]) -> Result<ResetCounts, CaseError> {
+    once(case, |conn| {
+        let sql = format!("DELETE FROM volume_inventory WHERE source_id IN {LISTED}");
+        conn.execute(&sql, [listed(ids)])?;
+        Ok(())
     })?;
-    for &id in &ids {
-        steps(case, |conn| {
-            Ok(windows_artifacts::clear_some(conn, id, |_| true)?
-                || mail::clear_some(conn, id)?
-                || messenger::clear_some(conn, id, &[])?
-                || fulltext::clear_some(conn, id, fulltext::Kind::File)?)
-        })?;
-    }
+    one_by_one(case, ids, |conn, id| {
+        Ok(windows_artifacts::clear_some(conn, id, |_| true)?
+            || mail::clear_some(conn, id)?
+            || messenger::clear_some(conn, id, &[])?
+            || fulltext::clear_some(conn, id, fulltext::Kind::File)?)
+    })?;
     let mut counts = ResetCounts {
         sources: ids.len() as u64,
         ..Default::default()
     };
-    once(case, |conn| purge_the_rest(conn, &ids))?;
-    steps(case, |conn| purge_some_files(conn, &ids, &mut counts))?;
-    Ok((ids, counts))
+    once(case, |conn| purge_the_rest(conn, ids))?;
+    one_by_one(case, ids, |conn, id| {
+        purge_some_files(conn, id, &mut counts)
+    })?;
+    Ok(counts)
+}
+
+/// `some` for each source, as long as it finds something of it to remove: many to a part, a
+/// case may have thousands of removed sources.
+fn one_by_one(
+    case: Parts,
+    ids: &[i64],
+    mut some: impl FnMut(&Connection, i64) -> Result<bool, CaseError>,
+) -> Result<(), CaseError> {
+    let mut left = ids;
+    steps(case, |conn| {
+        let Some((&id, rest)) = left.split_first() else {
+            return Ok(false);
+        };
+        if !some(conn, id)? {
+            left = rest;
+        }
+        Ok(true)
+    })
 }
 
 /// Files removed by a step, with all they hold.
 const FILES: usize = if cfg!(test) { 2 } else { 500 };
 
-/// Purges some of the files of `ids` with what is attached to them: whether there
-/// was any.
+/// Purges some of the files of source `id` with what is attached to them: whether
+/// there was any.
 fn purge_some_files(
     conn: &Connection,
-    ids: &[i64],
+    id: i64,
     counts: &mut ResetCounts,
 ) -> Result<bool, CaseError> {
-    let marks = vec!["?"; ids.len()].join(",");
-    let sql = format!("SELECT id FROM file_ref WHERE source_id IN ({marks}) LIMIT {FILES}");
+    let sql = format!("SELECT id FROM file_ref WHERE source_id = ?1 LIMIT {FILES}");
     let files: Vec<i64> = conn
         .prepare_cached(&sql)?
-        .query_map(params_from_iter(ids), |r| r.get(0))?
+        .query_map([id], |r| r.get(0))?
         .collect::<Result<_, _>>()?;
     if files.is_empty() {
         return Ok(false);
     }
-    let files = serde_json::to_string(&files).unwrap_or_default();
+    let files = listed(&files);
     let run = |what: &str, column: &str| -> Result<u64, CaseError> {
-        let sql = format!("{what} WHERE {column} IN (SELECT value FROM json_each(?1))");
+        let sql = format!("{what} WHERE {column} IN {LISTED}");
         Ok(conn.prepare_cached(&sql)?.execute([&files])? as u64)
     };
     in_savepoint(conn, "reset_files", || {
@@ -125,16 +184,14 @@ fn purge_some_files(
 
 /// Purges what `ids` have besides their files, all or nothing.
 fn purge_the_rest(conn: &Connection, ids: &[i64]) -> Result<(), CaseError> {
-    let marks = vec!["?"; ids.len()].join(",");
+    let list = listed(ids);
     // The hit first, then its file's source: never the list of a million files for a few.
     let hits = format!(
-        "SELECT id FROM hit WHERE source_id IN ({marks})
-           OR (SELECT f.source_id FROM file_ref f WHERE f.id = hit.file_id) IN ({marks})"
+        "SELECT id FROM hit WHERE source_id IN {LISTED}
+           OR (SELECT f.source_id FROM file_ref f WHERE f.id = hit.file_id) IN {LISTED}"
     );
-    // Each statement binds the source ids once per `IN (...)` it holds.
-    let run = |sql: &str, times: usize| -> Result<(), CaseError> {
-        let params = std::iter::repeat_n(ids.iter(), times).flatten();
-        conn.execute(sql, params_from_iter(params))?;
+    let run = |sql: &str| -> Result<(), CaseError> {
+        conn.execute(sql, [&list])?;
         Ok(())
     };
     in_savepoint(conn, "reset_source", || {
@@ -146,51 +203,57 @@ fn purge_the_rest(conn: &Connection, ids: &[i64]) -> Result<(), CaseError> {
             "hit_tag",
             "hit_note",
         ] {
-            run(&format!("DELETE FROM {table} WHERE hit_id IN ({hits})"), 2)?;
+            run(&format!("DELETE FROM {table} WHERE hit_id IN ({hits})"))?;
         }
         // Hits pointing at hits being purged first (`parent_hit_id`).
-        run(
-            &format!("UPDATE hit SET parent_hit_id = NULL WHERE parent_hit_id IN ({hits})"),
-            2,
-        )?;
-        run(&format!("DELETE FROM hit WHERE id IN ({hits})"), 2)?;
-        // By kind (`idx_windows_artifact_live`): no index starts with the source.
-        run(
-            &format!(
-                "DELETE FROM windows_artifact WHERE source_id IN ({marks})
-                   AND kind IN (SELECT kind FROM artifact_count WHERE source_id IN ({marks}))"
-            ),
-            2,
-        )?;
+        run(&format!(
+            "UPDATE hit SET parent_hit_id = NULL WHERE parent_hit_id IN ({hits})"
+        ))?;
+        run(&format!("DELETE FROM hit WHERE id IN ({hits})"))?;
+        // The rows superseded by a re-run, which older versions kept: the live ones are
+        // gone. By kind (`idx_windows_artifact_live`, no index starts with the source), each
+        // looked for after the one before; `deleted_on >` or the live rows of every other
+        // source are read, for nothing (138 million of one kind in a case).
+        run(&format!(
+            "DELETE FROM windows_artifact WHERE source_id IN {LISTED} AND deleted_on > ''
+               AND kind IN (
+                 WITH RECURSIVE k(kind) AS (
+                   SELECT MIN(kind) FROM windows_artifact
+                   UNION ALL
+                   SELECT (SELECT MIN(kind) FROM windows_artifact WHERE kind > k.kind)
+                   FROM k WHERE k.kind IS NOT NULL
+                 )
+                 SELECT kind FROM k WHERE kind IS NOT NULL)"
+        ))?;
         fulltext::purge_sources(conn, ids)?;
         super::raw_search::purge_sources(conn, ids)?;
         super::text_search::purge_sources(conn, ids)?;
         super::item_tags::purge_orphan_search_marks(conn)?;
         // Mail: messages, then what they hang from. Messengers: messages, then their
         // conversations, the people of each, and the accounts.
-        let profiles = format!("SELECT id FROM mail_profile WHERE source_id IN ({marks})");
+        let profiles = format!("SELECT id FROM mail_profile WHERE source_id IN {LISTED}");
         let accounts = format!("SELECT id FROM mail_account WHERE profile_id IN ({profiles})");
-        let m_accounts = format!("SELECT id FROM messenger_account WHERE source_id IN ({marks})");
+        let m_accounts = format!("SELECT id FROM messenger_account WHERE source_id IN {LISTED}");
         let m_chats = format!("SELECT id FROM messenger_chat WHERE account_id IN ({m_accounts})");
         for sql in [
-            format!("DELETE FROM mail_message WHERE source_id IN ({marks})"),
+            format!("DELETE FROM mail_message WHERE source_id IN {LISTED}"),
             format!("DELETE FROM mail_file WHERE profile_id IN ({profiles})"),
             format!("UPDATE mail_folder SET parent_id = NULL WHERE account_id IN ({accounts})"),
             format!("DELETE FROM mail_folder WHERE account_id IN ({accounts})"),
             format!("DELETE FROM mail_account WHERE profile_id IN ({profiles})"),
-            format!("DELETE FROM mail_profile WHERE source_id IN ({marks})"),
+            format!("DELETE FROM mail_profile WHERE source_id IN {LISTED}"),
             format!("DELETE FROM messenger_message WHERE chat_id IN ({m_chats})"),
             format!("DELETE FROM messenger_member WHERE chat_id IN ({m_chats})"),
             format!("DELETE FROM messenger_contact WHERE account_id IN ({m_accounts})"),
             format!("DELETE FROM messenger_picture WHERE account_id IN ({m_accounts})"),
             format!("DELETE FROM messenger_chat WHERE account_id IN ({m_accounts})"),
-            format!("DELETE FROM messenger_account WHERE source_id IN ({marks})"),
+            format!("DELETE FROM messenger_account WHERE source_id IN {LISTED}"),
             format!(
-                "DELETE FROM treatment_run WHERE source_id IN ({marks})
+                "DELETE FROM treatment_run WHERE source_id IN {LISTED}
                    AND id NOT IN (SELECT run_id FROM hit)"
             ),
         ] {
-            run(&sql, 1)?;
+            run(&sql)?;
         }
         mail::changed();
         mail::drop_unused_recipient_lists(conn)?;
@@ -203,10 +266,7 @@ fn purge_the_rest(conn: &Connection, ids: &[i64]) -> Result<(), CaseError> {
             "messenger_tag",
             "volume_usage_period",
         ] {
-            run(
-                &format!("DELETE FROM {table} WHERE source_id IN ({marks})"),
-                1,
-            )?;
+            run(&format!("DELETE FROM {table} WHERE source_id IN {LISTED}"))?;
         }
         Ok(())
     })
@@ -297,8 +357,11 @@ mod tests {
         file_refs::start_inventory(conn, volume).unwrap();
         file_refs::finish_inventory(conn, volume, 3).unwrap();
 
-        let (purged, counts) = reset_source(&crate::case::parts::in_hand(conn), image).unwrap();
-        assert_eq!(purged.len(), 2);
+        let ids = with_descendants(conn, image).unwrap();
+        assert_eq!(ids.len(), 2);
+        assert_eq!(rows_left(conn, &ids).unwrap(), 2);
+        let counts = purge(&crate::case::parts::in_hand(conn), &ids).unwrap();
+        assert_eq!(rows_left(conn, &ids).unwrap(), 0);
         assert_eq!(
             counts,
             ResetCounts {
@@ -321,5 +384,82 @@ mod tests {
             count("SELECT COUNT(*) FROM source WHERE deleted_on IS NULL"),
             3
         );
+    }
+
+    #[test]
+    fn a_removal_purges_every_source_removed_so_far_and_no_other() {
+        let (_dir, case, image, _) = crate::case::mail::tests::case_with_file();
+        let conn = case.connection();
+        let host = crate::case::hosts::create_host(conn, "PC").unwrap();
+        let add = |name, parent_source_id| {
+            let source = NewSource {
+                host_id: host,
+                display_name: name,
+                backend_kind: "partition",
+                parent_source_id,
+                ..Default::default()
+            };
+            add_source(conn, &source).unwrap()
+        };
+        let (volume, earlier, kept) = (add("C:", Some(image)), add("D:", None), add("E:", None));
+        let artifact = windows_artifacts::NewArtifact {
+            kind: "prefetch".into(),
+            ..Default::default()
+        };
+        for id in [volume, earlier, kept] {
+            file_refs::upsert_files(conn, id, None, &[file("/a.txt")]).unwrap();
+            windows_artifacts::insert(conn, id, &[artifact.clone(), artifact.clone()]).unwrap();
+        }
+        let count = |what: &str| -> i64 {
+            let sql = format!("SELECT COUNT(*) FROM {what}");
+            conn.query_row(&sql, [], |r| r.get(0)).unwrap()
+        };
+        // An artefact superseded before the case counted them, of a file of the source.
+        conn.execute_batch(&format!(
+            "INSERT INTO windows_artifact
+               (source_id, kind, title, data, created_on, deleted_on, origin_file_id)
+             SELECT source_id, 'old', '', '{{}}', 'x', 'x', id FROM file_ref
+             WHERE source_id = {volume};
+             DELETE FROM artifact_count WHERE kind = 'old';"
+        ))
+        .unwrap();
+        // By a version that kept everything.
+        crate::case::sources::soft_delete(conn, earlier).unwrap();
+        crate::case::sources::soft_delete(conn, image).unwrap();
+        let mut gone = removed(conn).unwrap();
+        gone.sort_unstable();
+        assert_eq!(gone, [image, volume, earlier]);
+        assert_eq!((count("file_ref"), count("windows_artifact")), (4, 7));
+
+        purge(&crate::case::parts::in_hand(conn), &gone).unwrap();
+        let of_kept = format!("WHERE source_id = {kept}");
+        for (table, n) in [("file_ref", 1), ("windows_artifact", 2)] {
+            assert_eq!(count(table), n, "{table}");
+            assert_eq!(count(&format!("{table} {of_kept}")), n, "{table}");
+        }
+        assert_eq!(rows_left(conn, &gone).unwrap(), 0);
+        // Their own rows stay: the case had them.
+        assert_eq!(count("source WHERE deleted_on IS NOT NULL"), 3);
+    }
+
+    /// More sources than a statement takes parameters: a folder has one for each of its files.
+    #[test]
+    fn a_removed_folder_of_many_files_is_purged() {
+        let (_dir, case, folder, _) = crate::case::mail::tests::case_with_file();
+        let conn = case.connection();
+        conn.execute(
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 33000)
+             INSERT INTO source (host_id, display_name, backend_kind, parent_source_id, added_on)
+             SELECT host_id, i, 'file', id, '' FROM n, source WHERE id = ?1",
+            [folder],
+        )
+        .unwrap();
+        crate::case::sources::soft_delete(conn, folder).unwrap();
+        let gone = removed(conn).unwrap();
+        assert_eq!(gone.len(), 33_001);
+        assert_eq!(rows_left(conn, &gone).unwrap(), 1);
+        let counts = purge(&crate::case::parts::in_hand(conn), &gone).unwrap();
+        assert_eq!((counts.sources, counts.files), (33_001, 1));
+        assert_eq!(rows_left(conn, &gone).unwrap(), 0);
     }
 }

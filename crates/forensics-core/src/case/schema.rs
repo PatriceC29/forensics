@@ -587,7 +587,7 @@ const PRE_DROP_ARTIFACT_KIND_INDEX_VERSION: i64 = 65;
 /// v65 -> v66 (and a new case): `idx_windows_artifact_kind(source_id, kind)`
 /// goes -- the partial `idx_windows_artifact_origin(source_id, kind, ...)`
 /// serves the same live rows, `idx_windows_artifact_live` the deletions by
-/// kind (`reset::reset_source` too): 3.8 GB of 88 in a case of 138 million
+/// kind (`reset::purge` too): 3.8 GB of 88 in a case of 138 million
 /// rows, and one index fewer written for each.
 fn drop_artifact_kind_index(conn: &Connection) -> Result<(), CaseError> {
     conn.execute_batch("DROP INDEX IF EXISTS idx_windows_artifact_kind;")?;

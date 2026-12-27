@@ -108,13 +108,18 @@
     "heading": "Compact the case",
     "explanation": "This case holds {{free}} of unused space, out of {{file}} ({{share}}%): what deletions freed (a treatment run again, a source removed), which the database never gives back on its own. Compacting it returns that space to the disk and lays its tables out in order, for faster reads.",
     "needs": "A compacted copy (about {{needed}}) is written beside the case, checked, then put in its place: until then the case stays as it is, and an interruption leaves it intact. Free space on the disk: {{disk}}.",
+    "removed": "This case ({{file}}) still holds what came from sources already removed: about {{rows}} artefacts, files and indexed texts. Compacting it erases all that first, for good: it can take several minutes, and what is erased stays so if you stop.",
+    "needsLess": "A compacted copy of what is left ({{needed}} at most) is then written beside the case, checked, and put in its place: the unused space goes back to the disk, and an interruption leaves the case usable. Free space on the disk: {{disk}}.",
     "unknown": "unknown",
     "noRoom": "Not enough free space on the case's disk for the compacted copy.",
     "compact": "Compact",
     "stop": "Stop",
     "continue": "Continue",
     "stage": {
+      "closing": "Saving and closing the case…",
+      "erase": "Erasing: {{done}} of about {{total}}",
       "checkpoint": "Applying the last saves to the case…",
+      "indexes": "Cleaning the indexes (content, Timeline)…",
       "copy": "Compacted copy: {{done}} of about {{total}}",
       "check": "Checking the copy…",
       "stopping": "Stopping…"
@@ -140,7 +145,7 @@
   "deleteSourceModal": {
     "heading": "Remove this source?",
     "message": "\"{{name}}\" will be removed from the case.",
-    "cascadeWarning": "This also removes, in the case, everything derived from this source (its whole subtree, treated data, analysis results).",
+    "cascadeWarning": "Everything that came from it is erased from the case for good: partitions and volumes, list of files, artefacts, mail, messages, indexed content, search results, with their tags and notes. The original (image, folder, disk) is not touched.",
     "confirm": "Remove"
   },
   "journalModal": {
@@ -184,8 +189,8 @@
     "delete": "Delete",
     "deleteConfirmHeading": "Delete this host?",
     "deleteConfirmMessage": "The host \"{{name}}\" will be removed from the case.",
-    "deleteSourcesWarning_one": "Its source will also be removed from the case, with everything derived from it (subtree, treated data, analysis results):",
-    "deleteSourcesWarning_other": "Its {{count}} sources will also be removed from the case, with everything derived from them (subtrees, treated data, analysis results):"
+    "deleteSourcesWarning_one": "Its source goes with it. Everything that came from it is erased from the case for good: partitions and volumes, list of files, artefacts, mail, messages, indexed content, search results, with their tags and notes. The original is not touched. Source removed:",
+    "deleteSourcesWarning_other": "Its {{count}} sources go with it. Everything that came from them is erased from the case for good: partitions and volumes, list of files, artefacts, mail, messages, indexed content, search results, with their tags and notes. The originals are not touched. Sources removed:"
   },
   "appShell": {
     "noCaseOpenError": "No case is open — create or open a case before adding a source.",
@@ -211,7 +216,8 @@
     "openSource": "Opening “{{name}}”",
     "saveCase": "Saving the case",
     "closeCase": "Closing the case",
-    "resetSource": "Resetting “{{name}}”"
+    "resetSource": "Resetting “{{name}}”",
+    "delete": "Removing “{{name}}”"
   },
   "folderProgressModal": {
     "heading": "Adding folder…",
@@ -3505,6 +3511,7 @@
     "starred": "starred message",
     "statusCode": "application status code: {{code}}",
     "openFile": "Open the file",
+    "showInBrowser": "Show in the File Browser",
     "nodes": {
       "chats": "Conversations",
       "statuses": "Statuses",

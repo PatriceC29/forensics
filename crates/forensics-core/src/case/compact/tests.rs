@@ -1,5 +1,5 @@
 use super::*;
-use crate::case::Case;
+use crate::case::{file_refs, fulltext, hosts, raw_search, sources, timeline, windows_artifacts};
 use std::collections::BTreeMap;
 
 /// A closed case whose largest part was deleted: free pages to give back.
@@ -62,6 +62,168 @@ fn a_compacted_case_gives_back_its_free_pages_and_keeps_everything_else() {
         (PAGE_SIZE, "wal", "yes")
     );
     assert_eq!(case.reference(), "TEST-COMPACT");
+    case.close(false).unwrap();
+}
+
+/// A source removed by a version that only hid it: what it left goes with the free
+/// pages, the words and the dates indexed too, and nothing of the other source.
+#[test]
+fn compacting_erases_what_removed_sources_left() {
+    let (_dir, case, removed, file) = crate::case::mail::tests::case_with_file();
+    let path = case.path().to_path_buf();
+    let conn = case.connection();
+    let source = sources::NewSource {
+        host_id: hosts::create_host(conn, "PC").unwrap(),
+        display_name: "E:",
+        backend_kind: "partition",
+        ..Default::default()
+    };
+    let kept = sources::add_source(conn, &source).unwrap();
+    let kept_file = file_refs::NewFile {
+        address: "a".into(),
+        name: "a.txt".into(),
+        path: "/a.txt".into(),
+        ..Default::default()
+    };
+    file_refs::upsert_files(conn, kept, None, &[kept_file]).unwrap();
+    let artifact = windows_artifacts::NewArtifact {
+        kind: "prefetch".into(),
+        ..Default::default()
+    };
+    Index::open(&path).unwrap();
+    let dates = Connection::open(timeline::file_of(&path)).unwrap();
+    for (source_id, file_id, n) in [(removed, file, 3), (kept, conn.last_insert_rowid(), 2)] {
+        windows_artifacts::insert(conn, source_id, &vec![artifact.clone(); n]).unwrap();
+        let doc = fulltext::NewDoc {
+            source_id,
+            kind: fulltext::Kind::File,
+            file_id,
+            reference: String::new(),
+            title: "word".into(),
+            people: String::new(),
+            body: String::new(),
+            files: String::new(),
+            stored_text: None,
+            seam: 0,
+        };
+        fulltext::add(conn, &[doc]).unwrap();
+        let covered = "INSERT INTO coverage VALUES (?1, 'file', '', '', '', 1, 0, 0)";
+        dates.execute(covered, [source_id]).unwrap();
+        fs::create_dir_all(scan_cache::folder_of(&path, source_id)).unwrap();
+    }
+    drop(dates);
+    assert_eq!(room(&path).unwrap().removed_rows, 0);
+    sources::soft_delete(conn, removed).unwrap();
+    case.close(true).unwrap();
+    // The words of both in one segment, as many a merge leaves them.
+    let index = tantivy::Index::open_in_dir(words::folder_of(&path)).unwrap();
+    let segments = || -> Vec<(u32, u32)> {
+        let metas = index.searchable_segment_metas().unwrap();
+        let counts = metas.iter().map(|s| (s.max_doc(), s.num_deleted_docs()));
+        counts.collect()
+    };
+    let ids = index.searchable_segment_ids().unwrap();
+    let mut writer: tantivy::IndexWriter = index.writer_with_num_threads(1, 20_000_000).unwrap();
+    writer.merge(&ids).wait().unwrap();
+    drop(writer);
+    assert_eq!(segments(), [(2, 0)]);
+
+    let found = room(&path).unwrap();
+    assert_eq!(
+        found.removed_rows, 5,
+        "its file, three artefacts and one text"
+    );
+    assert!(!found.proposed());
+    let removed_rows = PROPOSE_MIN_ROWS;
+    assert!(Room {
+        removed_rows,
+        ..found
+    }
+    .proposed());
+
+    // Stopped, what is erased stays so.
+    let stop = AtomicBool::new(false);
+    compact(&path, &stop, &|_, done, _| {
+        stop.store(done > 0, Ordering::Relaxed)
+    })
+    .unwrap_err();
+    let left = room(&path).unwrap().removed_rows;
+    assert!(0 < left && left < 5, "{left}");
+
+    let erased = AtomicBool::new(false);
+    compact(&path, &AtomicBool::new(false), &|stage, done, total| {
+        if (stage, done, total) == (Stage::Erase, left, left) {
+            erased.store(true, Ordering::Relaxed);
+        }
+    })
+    .unwrap();
+    assert!(erased.into_inner());
+    assert_eq!(room(&path).unwrap().removed_rows, 0);
+    assert_eq!(segments(), [(1, 0)]);
+    let scanned = |id| scan_cache::folder_of(&path, id).exists();
+    assert_eq!((scanned(removed), scanned(kept)), (false, true));
+    let ask = |conn: &Connection, what: &str| -> i64 {
+        let sql = format!("SELECT {what}");
+        conn.query_row(&sql, [], |r| r.get(0)).unwrap()
+    };
+    let dates = Connection::open(timeline::file_of(&path)).unwrap();
+    assert_eq!(ask(&dates, "SUM(source) FROM coverage"), kept);
+    let case = Case::open(&path).unwrap();
+    for table in ["file_ref", "windows_artifact", "fulltext_doc"] {
+        let of = format!("COUNT(*) FROM {table} WHERE source_id");
+        assert_eq!(ask(case.connection(), &format!("{of} = {removed}")), 0);
+        assert!(ask(case.connection(), &format!("{of} = {kept}")) > 0);
+    }
+    let journal = case.journal_entries().unwrap();
+    assert!(journal.iter().any(|e| e.event == "removed_sources_purged"));
+    case.close(false).unwrap();
+}
+
+/// A disk never inventoried has no file nor artefact to count: what a search found in it
+/// goes all the same.
+#[test]
+fn compacting_erases_what_was_found_in_a_removed_disk() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = Case::create(dir.path(), "TEST-HITS", &BTreeMap::new(), None).unwrap();
+    let path = case.path().to_path_buf();
+    let conn = case.connection();
+    let source = sources::NewSource {
+        host_id: hosts::create_host(conn, "PC").unwrap(),
+        display_name: "disk.dd",
+        backend_kind: "image_raw",
+        ..Default::default()
+    };
+    let disk = sources::add_source(conn, &source).unwrap();
+    let search = raw_search::NewRawSearch {
+        query: "word",
+        kind: "text",
+        case_sensitive: false,
+        encodings: "utf8",
+        sources: "disk.dd",
+    };
+    let search = raw_search::create(conn, &search).unwrap();
+    let hit = raw_search::NewRawHit {
+        source_id: disk,
+        offset: 0,
+        length: 4,
+        encodings: "utf8".into(),
+        context: b"word".to_vec(),
+        context_start: 0,
+        volume_id: None,
+        file_id: None,
+        file_offset: None,
+        place: raw_search::Place::Outside,
+        decrypted: false,
+    };
+    raw_search::add_hits(conn, search, &[hit]).unwrap();
+    sources::soft_delete(conn, disk).unwrap();
+    case.close(true).unwrap();
+
+    assert_eq!(room(&path).unwrap().removed_rows, 0);
+    compact(&path, &AtomicBool::new(false), &|_, _, _| ()).unwrap();
+    let case = Case::open(&path).unwrap();
+    let left = raw_search::hit_count(case.connection(), search).unwrap();
+    assert_eq!(left, 0);
     case.close(false).unwrap();
 }
 
@@ -199,7 +361,8 @@ fn letting_go_of_the_replaced_file_leaves_the_new_case_alone() {
     case.close(false).unwrap();
 }
 
-/// `FORENSICS_COMPACT_COPY`: a *copy* of a real case, compacted in place.
+/// `FORENSICS_COMPACT_COPY`: a *copy* of a real case, compacted in place. What removed
+/// sources left is erased two rows at a time, as in every test: far slower than the application.
 #[test]
 #[ignore]
 fn real_compaction() {
@@ -215,11 +378,13 @@ fn real_compaction() {
     }
     println!("before: {:?}", room(&path).unwrap());
     let t = std::time::Instant::now();
+    let said = std::sync::Mutex::new((None, 0));
     let done = compact(&path, &AtomicBool::new(false), &|stage, done, total| {
-        println!(
-            "{:>6.1}s {stage:?} {done}/{total}",
-            t.elapsed().as_secs_f64()
-        )
+        let (mut last, s) = (said.lock().unwrap(), t.elapsed().as_secs());
+        if last.0 != Some(stage) || s >= last.1 + 15 {
+            *last = (Some(stage), s);
+            println!("{s:>6} s {stage:?} {done}/{total}");
+        }
     })
     .unwrap();
     println!(

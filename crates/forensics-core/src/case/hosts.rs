@@ -94,12 +94,20 @@ pub fn rename_host(conn: &Connection, host_id: i64, name: &str) -> Result<(), Ca
     Ok(())
 }
 
+/// The sources of `host_id` still in the case, those read through others included.
+pub fn sources_of(conn: &Connection, host_id: i64) -> Result<Vec<i64>, CaseError> {
+    let sql = "SELECT id FROM source WHERE host_id = ?1 AND deleted_on IS NULL";
+    let mut stmt = conn.prepare(sql)?;
+    let ids = stmt.query_map([host_id], |r| r.get(0))?;
+    Ok(ids.collect::<Result<_, _>>()?)
+}
+
 /// Deletes `host_id` and every source attached to it, each source's whole
 /// subtree included (a child normally shares its root's host, but the
 /// subtree is followed through `parent_source_id` regardless, the same walk
-/// as `sources::soft_delete`). Soft deletion only (`deleted_on`), like
-/// `merge_hosts` -- nothing is ever physically destroyed (§4). Returns how
-/// many sources were deleted.
+/// as `sources::soft_delete`). Marked only (`deleted_on`), like
+/// `merge_hosts`: what came from the sources is erased next (`reset::purge`).
+/// Returns how many sources were deleted.
 pub fn delete_host(conn: &Connection, host_id: i64) -> Result<usize, CaseError> {
     let now = crate::dates::now();
     let sources = conn.execute(

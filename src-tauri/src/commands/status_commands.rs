@@ -93,11 +93,15 @@ pub struct CaseStatusDto {
 /// (they follow its saves). Otherwise the case's own connection counts.
 #[tauri::command(async)]
 pub fn get_case_status(state: State<'_, AppState>) -> Result<Option<CaseStatusDto>, String> {
+    case_status(&state)
+}
+
+fn case_status(state: &AppState) -> Result<Option<CaseStatusDto>, String> {
     enum Next {
         Done(CaseStatusDto),
         Count {
             path: std::path::PathBuf,
-            changes: u64,
+            changes: Option<u64>,
             base: CaseStatusDto,
         },
     }
@@ -135,10 +139,12 @@ pub fn get_case_status(state: State<'_, AppState>) -> Result<Option<CaseStatusDt
             documents: 0,
             stale: Vec::new(),
         };
-        if !case.has_unsaved_changes() || state.case_job_running() {
+        let saved = !case.has_unsaved_changes();
+        if saved || state.case_job_running() {
             return Ok(Next::Count {
                 path: path.to_path_buf(),
-                changes,
+                // What a job has yet to save is not counted: to read again once it is over.
+                changes: saved.then_some(changes),
                 base,
             });
         }
@@ -149,7 +155,7 @@ pub fn get_case_status(state: State<'_, AppState>) -> Result<Option<CaseStatusDt
             stale: stale_dtos(fulltext::stale(conn)?),
             ..base
         };
-        state.set_case_status(changes, status.clone());
+        state.set_case_status(Some(changes), status.clone());
         Ok(Next::Done(status))
     });
     let next = match next {
@@ -187,4 +193,47 @@ fn stale_dtos(stale: Vec<fulltext::Stale>) -> Vec<StaleDto> {
             kinds: s.kinds.iter().map(|k| k.as_str().to_string()).collect(),
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use forensics_core::case::{hosts, Case};
+
+    use super::*;
+
+    /// Read while a treatment saves its last results, they are those of the save before:
+    /// they stayed in the bar until something else was written.
+    #[test]
+    fn figures_read_under_a_job_are_read_again_once_it_is_over() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::new();
+        let case = Case::create(dir.path(), "BAR", &std::collections::BTreeMap::new(), None);
+        state.replace_current_case(case.unwrap());
+        let files = || case_status(&state).unwrap().unwrap().files;
+
+        let (job, _) = state.start_job();
+        state
+            .with_case(|case| {
+                let conn = case.connection();
+                let source = sources::NewSource {
+                    host_id: hosts::create_host(conn, "PC").unwrap(),
+                    display_name: "disk.dd",
+                    backend_kind: "raw_image",
+                    ..Default::default()
+                };
+                let source = sources::add_source(conn, &source).unwrap();
+                let file = file_refs::NewFile {
+                    address: "t:a".into(),
+                    name: "a".into(),
+                    path: "/a".into(),
+                    ..Default::default()
+                };
+                file_refs::upsert_files(conn, source, None, &[file]).unwrap();
+            })
+            .unwrap();
+        assert_eq!(files(), 0, "not saved yet");
+        state.save_case().unwrap().unwrap();
+        state.finish_job(job);
+        assert_eq!(files(), 1);
+    }
 }

@@ -93,8 +93,8 @@ export const VISUAL = new Set(['image', 'video', 'gif', 'sticker'])
 
 // The file a message's picture is made from: its file, else the miniature the
 // application kept.
-export function pictureFileId(m: MessengerMessage): number | null {
+export function pictureFile(m: MessengerMessage): MessengerFile | null {
   // The miniature the case kept is drawn instead: nothing to decode.
   if (!VISUAL.has(m.kind) || m.thumbDataUrl) return null
-  return m.file?.fileId ?? m.thumb?.fileId ?? null
+  return m.file ?? m.thumb
 }

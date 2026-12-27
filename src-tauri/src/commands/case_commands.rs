@@ -9,6 +9,7 @@ use tauri::{AppHandle, Emitter, State};
 
 use super::host_commands::HostChoiceDto;
 use super::settings_commands::{get_settings, push_recent_case};
+use super::treatment_commands::{purge, Purge};
 use crate::state::{AppState, SourceId};
 
 #[derive(Debug, Clone, Serialize)]
@@ -133,6 +134,8 @@ pub struct CaseRoomDto {
     pub free_bytes: u64,
     pub needed_bytes: u64,
     pub disk_free_bytes: Option<u64>,
+    /// Artefacts, files and indexed texts that removed sources left, erased first.
+    pub removed_rows: u64,
     /// Worth proposing when the case opens.
     pub proposed: bool,
 }
@@ -146,6 +149,7 @@ pub fn get_case_room(path: String) -> Result<CaseRoomDto, String> {
         free_bytes: room.free_bytes,
         needed_bytes: room.needed_bytes,
         disk_free_bytes: room.disk_free_bytes,
+        removed_rows: room.removed_rows,
     })
 }
 
@@ -221,7 +225,9 @@ pub fn compact_case(
     CANCEL_COMPACTION.store(false, Ordering::SeqCst);
     let result = compact::compact(path, &CANCEL_COMPACTION, &|stage, done, total| {
         let stage = match stage {
+            compact::Stage::Erase => "erase",
             compact::Stage::Checkpoint => "checkpoint",
+            compact::Stage::Indexes => "indexes",
             compact::Stage::Copy => "copy",
             compact::Stage::Check => "check",
         };
@@ -483,7 +489,8 @@ pub fn record_device_subtree(
         .map_err(|e| e.to_string())
 }
 
-/// Soft-deletes a source and its whole descendant subtree (§6.4) — the
+/// Removes a source and its whole descendant subtree from the case (§6.4) with
+/// everything that came from them (`treatment_commands::purge`) — the
 /// persistence counterpart of the tree's own recursive removal
 /// (`AddedSourcesTree`'s "✕"). `source_row_id` is the case row id (not a
 /// runtime `SourceId`, which only exists for a currently-open source and
@@ -492,11 +499,12 @@ pub fn record_device_subtree(
 /// node's `SourceInfo.sourceRowId`, or an unopened `'device'` node's
 /// `rowId` from `record_device_subtree`'s response.
 #[tauri::command]
-pub fn delete_source(state: State<'_, AppState>, source_row_id: i64) -> Result<(), String> {
-    state
-        .with_case_retrying(|case| sources::soft_delete(case.connection(), source_row_id))
-        .map_err(|e| e.to_string())?;
-    crate::journal::source_deleted(&state, source_row_id);
+pub async fn delete_source(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    source_row_id: i64,
+) -> Result<(), String> {
+    purge(app, &state, Purge::Source(source_row_id)).await?;
     Ok(())
 }
 

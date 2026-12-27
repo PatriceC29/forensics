@@ -1,9 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getMessengerPictures } from '../../api/tauri'
-import type { ArtifactFile, MessengerMessageDetail } from '../../types/bindings'
-import { chatNumber, pictureFileId } from '../../utils/messengerScope'
+import type { ArtifactFile, MessengerMessage, MessengerMessageDetail } from '../../types/bindings'
+import { chatNumber, pictureFile } from '../../utils/messengerScope'
+import { useCaseVolume } from '../../utils/openCaseFile'
 import { openMessengerMessage } from '../../utils/openMessengerMessage'
+import { AttachmentModal } from './AttachmentModal'
 import { Facts } from './MessengerDetails'
 import { Bubble } from './MessengerView'
 import { useClock } from './useClock'
@@ -21,11 +24,13 @@ export function MessengerMessagePane({
 }) {
   const { t } = useTranslation()
   const clock = useClock()
-  const fileId = detail ? pictureFileId(detail.message) : null
+  const [shown, setShown] = useState<MessengerMessage | null>(null)
+  const file = detail && pictureFile(detail.message)
+  const volume = useCaseVolume(file)
   const { data: pictures } = useQuery({
-    queryKey: ['messenger', 'picture', fileId],
-    queryFn: () => getMessengerPictures([fileId as number]),
-    enabled: fileId !== null,
+    queryKey: ['messenger', 'picture', file?.fileId, volume],
+    queryFn: () => getMessengerPictures([file!.fileId]),
+    enabled: file !== null && volume !== undefined,
     staleTime: Infinity,
   })
   if (!detail) return <div className="tab-content-empty">{t('messenger.messagePane.gone')}</div>
@@ -43,7 +48,7 @@ export function MessengerMessagePane({
               sourceId={chat.sourceId}
               group={chat.kind === 'group'}
               picture={pictures?.[0]}
-              onOpen={onFileOpen}
+              onOpen={setShown}
             />
           </div>
           <div className="messenger-detail-fields">
@@ -75,6 +80,9 @@ export function MessengerMessagePane({
           </div>
         </div>
       </div>
+      {shown && (
+        <AttachmentModal message={shown} onClose={() => setShown(null)} onShowInBrowser={onFileOpen} />
+      )}
     </>
   )
 }

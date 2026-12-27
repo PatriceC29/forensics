@@ -106,10 +106,7 @@ fn disk_scan_store(
     // cheaply -- `info()` can itself cost a bitmap read.
     let root = fs.root_address();
     let fs_type = root.split(':').next().unwrap_or_default();
-    let dir = case_path
-        .parent()?
-        .join("cache")
-        .join(format!("source-{row_id}"));
+    let dir = scan_cache::folder_of(case_path, row_id);
     let volume_state = fs
         .info()
         .map(|i| format!("{}/{}/{}", i.total_bytes, i.used_bytes, i.free_bytes))

@@ -12,10 +12,13 @@
 //! (`fulltext_gen`) -- what [`super::recover`] compares when the case opens.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use tantivy::collector::{DocSetCollector, TopDocs};
+use tantivy::directory::error::{OpenReadError, OpenWriteError};
+use tantivy::merge_policy::NoMergePolicy;
 use tantivy::query::{
     BooleanQuery, BoostQuery, EmptyQuery, Occur, PhrasePrefixQuery, PhraseQuery, Query, TermQuery,
 };
@@ -25,7 +28,7 @@ use tantivy::schema::{
 use tantivy::tokenizer::{
     AsciiFoldingFilter, LowerCaser, RemoveLongFilter, SimpleTokenizer, TextAnalyzer,
 };
-use tantivy::{doc, Index, IndexReader, IndexWriter, ReloadPolicy, Term};
+use tantivy::{doc, Index, IndexReader, IndexWriter, ReloadPolicy, TantivyError, Term};
 
 use super::Expr;
 use crate::case::CaseError;
@@ -42,8 +45,22 @@ const WRITER_THREADS: usize = 4;
 /// path counts more than one in a body.
 const WEIGHTS: [f32; 4] = [8.0, 2.0, 1.0, 4.0];
 
+/// How long a commit the system refuses a file is made again.
+const REFUSED_FOR: Duration = Duration::from_secs(2);
+
 fn err(e: impl std::fmt::Display) -> CaseError {
     CaseError::Io(std::io::Error::other(format!("content index: {e}")))
+}
+
+/// Whether the system refused a file.
+fn denied(e: &TantivyError) -> bool {
+    let io = match e {
+        TantivyError::IoError(io) => io,
+        TantivyError::OpenReadError(OpenReadError::IoError { io_error, .. }) => io_error,
+        TantivyError::OpenWriteError(OpenWriteError::IoError { io_error, .. }) => io_error,
+        _ => return false,
+    };
+    io.kind() == std::io::ErrorKind::PermissionDenied
 }
 
 /// Where a case's words are: `<case>.words` beside `<case>.sqlite`.
@@ -66,6 +83,8 @@ pub struct Words {
     writer: Mutex<Option<IndexWriter>>,
     /// Words written and not committed.
     pending: AtomicBool,
+    /// The last commit's.
+    generation: AtomicU64,
 }
 
 fn schema() -> (Schema, Fields) {
@@ -115,12 +134,14 @@ impl Words {
             .reload_policy(ReloadPolicy::Manual)
             .try_into()
             .map_err(err)?;
+        let payload = index.load_metas().map_err(err)?.payload;
         Ok(Words {
             index,
             reader,
             fields,
             writer: Mutex::new(None),
             pending: AtomicBool::new(false),
+            generation: AtomicU64::new(payload.and_then(|p| p.parse().ok()).unwrap_or(0)),
         })
     }
 
@@ -160,6 +181,7 @@ impl Words {
     pub fn add(&self, id: i64, parts: [&str; 4]) -> Result<(), CaseError> {
         let f = self.fields;
         self.with_writer(|w| {
+            self.pending.store(true, Ordering::Relaxed);
             w.delete_term(Term::from_field_i64(f.id, id));
             w.add_document(doc!(
                 f.id => id,
@@ -169,7 +191,6 @@ impl Words {
                 f.parts[3] => parts[3],
             ))
         })?;
-        self.pending.store(true, Ordering::Relaxed);
         Ok(())
     }
 
@@ -180,13 +201,12 @@ impl Words {
         }
         let f = self.fields;
         self.with_writer(|w| {
+            self.pending.store(true, Ordering::Relaxed);
             for &id in ids {
                 w.delete_term(Term::from_field_i64(f.id, id));
             }
             Ok(())
-        })?;
-        self.pending.store(true, Ordering::Relaxed);
-        Ok(())
+        })
     }
 
     /// Words written and not committed.
@@ -197,21 +217,75 @@ impl Words {
     /// Commits what was written, the generation unchanged: what a search
     /// does first, so it finds what was just indexed.
     pub fn refresh(&self) -> Result<(), CaseError> {
-        if self.pending() {
-            self.commit(self.generation()?)?;
+        if !self.pending() {
+            return Ok(());
         }
-        Ok(())
+        self.with_writer(|w| match self.pending() {
+            true => self.commit_with(w, self.generation()),
+            // Another thread's commit took them while this one waited.
+            false => Ok(()),
+        })
     }
 
     /// Commits what was written as `generation`.
     pub fn commit(&self, generation: u64) -> Result<(), CaseError> {
-        self.with_writer(|w| {
+        self.with_writer(|w| self.commit_with(w, generation))
+    }
+
+    /// The searches see what is committed before the writer is let go, and all of it is made
+    /// again when a file is refused: Windows opens none that is being replaced, which the list
+    /// of segments (`meta.json`) is by every commit, and by the writer's own threads when a
+    /// merge ends. A search made while the case was saved failed on it ("access denied").
+    fn commit_with(&self, w: &mut IndexWriter, generation: u64) -> tantivy::Result<()> {
+        let since = Instant::now();
+        loop {
+            // Refused here, words are lost with the thread that wrote them: never again.
             let mut prepared = w.prepare_commit()?;
             prepared.set_payload(&generation.to_string());
-            prepared.commit()
+            let seen = prepared.commit().and_then(|_| {
+                self.generation.store(generation, Ordering::Relaxed);
+                self.reader.reload()
+            });
+            match seen {
+                Err(e) if denied(&e) && since.elapsed() < REFUSED_FOR => {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(e) => return Err(e),
+                Ok(()) => {
+                    self.pending.store(false, Ordering::Relaxed);
+                    return Ok(());
+                }
+            }
+        }
+    }
+
+    /// Rewrites the segments that hold words of removed documents: until then these are
+    /// only marked, never found, for as long as other documents share their segment.
+    /// `each` is told which one is next, `(done, total)`; its error stops there.
+    pub fn compact(
+        &self,
+        each: impl Fn(u64, u64) -> Result<(), CaseError>,
+    ) -> Result<(), CaseError> {
+        let marked: Vec<_> = (self.index.searchable_segment_metas().map_err(err)?.iter())
+            .filter(|segment| segment.num_deleted_docs() > 0)
+            .map(|segment| segment.id())
+            .collect();
+        if marked.is_empty() {
+            return Ok(());
+        }
+        // None of them taken by a merge of the writer's own meanwhile.
+        self.with_writer(|w| {
+            w.set_merge_policy(Box::new(NoMergePolicy));
+            Ok(())
         })?;
-        self.pending.store(false, Ordering::Relaxed);
-        self.reader.reload().map_err(err)
+        for (k, id) in marked.iter().enumerate() {
+            each(k as u64, marked.len() as u64)?;
+            self.with_writer(|w| w.merge(&[*id]).wait())?;
+        }
+        self.reader.reload().map_err(err)?;
+        // Again, now that nothing reads the old ones: Windows removes no file in use.
+        self.with_writer(|w| w.garbage_collect_files().wait())?;
+        Ok(())
     }
 
     /// Forgets what was written since the last commit.
@@ -225,14 +299,8 @@ impl Words {
     }
 
     /// The generation of the last commit (0: none).
-    pub fn generation(&self) -> Result<u64, CaseError> {
-        Ok(self
-            .index
-            .load_metas()
-            .map_err(err)?
-            .payload
-            .and_then(|p| p.parse().ok())
-            .unwrap_or(0))
+    pub fn generation(&self) -> u64 {
+        self.generation.load(Ordering::Relaxed)
     }
 
     /// Whether committed words of document `id` are there.

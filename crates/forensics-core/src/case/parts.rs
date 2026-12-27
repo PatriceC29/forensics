@@ -208,6 +208,16 @@ pub(super) fn distinct(table: &str, column: &str) -> String {
     )
 }
 
+/// `... IN {LISTED}`: the ids given as the statement's one parameter, `?1` ([`listed`]). Never a
+/// parameter for each source: a folder has one for each of its files, and SQLite takes 32,766
+/// parameters at most -- a folder of 20,000 files could not be removed.
+pub(super) const LISTED: &str = "(SELECT value FROM json_each(?1))";
+
+/// `ids`, as [`LISTED`] reads them.
+pub(super) fn listed(ids: &[i64]) -> String {
+    serde_json::to_string(ids).unwrap_or_default()
+}
+
 /// Rows removed by a step ([`remove_some`]).
 pub(super) const REMOVED: usize = if cfg!(test) { 2 } else { 2_000 };
 

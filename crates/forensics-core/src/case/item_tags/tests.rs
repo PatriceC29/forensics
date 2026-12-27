@@ -189,7 +189,7 @@ fn a_source_reset_takes_the_marks_of_its_derived_rows_with_it() {
         .query_row("SELECT id FROM mail_message", [], |r| r.get(0))
         .unwrap();
     tag_message(conn, message, tag).unwrap();
-    crate::case::reset::reset_source(&crate::case::parts::in_hand(conn), source).unwrap();
+    crate::case::reset::purge(&crate::case::parts::in_hand(conn), &[source]).unwrap();
     let count = |t: &str| -> i64 {
         conn.query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0))
             .unwrap()
@@ -695,7 +695,7 @@ fn search_results_are_marked_until_their_source_is_reset() {
     assert_eq!(text_search::list(conn).unwrap()[0].terms[0].items, 0);
     assert!(raw_search::hits_by_ids(conn, &raw_ids).unwrap().is_empty());
 
-    crate::case::reset::reset_source(&crate::case::parts::in_hand(conn), source).unwrap();
+    crate::case::reset::purge(&crate::case::parts::in_hand(conn), &[source]).unwrap();
     let marks: i64 = conn
         .query_row("SELECT COUNT(*) FROM search_tag", [], |r| r.get(0))
         .unwrap();

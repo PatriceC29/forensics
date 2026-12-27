@@ -4,7 +4,7 @@
 //! The questions are asked to the index alone, which a treatment never holds:
 //! only the lines of a page are read from the case. Building is a job of the
 //! case (`timeline://progress`, `timeline://done`): asked for the first time,
-//! then started again by itself after an inventory or a treatment
+//! then started again by itself after an inventory, a treatment or a removal
 //! ([`refresh`]) -- and stopped, not waited for, when the case is closed
 //! ([`stop`]).
 
@@ -209,9 +209,9 @@ pub fn start_timeline(app: AppHandle, state: State<'_, AppState>) -> Result<JobI
     Ok(launch(&app, &state))
 }
 
-/// After an inventory or a treatment: brings a Timeline the case already has
-/// up to date. One never asked for is not made. Called while the job that
-/// ends still holds the case.
+/// After an inventory, a treatment or the removal of a source: brings a Timeline
+/// the case already has up to date. One never asked for is not made. Called while
+/// the job that ends still holds the case.
 pub(crate) fn refresh(app: &AppHandle, state: &AppState) {
     if let Ok(Some(_)) = index_of(state, false) {
         launch(app, state);

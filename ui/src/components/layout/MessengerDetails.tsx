@@ -16,12 +16,14 @@ import type {
   MessengerCallRow,
   MessengerChat,
   MessengerContact,
+  MessengerFile,
   MessengerMediaRow,
   MessengerScope,
 } from '../../types/bindings'
 import { formatBytes } from '../../utils/format'
 import { useCaseDate } from '../../utils/fsTime'
 import { chatNumber, toArtifactFile } from '../../utils/messengerScope'
+import { useCaseVolume } from '../../utils/openCaseFile'
 import { openMessengerMessage } from '../../utils/openMessengerMessage'
 import { TagChips } from './TagChips'
 import { TagPickerModal } from './TagPickerModal'
@@ -57,11 +59,13 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 // The picture of a file of the volume, in a frame of one size whatever comes.
-function Picture({ fileId }: { fileId: number }) {
+function Picture({ file }: { file: MessengerFile }) {
   const { t } = useTranslation()
-  const { data, isLoading } = useQuery({
-    queryKey: ['messenger', 'picture', fileId],
-    queryFn: () => getMessengerPictures([fileId]),
+  const volume = useCaseVolume(file)
+  const { data, isPending } = useQuery({
+    queryKey: ['messenger', 'picture', file.fileId, volume],
+    queryFn: () => getMessengerPictures([file.fileId]),
+    enabled: volume !== undefined,
     staleTime: Infinity,
   })
   const picture = data?.[0]
@@ -71,7 +75,7 @@ function Picture({ fileId }: { fileId: number }) {
         <img src={picture.dataUrl} alt="" />
       ) : (
         <span className="messenger-hint">
-          {isLoading ? t('common.loading') : t('messenger.detail.noPicture')}
+          {isPending ? t('common.loading') : t('messenger.detail.noPicture')}
         </span>
       )}
     </div>
@@ -257,7 +261,7 @@ export function MediaDetails({
     queryFn: () => listMessengerMessageTags([row.messageId]),
   })
   return (
-    <Layout picture={file ? <Picture fileId={file.fileId} /> : undefined}>
+    <Layout picture={file ? <Picture file={file} /> : undefined}>
       <Facts
         rows={[
           [
@@ -295,7 +299,7 @@ export function MediaDetails({
           onClick={() => file && onFileOpen(toArtifactFile(file))}
           title={file ? undefined : t('messenger.mediaList.cannotOpen')}
         >
-          {t('messenger.openFile')}
+          {t('messenger.showInBrowser')}
         </button>
         <button type="button" onClick={() => onScope({ kind: 'chat', id: row.chatId })}>
           {t('messenger.mediaList.showChat')}
@@ -382,7 +386,7 @@ export function AppFileDetails({
   const date = (ts: string | null) =>
     clock.date(row.file.sourceId, row.timeBasis === 'local' ? null : ts, shown(ts, row.timeBasis), null, true)
   return (
-    <Layout picture={DRAWABLE.has(row.category) ? <Picture fileId={row.file.fileId} /> : undefined}>
+    <Layout picture={DRAWABLE.has(row.category) ? <Picture file={row.file} /> : undefined}>
       <Facts
         rows={[
           [
@@ -401,7 +405,7 @@ export function AppFileDetails({
       />
       <p className="messenger-detail-actions">
         <button type="button" onClick={() => onFileOpen(toArtifactFile(row.file))}>
-          {t('messenger.openFile')}
+          {t('messenger.showInBrowser')}
         </button>
       </p>
     </Layout>

@@ -3153,6 +3153,20 @@ tr.directory-browser-row > td {
   max-height: none;
 }
 
+/* A file shown in a window (a message's attachment): a size of its own, so
+   that nothing moves when the content arrives; the viewer takes what the
+   name, the path and the buttons leave. */
+.modal--viewer {
+  width: min(960px, 92vw);
+  height: min(760px, 88vh);
+}
+
+.modal--viewer > .modal-viewer {
+  flex: 1 1 0;
+  min-height: 120px;
+  margin-bottom: 12px;
+}
+
 /* "Aperçu" of a file (FileViewer): a bar (size, actual size, notes), then
    the picture on a checkerboard (transparency shows), fitted or real size. */
 .file-viewer {
@@ -5443,7 +5457,8 @@ td > .clock-doubt::before {
 .timeline-gone {
   color: var(--text-muted);
 }
-.timeline-view .modal-note {
+/* The view's own notes, not those of a window opened over it. */
+.timeline-view .modal-note:not(.modal *) {
   margin: 10px;
 }
 .timeline-empty {

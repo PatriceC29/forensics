@@ -813,10 +813,17 @@ export function startTypeIdentification(
 }
 
 // "Réinitialiser": the source and every source read through it back to how
-// they were when added (treatment results and file table set aside, the
-// inventory to run again). Returns the case rows reset.
+// they were when added (treatment results and file table erased, the
+// inventory to run again). Returns the case rows reset. Run by `withPurge`.
 export function resetSource(sourceRowId: number): Promise<number[]> {
   return invoke('reset_source', { sourceRowId })
+}
+
+// How far `resetSource`, `deleteSource` or `deleteHost` is: rows erased, about.
+export function onPurgeProgress(
+  handler: (step: { done: number; total: number }) => void,
+): Promise<UnlistenFn> {
+  return listen<{ done: number; total: number }>('purge://progress', (e) => handler(e.payload))
 }
 
 // "Inclure le contenu des archives" over the volumes open as `sourceIds`.
@@ -1189,9 +1196,9 @@ export function recordDeviceSubtree(
   return invoke('record_device_subtree', { host, entries })
 }
 
-// Soft-deletes a source and its whole descendant subtree (§6.4) — the
-// persistence counterpart of the tree's own recursive removal. Idempotent:
-// deleting an already-deleted or unknown row is not an error.
+// Removes a source and its whole descendant subtree from the case (§6.4), and
+// erases everything that came from them — the persistence counterpart of the
+// tree's own recursive removal. Asked again after a failure, it finishes.
 export function deleteSource(sourceRowId: number): Promise<void> {
   return invoke('delete_source', { sourceRowId })
 }

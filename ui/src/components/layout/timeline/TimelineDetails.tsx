@@ -1,18 +1,16 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  closeSource,
   getMailMessageRow,
   getMessengerMessage,
   getTimelineChart,
   getWindowsArtifactRow,
   listArtifactPreviews,
 } from '../../../api/tauri'
-import { useAppStore } from '../../../store/useAppStore'
 import type { ArtifactFile, TimelineOdd, TimelineRow } from '../../../types/bindings'
 import { eventDate, wall, type TimeWindow } from '../../../utils/timeline'
-import { openCaseFile } from '../../../utils/openCaseFile'
+import { useCaseFile } from '../../../utils/openCaseFile'
 import { ArtifactPreviewPane } from '../ArtifactPreviewPane'
 import { FileViewer } from '../FileViewer'
 import { FsEntryDetails } from '../FsEntryDetails'
@@ -270,26 +268,8 @@ function Failure({ error }: { error: unknown }) {
 // one of the two is asked for.
 function FilePane({ row, preview }: { row: TimelineRow; preview: boolean }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const [opened, setOpened] = useState<Awaited<ReturnType<typeof openCaseFile>> | null>(null)
-  const [error, setError] = useState<unknown>(null)
-  const { sourceId, path, address } = row
-  useEffect(() => {
-    let left = false
-    let transient: number | null = null
-    const { addedSources, markPersistedSourceOpened } = useAppStore.getState()
-    openCaseFile(queryClient, addedSources, markPersistedSourceOpened, { sourceId, path: path ?? '', address })
-      .then((o) => {
-        if (left) return void closeSource(o.preview.sourceId)
-        transient = o.preview.sourceId
-        setOpened(o)
-      })
-      .catch((e) => !left && setError(e))
-    return () => {
-      left = true
-      if (transient != null) void closeSource(transient)
-    }
-  }, [queryClient, sourceId, path, address])
+  const { path, address } = row
+  const { opened, error } = useCaseFile(row.sourceId, path ?? '', address)
   if (error) return <Failure error={error} />
   if (!opened) return <div className="tab-content-empty">{t('common.loading')}</div>
   const { volume, preview: bytes, entry } = opened

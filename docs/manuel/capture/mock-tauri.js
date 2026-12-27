@@ -33,7 +33,7 @@
     if (cmd === 'plugin:event|emit') return null;
     if (cmd.startsWith('plugin:app|')) {
       if (cmd.endsWith('name')) return 'Forensics';
-      if (cmd.endsWith('version')) return '0.2.1';
+      if (cmd.endsWith('version')) return '0.2.2';
       return null;
     }
     if (cmd.startsWith('plugin:window|')) return null;

@@ -7,6 +7,7 @@
 
 use std::sync::OnceLock;
 
+use forensics_core::case::reset::ResetCounts;
 use serde_json::json;
 
 use crate::state::{AppState, SourceId};
@@ -333,28 +334,15 @@ pub fn case_secret_deleted(state: &AppState, id: i64) {
 /// A source reset to how it was when added: the case purged of its file
 /// table and everything attached to it (what was removed is counted here),
 /// its inventory to run again.
-#[allow(clippy::too_many_arguments)]
-pub fn source_reset(
-    state: &AppState,
-    source_row_id: i64,
-    sources: u64,
-    files: u64,
-    types: u64,
-    hashes: u64,
-    file_marks: u64,
-) {
-    record(
-        state,
-        "source_reset",
-        json!({
-            "source_row_id": source_row_id,
-            "sources": sources,
-            "files": files,
-            "file_types": types,
-            "file_hashes": hashes,
-            "file_tags_and_notes": file_marks,
-        }),
-    );
+pub fn source_reset(state: &AppState, source_row_id: i64, counts: &ResetCounts) {
+    let mut entry = counts.fields();
+    entry["source_row_id"] = json!(source_row_id);
+    record(state, "source_reset", entry);
+}
+
+/// The case purged of what the sources removed from it had left there.
+pub fn removed_sources_purged(state: &AppState, counts: &ResetCounts) {
+    record(state, "removed_sources_purged", counts.fields());
 }
 
 /// An encrypted source (a BitLocker volume) unlocked by a case secret not
@@ -513,7 +501,8 @@ pub fn hosts_merged(state: &AppState, from_id: i64, into_id: i64) {
     );
 }
 
-/// Soft deletion, sources included (`hosts::delete_host`).
+/// Out of the case, sources included (`hosts::delete_host`); what came from them
+/// goes next ([`removed_sources_purged`]).
 pub fn host_deleted(state: &AppState, host_id: i64, sources_deleted: usize) {
     record(
         state,
@@ -522,7 +511,8 @@ pub fn host_deleted(state: &AppState, host_id: i64, sources_deleted: usize) {
     );
 }
 
-/// Soft deletion of a source and its whole subtree (`sources::soft_delete`).
+/// A source and its whole subtree out of the case (`sources::soft_delete`); what
+/// came from them goes next ([`removed_sources_purged`]).
 pub fn source_deleted(state: &AppState, source_row_id: i64) {
     record(
         state,

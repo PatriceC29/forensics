@@ -180,7 +180,7 @@ mod tests {
         assert_eq!(files(conn, two).unwrap().unwrap().len(), 1);
         assert!(summary(conn, two).unwrap().unwrap().truncated);
         // "Réinitialiser" removes it with the rest.
-        crate::case::reset::reset_source(&crate::case::parts::in_hand(conn), two).unwrap();
+        crate::case::reset::purge(&crate::case::parts::in_hand(conn), &[two]).unwrap();
         assert_eq!(files(conn, two).unwrap(), None);
     }
 

@@ -23,9 +23,11 @@ use std::collections::{HashMap, HashSet};
 
 use std::path::Path;
 
-use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension};
 
-use super::parts::{by_file, distinct, files_of, in_hand, once, steps, Parts, REMOVED};
+use super::parts::{
+    by_file, distinct, files_of, in_hand, listed, once, steps, Parts, LISTED, REMOVED,
+};
 use super::CaseError;
 
 /// What a document is.
@@ -610,28 +612,22 @@ pub fn purge_sources(conn: &Connection, source_ids: &[i64]) -> Result<(), CaseEr
     if source_ids.is_empty() {
         return Ok(());
     }
-    let marks = vec!["?"; source_ids.len()].join(",");
-    conn.execute(
-        &format!("DELETE FROM fulltext_run WHERE source_id IN ({marks})"),
-        params_from_iter(source_ids),
-    )?;
-    conn.execute(
-        &format!("DELETE FROM fulltext_no_text WHERE source_id IN ({marks})"),
-        params_from_iter(source_ids),
-    )?;
+    let list = listed(source_ids);
+    for table in ["fulltext_run", "fulltext_no_text"] {
+        let sql = format!("DELETE FROM {table} WHERE source_id IN {LISTED}");
+        conn.execute(&sql, [&list])?;
+    }
     if any_shared(conn)? {
         let mut stmt = conn.prepare(&format!(
-            "SELECT id FROM fulltext_doc WHERE source_id IN ({marks})"
+            "SELECT id FROM fulltext_doc WHERE source_id IN {LISTED}"
         ))?;
         let doomed: HashSet<i64> = stmt
-            .query_map(params_from_iter(source_ids), |r| r.get(0))?
+            .query_map([&list], |r| r.get(0))?
             .collect::<Result<_, _>>()?;
         return remove_docs(conn, doomed);
     }
-    conn.execute(
-        &format!("DELETE FROM fulltext_doc WHERE source_id IN ({marks})"),
-        params_from_iter(source_ids),
-    )?;
+    let sql = format!("DELETE FROM fulltext_doc WHERE source_id IN {LISTED}");
+    conn.execute(&sql, [&list])?;
     Ok(())
 }
 
@@ -1231,7 +1227,7 @@ fn set_generation(conn: &Connection, generation: u64) -> Result<(), CaseError> {
 /// "Indexer le contenu" reads its file again. Run as the case opens.
 fn recover(conn: &Connection, words: &words::Words) -> Result<(), CaseError> {
     let saved = generation(conn)?;
-    if words.generation()? == saved {
+    if words.generation() == saved {
         return Ok(());
     }
     let mut lost = Vec::new();
@@ -1257,7 +1253,7 @@ fn recover(conn: &Connection, words: &words::Words) -> Result<(), CaseError> {
         // Whatever covered them is to be done again.
         conn.execute("DELETE FROM fulltext_run", [])?;
     }
-    set_generation(conn, words.generation()?)
+    set_generation(conn, words.generation())
 }
 
 /// Before the case commits (`Case::save`, `Case::close`): the words of the

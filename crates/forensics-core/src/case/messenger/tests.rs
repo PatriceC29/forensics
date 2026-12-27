@@ -179,7 +179,7 @@ fn a_reset_removes_the_messengers_of_the_source() {
         jpeg: Some(vec![1]),
     };
     add_pictures(conn, id, &[picture]).unwrap();
-    crate::case::reset::reset_source(&crate::case::parts::in_hand(conn), source).unwrap();
+    crate::case::reset::purge(&crate::case::parts::in_hand(conn), &[source]).unwrap();
     for table in [
         "messenger_account",
         "messenger_chat",
@@ -253,6 +253,39 @@ fn conversations_and_their_messages_are_listed_in_order_with_their_files() {
     assert_eq!(page[0].body.as_deref(), Some("tard"));
     let people = members(conn, new).unwrap();
     assert_eq!((people.len(), people[0].admin), (1, true));
+}
+
+#[test]
+fn a_removed_source_takes_its_conversations_with_it() {
+    let (_dir, case, source) = case_with_source();
+    let conn = case.connection();
+    conn.execute(
+        "INSERT INTO file_ref (source_id, address, name_kept, path, is_dir)
+         VALUES (?1, 'a:1', 'x.db', '/data/com.whatsapp/databases/x.db', 0)",
+        [source],
+    )
+    .unwrap();
+    let account = Account {
+        app: "whatsapp",
+        ..Default::default()
+    };
+    let id = add_account(conn, source, &account, 1, "/G/Message").unwrap();
+    add_chats(conn, id, &[chat("g1")]).unwrap();
+    add_contacts(conn, id, &[contact("a@s.whatsapp.net", Some("Ada"))]).unwrap();
+    let shown = || {
+        [
+            chats(conn).unwrap().len(),
+            contacts(conn).unwrap().len(),
+            summaries(conn).unwrap().len(),
+            app_files(conn, "whatsapp", None, "", 10)
+                .unwrap()
+                .rows
+                .len(),
+        ]
+    };
+    assert_eq!(shown(), [1; 4]);
+    crate::case::sources::soft_delete(conn, source).unwrap();
+    assert_eq!(shown(), [0; 4]);
 }
 
 /// Contacts, the files messages name (present in the volume or not), the
@@ -627,7 +660,7 @@ fn a_tag_on_a_message_follows_it_through_a_rerun_and_goes_with_a_reset() {
         .unwrap()
         .is_empty());
     item_tags::tag_messenger_message(conn, again[0].1, tag).unwrap();
-    crate::case::reset::reset_source(&crate::case::parts::in_hand(conn), source).unwrap();
+    crate::case::reset::purge(&crate::case::parts::in_hand(conn), &[source]).unwrap();
     assert_eq!(count(conn, "SELECT COUNT(*) FROM messenger_tag"), 0);
 }
 

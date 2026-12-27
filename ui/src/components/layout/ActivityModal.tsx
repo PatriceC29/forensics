@@ -14,7 +14,7 @@ const TICK_MS = 250
 // known, and for how long. Never nothing: on a slow disk the first reading of
 // an image can last a minute.
 export function ActivityModal() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const activities = useAppStore((s) => s.activities)
   const [now, setNow] = useState(() => Date.now())
   // Drawn again four times a second while an operation runs: it is shown once
@@ -63,7 +63,10 @@ export function ActivityModal() {
               <div className="activity-detail">
                 {a.step && (
                   <span className="activity-step">
-                    {t('activity.step', { done: a.step.done, total: a.step.total })}
+                    {t('activity.step', {
+                      done: a.step.done.toLocaleString(i18n.language),
+                      total: a.step.total.toLocaleString(i18n.language),
+                    })}
                   </span>
                 )}
                 <span className="activity-detail-text" title={a.detail ?? undefined}>

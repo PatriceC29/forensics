@@ -11,7 +11,12 @@
 //! locked for this connection alone from start to rename: another instance that
 //! has it open refuses the compaction, one that would open it is refused. (It
 //! would go on writing into the replaced file: its saves, lost.)
+//!
+//! What sources removed from the case may have left there goes first
+//! ([`erase_removed`]), in the case itself: the copy is then of the rest. The
+//! indexes beside it are rid of what they no longer show, too ([`clean_indexes`]).
 
+use std::cell::RefCell;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -19,7 +24,10 @@ use std::time::Duration;
 
 use rusqlite::Connection;
 
-use super::{is_locked, sidecar, still_in_use, CaseError, BUSY_TIMEOUT};
+use super::fulltext::words::{self, Words};
+use super::timeline::{build::Builder, Index};
+use super::{is_locked, reset, schema, sidecar, still_in_use, Case, CaseError, BUSY_TIMEOUT};
+use crate::scan_cache;
 
 /// The pages of a compacted case (SQLite's default, kept until now: 4 KiB).
 /// Fewer, larger reads for the long scans of a big table.
@@ -30,6 +38,11 @@ const PAGE_SIZE: i64 = 16 * 1024;
 const PROPOSE_SHARE: u64 = 4; // 1/4
 /// ... and at least this many bytes: a small case is not worth the wait.
 const PROPOSE_MIN_BYTES: u64 = 64 * 1024 * 1024;
+/// Or when removed sources left at least this many rows: about as many bytes.
+const PROPOSE_MIN_ROWS: u64 = 100_000;
+
+/// The case is saved each time its WAL holds this much while they are erased.
+const SAVE_AT_WAL_BYTES: u64 = 1 << 30;
 
 /// What a compaction of a case would give, and what it needs.
 #[derive(Debug, Clone)]
@@ -41,12 +54,17 @@ pub struct Room {
     pub needed_bytes: u64,
     /// Space left on the case's disk, when the system says.
     pub disk_free_bytes: Option<u64>,
+    /// What sources removed from the case left there (`reset::rows_left`), erased
+    /// first: none of the figures above counts it.
+    pub removed_rows: u64,
 }
 
 impl Room {
     /// Whether to propose the compaction when the case opens.
     pub fn proposed(&self) -> bool {
-        self.free_bytes >= PROPOSE_MIN_BYTES && self.free_bytes * PROPOSE_SHARE >= self.file_bytes
+        self.removed_rows >= PROPOSE_MIN_ROWS
+            || self.free_bytes >= PROPOSE_MIN_BYTES
+                && self.free_bytes * PROPOSE_SHARE >= self.file_bytes
     }
 
     fn enough_disk(&self) -> bool {
@@ -58,8 +76,13 @@ impl Room {
 /// Where a compaction is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
+    /// What removed sources left, erased: `(done, total)` rows.
+    Erase,
     /// The case's WAL applied to it, before the copy reads it.
     Checkpoint,
+    /// The words and the Timeline rid of what is no longer in the case: `(done, total)`
+    /// parts of the words.
+    Indexes,
     /// The copy written: `(written, expected)` bytes.
     Copy,
     /// The copy checked.
@@ -79,21 +102,32 @@ pub fn room(case_file: &Path) -> Result<Room, CaseError> {
     room_of(&conn, case_file)
 }
 
+fn pragma(conn: &Connection, name: &str) -> Result<u64, CaseError> {
+    let n: i64 = conn.query_row(&format!("PRAGMA {name}"), [], |r| r.get(0))?;
+    Ok(n.max(0) as u64)
+}
+
+/// The sources removed from the case. None said of a case of an older version: erasing
+/// what they left opens it, which would bring it up to date unannounced.
+fn removed(conn: &Connection) -> Result<Vec<i64>, CaseError> {
+    match pragma(conn, "user_version")? == schema::SCHEMA_VERSION as u64 {
+        true => reset::removed(conn),
+        false => Ok(Vec::new()),
+    }
+}
+
 fn room_of(conn: &Connection, case_file: &Path) -> Result<Room, CaseError> {
-    let pragma = |name: &str| -> Result<u64, CaseError> {
-        let n: i64 = conn.query_row(&format!("PRAGMA {name}"), [], |r| r.get(0))?;
-        Ok(n.max(0) as u64)
-    };
     let (page, pages, free) = (
-        pragma("page_size")?,
-        pragma("page_count")?,
-        pragma("freelist_count")?,
+        pragma(conn, "page_size")?,
+        pragma(conn, "page_count")?,
+        pragma(conn, "freelist_count")?,
     );
     Ok(Room {
         file_bytes: fs::metadata(case_file)?.len(),
         free_bytes: free * page,
         needed_bytes: pages.saturating_sub(free) * page,
         disk_free_bytes: case_file.parent().and_then(disk_free),
+        removed_rows: reset::rows_left(conn, &removed(conn)?)?,
     })
 }
 
@@ -121,26 +155,71 @@ pub fn compact(
     // A copy left by a compaction the application did not finish: ours, and
     // never in use (the case is replaced only after the copy is complete).
     remove_copy(&copy);
-    let result = compact_into(case_file, &copy, cancel, progress);
+    let result = erase_removed(case_file, cancel, progress)
+        .and_then(|()| compact_into(case_file, &copy, cancel, progress));
     if result.is_err() {
         remove_copy(&copy);
     }
     result
 }
 
-fn compact_into(
+/// Erases what sources removed from the case left there (`reset::purge`): a removal cut
+/// short, or made by a version that only hid them, when none came after it to finish it.
+/// Asked for whatever [`Room::removed_rows`] says: it does not count what a search found
+/// in a disk that was never inventoried. Stopped, what is erased stays so.
+fn erase_removed(
     case_file: &Path,
-    copy: &Path,
     cancel: &AtomicBool,
     progress: &(dyn Fn(Stage, u64, u64) + Sync),
-) -> Result<Compacted, CaseError> {
-    let before_bytes = fs::metadata(case_file)?.len();
+) -> Result<(), CaseError> {
+    // Refused at once when another instance has the case open.
+    let ids = removed(&locked(case_file)?)?;
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let case = RefCell::new(Case::open(case_file)?);
+    let total = reset::rows_left(case.borrow().connection(), &ids)?;
+    let erased = reset::purge(
+        &|part| {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(cancelled());
+            }
+            let mut case = case.borrow_mut();
+            part(case.connection())?;
+            if total > 0 {
+                let left = reset::rows_left(case.connection(), &ids)?;
+                progress(Stage::Erase, total.saturating_sub(left), total);
+            }
+            if case.wal_bytes() >= SAVE_AT_WAL_BYTES {
+                case.save()?;
+            }
+            Ok(())
+        },
+        &ids,
+    );
+    let case = case.into_inner();
+    let counts = match erased {
+        Ok(counts) => counts,
+        Err(e) => {
+            let _ = case.close(true);
+            return Err(e);
+        }
+    };
+    for id in ids {
+        let _ = fs::remove_dir_all(scan_cache::folder_of(case_file, id));
+    }
+    let fields = counts.fields().to_string();
+    case.record_journal_entry("INFO", "removed_sources_purged", &fields)?;
+    case.close(true)
+}
+
+/// The case file open for this connection alone, its WAL applied and emptied.
+fn locked(case_file: &Path) -> Result<Connection, CaseError> {
     let conn = Connection::open(case_file)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
     // Taken by the first read, kept until `conn` closes. A checkpoint alone does
     // not see an instance that has the case open and is idle.
     conn.pragma_update(Some("main"), "locking_mode", "EXCLUSIVE")?;
-    progress(Stage::Checkpoint, 0, 0);
     // The WAL applied and emptied: it must not outlive the file it belongs
     // to (SQLite would apply it to the copy put in its place).
     let busy = conn
@@ -154,6 +233,47 @@ fn compact_into(
         Err(e) if is_locked(&e) => return Err(still_in_use(case_file)),
         Err(e) => return Err(e),
     }
+    Ok(conn)
+}
+
+/// The case's words without those of removed documents, its Timeline without the dates
+/// of removed sources. `conn`: the case, locked -- they are then nobody else's either.
+fn clean_indexes(
+    conn: &Connection,
+    case_file: &Path,
+    cancel: &AtomicBool,
+    progress: &(dyn Fn(Stage, u64, u64) + Sync),
+) -> Result<(), CaseError> {
+    progress(Stage::Indexes, 0, 0);
+    let folder = words::folder_of(case_file);
+    if folder.exists() {
+        Words::open(&folder)?.compact(|done, total| {
+            progress(Stage::Indexes, done, total);
+            match cancel.load(Ordering::Relaxed) {
+                true => Err(cancelled()),
+                false => Ok(()),
+            }
+        })?;
+    }
+    if Index::exists(case_file) {
+        let mut stmt = conn.prepare("SELECT id FROM source WHERE deleted_on IS NULL")?;
+        let live = stmt.query_map([], |r| r.get(0))?;
+        let live: Vec<i64> = live.collect::<Result<_, _>>()?;
+        Builder::new(&Index::open(case_file)?)?.keep_only(&live)?;
+    }
+    Ok(())
+}
+
+fn compact_into(
+    case_file: &Path,
+    copy: &Path,
+    cancel: &AtomicBool,
+    progress: &(dyn Fn(Stage, u64, u64) + Sync),
+) -> Result<Compacted, CaseError> {
+    let before_bytes = fs::metadata(case_file)?.len();
+    progress(Stage::Checkpoint, 0, 0);
+    let conn = locked(case_file)?;
+    clean_indexes(&conn, case_file, cancel, progress)?;
     let room = room_of(&conn, case_file)?;
     if !room.enough_disk() {
         return Err(CaseError::Io(std::io::Error::other(format!(

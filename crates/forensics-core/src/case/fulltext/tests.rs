@@ -1196,3 +1196,27 @@ fn artefacts_are_paged_by_kind_and_what_is_indexed_of_them_is_known() {
         .unwrap();
     assert_eq!(runs, 0);
 }
+
+/// A search commits what was just indexed while the case is saved: Windows refused one the
+/// list of segments the other was reading, a few times in a hundred.
+#[test]
+fn a_search_goes_on_while_the_words_are_committed() {
+    const TIMES: i64 = if cfg!(windows) { 60 } else { 8 };
+    let dir = tempfile::tempdir().unwrap();
+    let words = words::Words::open(&dir.path().join("case.words")).unwrap();
+    std::thread::scope(|threads| {
+        for thread in 0..2 {
+            let words = &words;
+            threads.spawn(move || {
+                for k in 0..TIMES {
+                    words.add(thread * 100 + k, ["", "", "word", ""]).unwrap();
+                    match thread {
+                        0 => words.refresh().unwrap(),
+                        _ => words.commit(k as u64).unwrap(),
+                    }
+                }
+            });
+        }
+    });
+    assert_eq!(words.count(), 2 * TIMES as u64);
+}

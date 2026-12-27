@@ -32,7 +32,8 @@ use std::sync::Arc;
 use forensics_core::case::file_refs::{self, FileForTreatment};
 use forensics_core::case::parts::{self, each, once, steps, Connection, Parts};
 use forensics_core::case::{
-    file_hashes, file_types, hash_matches, thumbnail_origins, windows_artifacts, Case, CaseError,
+    file_hashes, file_types, hash_matches, hosts, reset, sources, thumbnail_origins,
+    windows_artifacts, Case, CaseError,
 };
 use forensics_core::datasource::counting::CountingSource;
 use forensics_core::datasource::DataSource;
@@ -41,6 +42,7 @@ use forensics_core::export;
 use forensics_core::filesystem::{FileSystem, TimeBasis};
 use forensics_core::hash::{self, HashAlgorithm};
 use forensics_core::job::CancellationToken;
+use forensics_core::scan_cache;
 use forensics_core::typeid::{self, magic, TypeInfo, HEADER_READ_LEN};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
@@ -48,7 +50,8 @@ use tauri::{AppHandle, Emitter, State};
 use crate::commands::filesystem_commands::mount_volume;
 use crate::commands::settings_commands::get_settings;
 use crate::events::{
-    CurrentFilePayload, TreatmentDonePayload, TreatmentPhasePayload, TreatmentProgressPayload,
+    CurrentFilePayload, PurgeProgressPayload, TreatmentDonePayload, TreatmentPhasePayload,
+    TreatmentProgressPayload,
 };
 use crate::state::{AppState, JobId, SourceId, VolumeKey};
 
@@ -515,36 +518,68 @@ pub fn start_type_identification(
     )
 }
 
+/// What [`purge`] is asked for, by case row ids.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Purge {
+    /// "Réinitialiser": the source stays, to inventory again.
+    Reset(i64),
+    /// The source leaves the case.
+    Source(i64),
+    /// The host leaves the case, with every source of it.
+    Host(i64),
+}
+
 /// "Réinitialiser" the case source `source_row_id` and every source read
-/// through it: the case **purged** of their file table and everything
-/// attached to it (`case::reset`), and their on-disk scan caches removed;
-/// the sources themselves stay. Refused while one of them is being
-/// inventoried or treated. Returns the case rows reset, for the frontend to
-/// reload.
+/// through it (see [`purge`]); the sources themselves stay. Returns the case
+/// rows reset, for the frontend to reload.
 #[tauri::command]
 pub async fn reset_source(
+    app: AppHandle,
     state: State<'_, AppState>,
     source_row_id: i64,
 ) -> Result<Vec<i64>, String> {
+    purge(app, &state, Purge::Reset(source_row_id)).await
+}
+
+/// Erases from the case the file table and everything else that came from the
+/// sources `what` is about and from those read through them (`case::reset`),
+/// and their on-disk scan caches; marks the sources removed first when that is
+/// what is asked. Refused while one of them is being inventoried or treated.
+/// Returns the case rows purged.
+pub(crate) async fn purge(
+    app: AppHandle,
+    state: &AppState,
+    what: Purge,
+) -> Result<Vec<i64>, String> {
     // Off Tauri's shared command pool: purging a large file table takes a
     // while, and every other command would wait behind it.
-    let state = (*state).clone();
-    tauri::async_runtime::spawn_blocking(move || reset_source_blocking(&state, source_row_id))
+    let state = state.clone();
+    tauri::async_runtime::spawn_blocking(move || purge_blocking(Some(&app), &state, what))
         .await
         .map_err(|e| e.to_string())?
 }
 
-fn reset_source_blocking(state: &AppState, source_row_id: i64) -> Result<Vec<i64>, String> {
-    use forensics_core::case::reset;
+/// `app`: none under test (nothing said, nothing saved on the way).
+fn purge_blocking(
+    app: Option<&AppHandle>,
+    state: &AppState,
+    what: Purge,
+) -> Result<Vec<i64>, String> {
     let (rows, case_path) = state
         .with_case(|case| {
-            reset::with_descendants(case.connection(), source_row_id)
-                .map(|rows| (rows, case.path().to_path_buf()))
+            let conn = case.connection();
+            match what {
+                Purge::Reset(id) | Purge::Source(id) => reset::with_descendants(conn, id),
+                Purge::Host(id) => hosts::sources_of(conn, id),
+            }
+            .map(|rows| (rows, case.path().to_path_buf()))
         })
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?;
     let busy = || {
-        "un inventaire, un traitement ou une recherche est en cours sur cette source".to_string()
+        "un inventaire, un traitement ou une recherche est en cours sur cette source : \
+         attendez sa fin ou arrêtez-le"
+            .to_string()
     };
     if rows
         .iter()
@@ -561,31 +596,87 @@ fn reset_source_blocking(state: &AppState, source_row_id: i64) -> Result<Vec<i64
     // same numbers are not this source's.
     if state.with_case(|case| case.path() == case_path).ok() != Some(true) {
         state.end_treatment(&keys, job_id);
-        return Err("le cas a changé pendant la réinitialisation : rien n'a été effacé".into());
+        return Err("le cas a changé entre-temps : rien n'a été effacé".into());
     }
-    let result = reset::reset_source(&state.in_parts(), source_row_id);
+    let result = purge_held(app, state, what, rows);
+    if let Some(app) = app {
+        crate::commands::timeline_commands::refresh(app, state);
+    }
     state.end_treatment(&keys, job_id);
-    let (purged, counts) = result.map_err(|e| e.to_string())?;
-    // Their deleted/orphaned-files scan caches (`cache/source-<row>`).
-    if let Some(dir) = case_path.parent() {
-        for id in &purged {
-            let _ = std::fs::remove_dir_all(dir.join("cache").join(format!("source-{id}")));
-        }
-    }
-    // Purged archive contents: no longer browsable.
+    let purged = result?;
     for &row in &purged {
+        // The deleted and orphaned files it was scanned for.
+        let _ = std::fs::remove_dir_all(scan_cache::folder_of(&case_path, row));
+        // Purged archive contents: no longer browsable.
         crate::commands::filesystem_commands::refresh_included_archives(state, row);
     }
-    crate::journal::source_reset(
-        state,
-        source_row_id,
-        counts.sources,
-        counts.files,
-        counts.file_types,
-        counts.file_hashes,
-        counts.file_marks,
-    );
     Ok(purged)
+}
+
+/// [`purge_blocking`], `rows` (the sources asked for) held.
+fn purge_held(
+    app: Option<&AppHandle>,
+    state: &AppState,
+    what: Purge,
+    rows: Vec<i64>,
+) -> Result<Vec<i64>, String> {
+    // A removal marks first: out of every view at once, in the journal, and
+    // what a purge cut short leaves is a removed source's, for the next one.
+    match what {
+        Purge::Reset(_) => {}
+        Purge::Source(id) => {
+            state
+                .with_case_retrying(|case| sources::soft_delete(case.connection(), id))
+                .map_err(|e| e.to_string())?;
+            crate::journal::source_deleted(state, id);
+        }
+        Purge::Host(id) => {
+            let n = state
+                .with_case_retrying(|case| hosts::delete_host(case.connection(), id))
+                .map_err(|e| e.to_string())?;
+            crate::journal::host_deleted(state, id, n);
+        }
+    }
+    let ids = match what {
+        Purge::Reset(_) => rows,
+        _ => state
+            .with_case(|case| reset::removed(case.connection()))
+            .map_err(|e| e.to_string())?
+            .map_err(|e| e.to_string())?,
+    };
+    let left = || {
+        let left = state.with_case(|case| reset::rows_left(case.connection(), &ids));
+        left.ok().and_then(Result::ok).unwrap_or(0)
+    };
+    let total = left();
+    let parts = state.in_parts();
+    let saver = std::cell::RefCell::new(Saver::default());
+    let said = std::cell::Cell::new(std::time::Instant::now());
+    let counts = reset::purge(
+        &|part| {
+            parts(part)?;
+            let Some(app) = app else { return Ok(()) };
+            saver.borrow_mut().if_due(app, state, "purge");
+            if said.get().elapsed().as_millis() as u64 >= PROGRESS_INTERVAL_MS {
+                said.set(std::time::Instant::now());
+                let done = total.saturating_sub(left());
+                let _ = app.emit("purge://progress", PurgeProgressPayload { done, total });
+            }
+            Ok(())
+        },
+        &ids,
+    );
+    // Saved in part on the way: saved whole, or "Fermer sans enregistrer" would
+    // go back to a purge half done.
+    if let (Some(app), true) = (app, saver.borrow().saved) {
+        crate::commands::case_commands::autosave(app, state, "purge");
+    }
+    let counts = counts.map_err(|e| e.to_string())?;
+    match what {
+        Purge::Reset(id) => crate::journal::source_reset(state, id, &counts),
+        _ => crate::journal::removed_sources_purged(state, &counts),
+    }
+    Ok(ids)
 }
 
 /// "Inclure le contenu des archives" over the volumes open as
@@ -2146,6 +2237,8 @@ struct Saver {
     /// What the WAL still held after the last save (someone was reading the
     /// case): only what is written past it calls for another one.
     wal_kept: u64,
+    /// Whether it has saved yet.
+    saved: bool,
 }
 
 impl Default for Saver {
@@ -2153,6 +2246,7 @@ impl Default for Saver {
         Saver {
             last: std::time::Instant::now(),
             wal_kept: 0,
+            saved: false,
         }
     }
 }
@@ -2167,6 +2261,7 @@ impl Saver {
         crate::commands::case_commands::autosave(app, state, &format!("{name} (en cours)"));
         self.last = std::time::Instant::now();
         self.wal_kept = wal();
+        self.saved = true;
     }
 }
 

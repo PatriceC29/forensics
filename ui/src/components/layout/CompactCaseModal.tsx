@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cancelCaseCompaction, compactCase, onCaseCompactionProgress } from '../../api/tauri'
 import type { CaseRoom, CompactedCase, CompactionProgress } from '../../types/bindings'
@@ -28,10 +28,13 @@ export function CompactCaseModal({
   beforeCompact?: () => Promise<void>
   onFinished: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [phase, setPhase] = useState<Phase>({ kind: 'proposed' })
   const [now, setNow] = useState(() => Date.now())
   const running = phase.kind === 'running'
+  // What "Arrêter" does. Nothing is compacted yet while the case is being closed: asked
+  // then, the compaction does not start (it forgets, as it starts, what was asked before).
+  const stop = useRef(() => {})
 
   useEffect(() => {
     if (!running) return
@@ -46,9 +49,15 @@ export function CompactCaseModal({
   }, [running])
 
   async function handleCompact() {
+    let stopped = false
+    stop.current = () => {
+      stopped = true
+    }
     setPhase({ kind: 'running', startedAt: Date.now(), progress: null, stopping: false })
     try {
       await beforeCompact?.()
+      if (stopped) throw new Error('stopped')
+      stop.current = () => void cancelCaseCompaction()
       setPhase({ kind: 'done', result: await compactCase(path) })
     } catch (e) {
       setPhase((p) => ({
@@ -62,18 +71,24 @@ export function CompactCaseModal({
   }
 
   const share = room.fileBytes > 0 ? Math.round((room.freeBytes / room.fileBytes) * 100) : 0
-  const noRoom = room.diskFreeBytes != null && room.diskFreeBytes < room.neededBytes
+  // What removed sources left goes before the copy: how large that one is, is not known.
+  const erases = room.removedRows > 0
+  const noRoom = !erases && room.diskFreeBytes != null && room.diskFreeBytes < room.neededBytes
   const progress = phase.kind === 'running' ? phase.progress : null
   const percent =
-    progress?.stage === 'copy' && progress.total > 0
+    progress && progress.total > 0
       ? Math.min(100, Math.round((progress.done / progress.total) * 100))
       : null
   let status = ' '
   if (phase.kind === 'running') {
-    const stage = phase.stopping ? 'stopping' : (progress?.stage ?? 'checkpoint')
+    const stage = phase.stopping
+      ? 'stopping'
+      : (progress?.stage ?? (beforeCompact ? 'closing' : 'checkpoint'))
+    const figure = (n = 0) =>
+      stage === 'erase' ? n.toLocaleString(i18n.language) : formatBytes(n)
     status = t(`compactCase.stage.${stage}`, {
-      done: formatBytes(progress?.done ?? 0),
-      total: formatBytes(progress?.total ?? 0),
+      done: figure(progress?.done),
+      total: figure(progress?.total),
     })
   } else if (phase.kind === 'done') {
     status = t('compactCase.done', {
@@ -87,14 +102,15 @@ export function CompactCaseModal({
       <div className="modal" data-size-key="CompactCaseModal" role="dialog" aria-modal="true">
         <h3>{t('compactCase.heading')}</h3>
         <p className="modal-note">
-          {t('compactCase.explanation', {
+          {t(erases ? 'compactCase.removed' : 'compactCase.explanation', {
+            rows: room.removedRows.toLocaleString(i18n.language),
             free: formatBytes(room.freeBytes),
             file: formatBytes(room.fileBytes),
             share,
           })}
         </p>
         <p className="modal-note">
-          {t('compactCase.needs', {
+          {t(erases ? 'compactCase.needsLess' : 'compactCase.needs', {
             needed: formatBytes(room.neededBytes),
             disk:
               room.diskFreeBytes == null ? t('compactCase.unknown') : formatBytes(room.diskFreeBytes),
@@ -138,7 +154,7 @@ export function CompactCaseModal({
               disabled={phase.stopping}
               onClick={() => {
                 setPhase({ ...phase, stopping: true })
-                void cancelCaseCompaction()
+                stop.current()
               }}
             >
               {t('compactCase.stop')}
